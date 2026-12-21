@@ -1,0 +1,38 @@
+dikw|Rowley · иерархия DIKW|https://doi.org/10.1177/0165551506070706
+nf|Database System Concepts · проектирование отношений|https://codex.cs.yale.edu/avi/db-book/slides-dir/PDF-dir/ch7.pdf
+logic|Poole, Mackworth · правила и вывод|https://artint.info/3e/html/ArtInt3e.Ch5.S3.html
+rdf|W3C · RDF|https://www.w3.org/TR/rdf11-concepts/
+owl|W3C · OWL|https://www.w3.org/TR/owl2-primer/
+sparql|W3C · SPARQL|https://www.w3.org/TR/sparql11-query/
+vector|pgvector · поиск соседей|https://github.com/pgvector/pgvector
+cap|Gilbert и Lynch · CAP|https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer6.pdf
+pacelc|Abadi · PACELC|https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf
+patroni|Patroni · режимы репликации|https://patroni.readthedocs.io/en/latest/replication_modes.html
+kafka|Apache Kafka · дизайн|https://kafka.apache.org/41/design/design/
+arango|AQL · обходы|https://docs.arangodb.com/3.12/aql/graphs/traversals/
+collect|AQL · COLLECT|https://docs.arangodb.com/3.12/aql/high-level-operations/collect/
+owasp|OWASP · параметризация|https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+life|MongoDB · сроки поддержки|https://www.mongodb.com/legal/support-policy/lifecycles
+mgdata|MongoDB · моделирование|https://www.mongodb.com/docs/manual/data-modeling/
+mgvalid|MongoDB · валидация|https://www.mongodb.com/docs/manual/core/schema-validation/
+mgtx|MongoDB · транзакции|https://www.mongodb.com/docs/manual/core/transactions/
+mgagg|MongoDB · агрегации|https://www.mongodb.com/docs/manual/aggregation/
+mgel|MongoDB · $elemMatch|https://www.mongodb.com/docs/manual/reference/operator/query/elemMatch/
+mgwt|WiredTiger|https://www.mongodb.com/docs/manual/core/wiredtiger/
+mgttl|MongoDB · TTL|https://www.mongodb.com/docs/manual/core/index-ttl/
+mgexplain|MongoDB · explain|https://www.mongodb.com/docs/manual/reference/explain-results/
+mgshard|MongoDB · шарды|https://www.mongodb.com/docs/manual/sharding/
+mgrep|MongoDB · репликация|https://www.mongodb.com/docs/manual/replication/
+mgread|MongoDB · read concern|https://www.mongodb.com/docs/manual/reference/read-concern/
+mgwrite|MongoDB · write concern|https://www.mongodb.com/docs/manual/reference/write-concern/
+mglimit|MongoDB · лимиты|https://www.mongodb.com/docs/manual/reference/limits/
+mg9|MongoDB 9.0|https://www.mongodb.com/docs/manual/release-notes/9.0/
+pgver|PostgreSQL · версии|https://www.postgresql.org/support/versioning/
+pg92|PG 9.2 · json|https://www.postgresql.org/docs/9.2/release-9-2.html
+pg94|PG 9.4 · jsonb|https://www.postgresql.org/docs/9.4/release-9-4.html
+pg17|PG 17 · JSON_TABLE|https://www.postgresql.org/docs/17/release-17.html
+pg18|PG 18 · skip scan|https://www.postgresql.org/docs/18/release-18.html
+pglite|Как работает PGlite|https://pglite.dev/docs/about
+study|Dunlosky и др. · обзор приёмов учёбы|https://doi.org/10.1177/1529100612453266
+active|Agarwal и др. · извлечение из памяти|https://pdf.poojaagarwal.com/Agarwal_et_al_2021_EDPR.pdf
+space|Метаанализ распределённой практики|https://pmc.ncbi.nlm.nih.gov/articles/PMC12189222/

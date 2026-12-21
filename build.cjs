@@ -1,0 +1,20 @@
+const fs=require('node:fs')
+const read=p=>fs.readFileSync(p,'utf8').replaceAll('\r','')
+const src=k=>read('src/'+k)
+const data={}
+for(const file of fs.readdirSync('src').sort()){
+ if(file.endsWith('.txt')||file.endsWith('.sql'))data[file.split('.')[0]]=src(file).trim()
+}
+const assets=JSON.parse(read('index.html').split('<script type="application/json" id="assets">')[1].split('</script>')[0])
+if(process.argv[2]==='--worker'){
+ const js=fs.readFileSync(process.argv[3])
+ new Function(js.toString())
+ assets.worker=js.toString('base64')
+}
+const pack=JSON.stringify(assets)
+const safe=s=>s.replaceAll('<','\\u003c')
+const css=assets.font.map((f,i)=>"@font-face{font-family:Manrope;src:url(data:font/woff2;base64,"+f+") format('woff2');font-weight:200 800;font-display:swap;unicode-range:"+(i?"U+0400-052F,U+2116":"U+0000-03ff,U+2000-206F,U+20AC")+"}").join('')
+const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Базы данных · Подготовка к экзамену</title><style>'+css+src('style.css')+'</style></head><body><aside id="side"></aside><div id="shell"><header id="bar"></header><main id="root"></main></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script type="application/json" id="assets">'+safe(pack)+'</script><script>const RAW='+safe(JSON.stringify(data))+';\n'+['state','practice','visual','views','main'].map(x=>src(x+'.js')).join('\n')+'</script></body></html>'
+new Function(html.split('<script>').pop().split('</script>')[0])
+fs.writeFileSync('index.html',html)
+console.log('index.html · '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB')
