@@ -23,6 +23,18 @@ const check=String.raw`
   }
  }
  assert.equal(notes.length,1134)
+ assert.equal(practiceCards.length,124)
+ assert(practiceCards.every(c=>!flashPanel(c,true).includes('Маятин')))
+ assert(practiceCards.includes(cards[6]))
+ assert(!flashPanel(cards[6],true).includes('Сильная сущность'))
+ assert(flashPanel(cards[6]).includes('Сильная сущность'))
+ data['due-116']={v:1,at:1}
+ assert(!due().length)
+ for(let n=0;n<=11;n++){
+  newDrill(n)
+  assert(drill.queue.length&&drill.queue.every(c=>practiceCards.includes(c)))
+ }
+ delete data['due-116']
  assert.equal(manuscript.length,1714)
  assert.equal(lectureStarts.length,11)
  assert.equal(A.slides.length,11)

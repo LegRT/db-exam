@@ -67,7 +67,7 @@ for(const c of courses.filter(c=>c.id<5))for(const l of c.lessons){
 }
 const labScore=()=>labs.filter(l=>!l.demo&&done('lab-'+l.id)).length
 const topicScore=()=>topic.filter(t=>done('topic-'+t.id)).length
-const due=()=>cards.filter(c=>get('due-'+c.id,Infinity)<=stamp())
+const due=()=>practiceCards.filter(c=>get('due-'+c.id,Infinity)<=stamp())
 const mistakes=()=>Object.entries(data).filter(([k,d])=>k.startsWith('err-')&&d.v).sort((a,b)=>b[1].at-a[1].at)
 const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(alarm);alarm=setTimeout(()=>el.classList.remove('show'),3700)}
@@ -92,9 +92,12 @@ async function restore(file){
 function toggle(k,title='Изучено',no='Отметить изученным'){
  return btn('toggle:'+k,done(k)?title:no,done(k)?'btn positive':'btn',done(k)?'Check':'CircleCheck','aria-pressed="'+done(k)+'"')
 }
-function flashPanel(c){
- const excerpt=excerptPanel(c)
+function flashPanel(c,training=false){
+ const excerpt=excerptPanel(c,training)
  if(c.sourceOnly)return excerpt
+ // These examples repeat material marked as exclusive to the other lecture stream.
+ const onlySource=training&&['20-21','82-83,149','898-900'].includes(c.source.split('@')[0])
+ if(onlySource)return excerpt
  const extra=`<label>Пояснение</label><p>${esc(c.plain)}</p><div class="strict"><label>Подробнее</label><p>${esc(c.strict)}</p></div>${callout('<b>На практике</b><p>'+esc(c.ex)+'</p>','teal')}`
  return c.source.startsWith('-')?'<div class="wrap mb">'+tag('Дополнение тренажёра','gray')+excerpt+'</div>'+extra:excerpt+fold('Пояснение и пример тренажёра',extra)
 }

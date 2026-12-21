@@ -73,7 +73,7 @@ function query(kind,param){
 let drill=null,exam=null,examTick
 const practiceBar=(key,n)=>`<select id="practicepick" aria-label="Выбери тему"><option value="0">${key==='exam'?'Все темы · 11 вопросов':'На сегодня · повтор и новые'}</option>${topic.map(t=>`<option value="${t.id}" ${n===t.id?'selected':''}>${pad(t.id)}. ${t.short}</option>`).join('')}</select>`
 function newDrill(n){
- const selected=n?cards.filter(c=>c.t===n):cards.filter(c=>days[today()-1].topics.includes(c.t))
+ const selected=practiceCards.filter(c=>n?c.t===n:days[today()-1].topics.includes(c.t))
  const review=due().filter(c=>!n||c.t===n)
  const fresh=selected.filter(c=>!get('due-'+c.id)&&!review.includes(c))
  const queue=[...review,...shuffle(fresh)]
@@ -84,7 +84,7 @@ function playCards(){
  if(!c)return panel('<h2>Круг завершён</h2><p>Ответов — '+d.seen+'. Повторных попыток — '+d.again+'. Проверь сложные места в журнале.</p><div class="wrap">'+btn('againcards','Новый круг','btn primary','RefreshCw')+link('errors','Журнал ошибок')+'</div>')
  return `<div class="stack">${panel(`<div class="split">${tag('Тема '+pad(c.t)+' · '+topic[c.t-1].short)}<b class="sm">Осталось ${d.queue.length} из ${d.all}</b></div><div class="mt">${indicator(d.all-d.queue.length,d.all)}</div>
  <h2 class="question">${esc(c.name)}</h2>
- ${d.shown?`<div class="gloss">${flashPanel(c)}</div><p class="desc">Когда повторить эту карточку?</p><div class="wrap">${btn('grade:0','Снова в этом круге','btn')+btn('grade:1','Завтра','btn')+btn('grade:3','Через 3 дня','btn positive')}</div>`:
+ ${d.shown?`<div class="gloss">${flashPanel(c,true)}</div><p class="desc">Когда повторить эту карточку?</p><div class="wrap">${btn('grade:0','Снова в этом круге','btn')+btn('grade:1','Завтра','btn')+btn('grade:3','Через 3 дня','btn positive')}</div>`:
  `<p class="muted">Дай определение без подсказки, объясни простыми словами и приведи один пример.</p><div class="actions">${btn('flip','Показать ответ','btn primary','BookOpen')}${btn('skip','Отложить','btn')}</div>`}`)}<div class="split">${link('topic/'+c.t+'/c'+c.id,'Открыть тему','textlink','BookOpen')}<span class="sm muted">${due().length} к повторению во всех темах</span></div></div>`
 }
 function cardView(n){

@@ -114,7 +114,7 @@ for(const c of courses.filter(c=>c.id<5))for(const l of c.lessons){
 }
 const labScore=()=>labs.filter(l=>!l.demo&&done('lab-'+l.id)).length
 const topicScore=()=>topic.filter(t=>done('topic-'+t.id)).length
-const due=()=>cards.filter(c=>get('due-'+c.id,Infinity)<=stamp())
+const due=()=>practiceCards.filter(c=>get('due-'+c.id,Infinity)<=stamp())
 const mistakes=()=>Object.entries(data).filter(([k,d])=>k.startsWith('err-')&&d.v).sort((a,b)=>b[1].at-a[1].at)
 const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(alarm);alarm=setTimeout(()=>el.classList.remove('show'),3700)}
@@ -139,9 +139,12 @@ async function restore(file){
 function toggle(k,title='Изучено',no='Отметить изученным'){
  return btn('toggle:'+k,done(k)?title:no,done(k)?'btn positive':'btn',done(k)?'Check':'CircleCheck','aria-pressed="'+done(k)+'"')
 }
-function flashPanel(c){
- const excerpt=excerptPanel(c)
+function flashPanel(c,training=false){
+ const excerpt=excerptPanel(c,training)
  if(c.sourceOnly)return excerpt
+ // These examples repeat material marked as exclusive to the other lecture stream.
+ const onlySource=training&&['20-21','82-83,149','898-900'].includes(c.source.split('@')[0])
+ if(onlySource)return excerpt
  const extra=`<label>Пояснение</label><p>${esc(c.plain)}</p><div class="strict"><label>Подробнее</label><p>${esc(c.strict)}</p></div>${callout('<b>На практике</b><p>'+esc(c.ex)+'</p>','teal')}`
  return c.source.startsWith('-')?'<div class="wrap mb">'+tag('Дополнение тренажёра','gray')+excerpt+'</div>'+extra:excerpt+fold('Пояснение и пример тренажёра',extra)
 }
@@ -224,7 +227,7 @@ function query(kind,param){
 let drill=null,exam=null,examTick
 const practiceBar=(key,n)=>`<select id="practicepick" aria-label="Выбери тему"><option value="0">${key==='exam'?'Все темы · 11 вопросов':'На сегодня · повтор и новые'}</option>${topic.map(t=>`<option value="${t.id}" ${n===t.id?'selected':''}>${pad(t.id)}. ${t.short}</option>`).join('')}</select>`
 function newDrill(n){
- const selected=n?cards.filter(c=>c.t===n):cards.filter(c=>days[today()-1].topics.includes(c.t))
+ const selected=practiceCards.filter(c=>n?c.t===n:days[today()-1].topics.includes(c.t))
  const review=due().filter(c=>!n||c.t===n)
  const fresh=selected.filter(c=>!get('due-'+c.id)&&!review.includes(c))
  const queue=[...review,...shuffle(fresh)]
@@ -235,7 +238,7 @@ function playCards(){
  if(!c)return panel('<h2>Круг завершён</h2><p>Ответов — '+d.seen+'. Повторных попыток — '+d.again+'. Проверь сложные места в журнале.</p><div class="wrap">'+btn('againcards','Новый круг','btn primary','RefreshCw')+link('errors','Журнал ошибок')+'</div>')
  return `<div class="stack">${panel(`<div class="split">${tag('Тема '+pad(c.t)+' · '+topic[c.t-1].short)}<b class="sm">Осталось ${d.queue.length} из ${d.all}</b></div><div class="mt">${indicator(d.all-d.queue.length,d.all)}</div>
  <h2 class="question">${esc(c.name)}</h2>
- ${d.shown?`<div class="gloss">${flashPanel(c)}</div><p class="desc">Когда повторить эту карточку?</p><div class="wrap">${btn('grade:0','Снова в этом круге','btn')+btn('grade:1','Завтра','btn')+btn('grade:3','Через 3 дня','btn positive')}</div>`:
+ ${d.shown?`<div class="gloss">${flashPanel(c,true)}</div><p class="desc">Когда повторить эту карточку?</p><div class="wrap">${btn('grade:0','Снова в этом круге','btn')+btn('grade:1','Завтра','btn')+btn('grade:3','Через 3 дня','btn positive')}</div>`:
  `<p class="muted">Дай определение без подсказки, объясни простыми словами и приведи один пример.</p><div class="actions">${btn('flip','Показать ответ','btn primary','BookOpen')}${btn('skip','Отложить','btn')}</div>`}`)}<div class="split">${link('topic/'+c.t+'/c'+c.id,'Открыть тему','textlink','BookOpen')}<span class="sm muted">${due().length} к повторению во всех темах</span></div></div>`
 }
 function cardView(n){
@@ -364,6 +367,16 @@ for(const [num,name,source] of lines(RAW.recall)){
  topic[card.t-1].concepts.push(card)
  cards.push(card)
 }
+// Keep all original IDs for notes, bookmarks and saved progress.
+const mayatinRanges=[[538,544],[596,602],[701,709],[902,910],[966,971],[1045,1065],[1075,1127]]
+function practiceLine(line,n){
+ if(mayatinRanges.some(([a,b])=>n>=a&&n<=b))return ''
+ const text=cleanText(line)
+ const marker=text.indexOf('[Маятин]')
+ if(marker<0)return line
+ const common=text.slice(0,marker).trim()
+ return /[а-яё]/i.test(common)?common.replace(/;$/,'.'):''
+}
 const noteUrl=n=>'theory/'+noteStarts.filter(i=>i<=n).length+'/n'+n
 const cleanText=s=>s.replace('[домену атрибута](#^atr-domen)','домену атрибута').replaceAll('{sql}SELECT','SELECT').replace(/\$([^$\n]+)\$/g,(_,v)=>v.replaceAll('\\sigma','σ').replaceAll('\\cup','∪').replaceAll('\\times','×').replaceAll('\\ge','≥').replaceAll('\\Theta','Θ')).replaceAll('&#91;','[').replace(/\\([_*[\]])/g,'$1')
 const plainText=s=>cleanText(s).replace(/^#+\s*/,'').replace(/[*`]/g,'')
@@ -416,7 +429,17 @@ function renderNotes(rows,start=1,prefix='n'){
  }
  return out.join('')
 }
-function excerptPanel(c){
+function practiceSource(c){
+ const selection=c.source.split('@')[0]
+ if(selection==='-'||selection.startsWith('g'))return true
+ return selection.split(',').some(range=>{
+  const [a,b=a]=range.split('-').map(Number)
+  return notes.slice(a-1,b).some((line,i)=>practiceLine(line,a+i).trim())
+ })
+}
+const practiceCards=cards.filter(practiceSource)
+const practiceCount=n=>practiceCards.filter(c=>c.t===n).length
+function excerptPanel(c,training=false){
  const [selection,slide]=c.source.split('@')
  const refs=[],parts=[]
  if(slide){
@@ -429,7 +452,8 @@ function excerptPanel(c){
  for(const range of selection.replace(/^g/,'').split(',')){
   const [a,b=a]=range.split('-').map(Number)
   refs.push(link(fromLecture?chapterUrl(a):noteUrl(a),(a===b?'Строка ':'Строки ')+range.replace('-','–'),'textlink'))
-  const rows=source.slice(a-1,b)
+  let rows=source.slice(a-1,b)
+  if(training&&!fromLecture)rows=rows.map((line,i)=>practiceLine(line,a+i))
   // Include column labels even for a single row extracted from the middle of a table.
   if(rows[0].startsWith('|')&&source[a-2]?.startsWith('|')){
    let h=a-2
@@ -569,7 +593,7 @@ function briefView(n){
  return panel('<div class="eyebrow">Устный ответ · 60–90 секунд</div><h2>'+esc(title)+'</h2>'+flow(path.split(' → ').map((s,i)=>[pad(i+1),s]))+'<p class="desc">Закрой конспект и ответь по опорным словам. Затем сверь ответ и попробуй объяснить уточнение.</p>'+fold('Пример связного ответа','<p>'+esc(answer)+'</p>')+fold('Уточнение для тренировки','<b>'+esc(probe)+'</b>'+fold('Сверить ответ',callout(esc(details),'teal'))))
 }
 function topicsView(){
- return lead('Темы экзамена',cards.length+' карточек. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${t.concepts.length} карточек ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
+ return lead('Темы экзамена',practiceCards.length+' карточек. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${practiceCount(t.id)} карточек ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
 }
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
 function topicView(n){
@@ -586,7 +610,7 @@ function topicView(n){
  ${panel(`<h2>Проверить по источникам</h2><p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>link(chapterUrl(parseInt(r,10)),'Строки '+r.replace('-','–'),'textlink')).join('')}${t.pdf.map(i=>link('theory/'+(10+i),'Лекция '+i,'textlink')).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">Дополнения тренажёра. '+(n===10?'Формальные основы дополнены источниками W3C и учебником по выводу.':'Представления и ограничения процедур дополнены документацией PostgreSQL.')+'</p>':''}`)}
  ${panel(`<h3>Объяснение своими словами</h3><textarea data-save="note-${n}" aria-label="Личная заметка" placeholder="Правило, свой пример, исключение…">${esc(get('note-'+n))}</textarea><div class="split">${toggle('topic-'+n)}${link(n<11?'topic/'+(n+1):'exam',n<11?'Дальше '+icon('ArrowRight'):'Пробный экзамен','textlink')}</div>`)}
  </div><div class="stack stick">${panel(`<h3>Все темы</h3>${listing(topic.map(t=>t.short),n,'topic')}`,'compact')}
- ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+t.concepts.length,'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
+ ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+practiceCount(n),'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
 }
 const ordersDoc='{\n  "_id": 11, "clientId": 1, "status": "paid", "total": 900,\n  "meta":{"channel":"app", "tags":["vip","gift"], "delivery":{"days":2}},\n  "lines":[{"sku":"tea","qty":2},{"sku":"cup","qty":1}]\n}'
 function courseView(n){

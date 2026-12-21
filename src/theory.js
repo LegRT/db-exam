@@ -18,6 +18,16 @@ for(const [num,name,source] of lines(RAW.recall)){
  topic[card.t-1].concepts.push(card)
  cards.push(card)
 }
+// Keep all original IDs for notes, bookmarks and saved progress.
+const mayatinRanges=[[538,544],[596,602],[701,709],[902,910],[966,971],[1045,1065],[1075,1127]]
+function practiceLine(line,n){
+ if(mayatinRanges.some(([a,b])=>n>=a&&n<=b))return ''
+ const text=cleanText(line)
+ const marker=text.indexOf('[Маятин]')
+ if(marker<0)return line
+ const common=text.slice(0,marker).trim()
+ return /[а-яё]/i.test(common)?common.replace(/;$/,'.'):''
+}
 const noteUrl=n=>'theory/'+noteStarts.filter(i=>i<=n).length+'/n'+n
 const cleanText=s=>s.replace('[домену атрибута](#^atr-domen)','домену атрибута').replaceAll('{sql}SELECT','SELECT').replace(/\$([^$\n]+)\$/g,(_,v)=>v.replaceAll('\\sigma','σ').replaceAll('\\cup','∪').replaceAll('\\times','×').replaceAll('\\ge','≥').replaceAll('\\Theta','Θ')).replaceAll('&#91;','[').replace(/\\([_*[\]])/g,'$1')
 const plainText=s=>cleanText(s).replace(/^#+\s*/,'').replace(/[*`]/g,'')
@@ -70,7 +80,17 @@ function renderNotes(rows,start=1,prefix='n'){
  }
  return out.join('')
 }
-function excerptPanel(c){
+function practiceSource(c){
+ const selection=c.source.split('@')[0]
+ if(selection==='-'||selection.startsWith('g'))return true
+ return selection.split(',').some(range=>{
+  const [a,b=a]=range.split('-').map(Number)
+  return notes.slice(a-1,b).some((line,i)=>practiceLine(line,a+i).trim())
+ })
+}
+const practiceCards=cards.filter(practiceSource)
+const practiceCount=n=>practiceCards.filter(c=>c.t===n).length
+function excerptPanel(c,training=false){
  const [selection,slide]=c.source.split('@')
  const refs=[],parts=[]
  if(slide){
@@ -83,7 +103,8 @@ function excerptPanel(c){
  for(const range of selection.replace(/^g/,'').split(',')){
   const [a,b=a]=range.split('-').map(Number)
   refs.push(link(fromLecture?chapterUrl(a):noteUrl(a),(a===b?'Строка ':'Строки ')+range.replace('-','–'),'textlink'))
-  const rows=source.slice(a-1,b)
+  let rows=source.slice(a-1,b)
+  if(training&&!fromLecture)rows=rows.map((line,i)=>practiceLine(line,a+i))
   // Include column labels even for a single row extracted from the middle of a table.
   if(rows[0].startsWith('|')&&source[a-2]?.startsWith('|')){
    let h=a-2
