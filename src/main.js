@@ -67,7 +67,7 @@ function searchModal(){
  const el=$('#modal');el.innerHTML=`<div class="split mb"><h2>Поиск по материалам</h2>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div><input id="find" type="search" placeholder="Например, аномалия, jsonb, GIN, RANK…" value="${esc(cacheSearch)}" autocomplete="off"><div class="hits mt" id="hits"></div>`
  el.showModal();$('#find').focus();$('#find').select();findItems(cacheSearch)
 }
-const routeViews={plan:home,bank,glossary,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,transfer,errors,sources,theory:theoryView}
+const routeViews={plan:home,bank,glossary,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,errors,sources,theory:theoryView}
 function render(keep=false){
  clearInterval(examTick)
  const p=location.hash.slice(1).split('/')
@@ -127,9 +127,6 @@ document.addEventListener('click',e=>{
  case 'expand':{let open=$$('#terms > details').some(d=>!d.open);$$('#terms > details').forEach(d=>d.open=open);b.innerHTML=icon('ListChecks')+(open?'Свернуть все':'Раскрыть все');break}
  case 'simulate':visualChoice=+param;$('#simulation').innerHTML=simulateCourse(id,visualChoice);break
  case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,visualChoice);break
- case 'connect':setupSync();break
- case 'syncnow':runSync();break
- case 'unlink':disconnectCloud();break
  case 'export':backup();break
  case 'import':$('#backup').value='';$('#backup').click();break
  case 'peek':case 'run':case 'verify':case 'rollback':query(action,param);break
@@ -151,4 +148,3 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('hashchange',()=>render())
 render()
-autoSync()

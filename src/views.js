@@ -1,4 +1,4 @@
-const nav=[['plan','Мой план','CalendarDays'],['topics','Темы экзамена','BookOpen'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['glossary','Словарь','BookMarked'],['transfer','Синхронизация','Laptop']]
+const nav=[['plan','Мой план','CalendarDays'],['topics','Темы экзамена','BookOpen'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['glossary','Словарь','BookMarked']]
 function updateErrorCount(){
  const badge=$('#errorCount'),count=mistakes().length
  badge.textContent=count||''
@@ -6,18 +6,21 @@ function updateErrorCount(){
 }
 function updateSaveStatus(){
  $('.sidefoot .dot').hidden=!persist
- $('#saveStatus').textContent=!persist?'Без автосохранения':!syncUser?'Прогресс на устройстве':syncState==='ok'?'Синхронизировано':syncState==='error'?'Проверь подключение':'Синхронизация…'
- $('.sidefoot .dot').classList[syncUser&&syncState!=='ok'?'add':'remove']('dirty')
+ $('#saveStatus').textContent=persist?'Прогресс на устройстве':'Без автосохранения'
 }
 function shell(){
  const active=route==='bank'?'exam':route==='topic'?'topics':route
  const current=nav.find(a=>a[0]===active)
  const item=([k,t,ic])=>link(k,t+(k==='topics'?'<span class="count">11</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
- $('#side').innerHTML=`<a href="#plan" class="logo"><span class="mark">${icon('Database')}</span><span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8,12).map(item).join('')}<div class="sidefoot">${item(nav[12])}<div><i class="dot"></i><a id="saveStatus" style="color:inherit" href="#transfer"></a></div></div>`
+ $('#side').innerHTML=`<a href="#plan" class="logo"><span class="mark">${icon('Database')}</span><span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
  updateErrorCount();updateSaveStatus()
  $('#bar').innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}${current?.[1]||'Мой план'}</div>${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}`
 }
 const examMorning=()=>callout('<b>28 декабря · утро экзамена</b><p>25 минут. За 8 минут восстанови ключи, формы и различия RC/RR. За 7 минут объясни JOIN с NULL и один план. За 5 минут проговори CAP, RLS и порядок триггеров. Последние 5 минут — три свои ошибки. Новых тем не открывай.</p>','teal')
+function backupPanel(){
+ const actions=btn('export','Сохранить прогресс','btn','Download')+btn('import','Загрузить прогресс','btn','Upload')
+ return fold('Резервная копия','<p class="desc">Отметки, записи и черновики SQL хранятся в этом браузере. Можно скачать их в JSON или загрузить из файла. Для каждой записи сохраняется более свежая версия.</p><div class="wrap">'+actions+'<input hidden type="file" id="backup" accept="application/json,.json"></div>')
+}
 function home(n){
  const d=days[n-1],checks=d.tasks.map((_,j)=>'task-'+n+'-'+j),next=d.tasks.find((_,j)=>!done(checks[j]))
  const num=numDone(allSteps),per=Math.round(100*num/allSteps.length)
@@ -33,9 +36,8 @@ function home(n){
  ${panel(`<h3>Что осталось непонятным?</h3><textarea data-save="daynote-${n}" aria-label="Заметка дня" placeholder="Например, почему в LEFT JOIN нельзя вынести фильтр в WHERE?">${esc(get('daynote-'+n))}</textarea><span class="muted sm">Запись сохраняется в журнале автоматически.</span>`)}
  ${!examToday()?examMorning():''}</div>
  <div class="stack secondary">
- ${panel(`<h3>Прогресс недели</h3><div class="row mt"><div class="ring" style="--per:${per}%"><div>${per}%</div></div><div><h2>${num} <span class="muted">/ ${allSteps.length}</span></h2><p class="desc">занятий отмечено</p></div></div><div class="stats">${stat('Темы изучены',topicScore()+' / 11')+stat('Задачи SQL',labScore()+' / 16')+stat('Уроки SQLWars',numDone(allLessons.map(a=>'lesson-'+a.key))+' / 38')+stat('К повторению',due().length)}</div><p class="desc mt">Отмечай занятия галочками после проверки себя.</p>`)}
+ ${panel(`<h3>Прогресс недели</h3><div class="row mt"><div class="ring" style="--per:${per}%"><div>${per}%</div></div><div><h2>${num} <span class="muted">/ ${allSteps.length}</span></h2><p class="desc">занятий отмечено</p></div></div><div class="stats">${stat('Темы изучены',topicScore()+' / 11')+stat('Задачи SQL',labScore()+' / 16')+stat('Уроки SQLWars',numDone(allLessons.map(a=>'lesson-'+a.key))+' / 38')+stat('К повторению',due().length)}</div><p class="desc mt">Отмечай занятия галочками после проверки себя.</p>${backupPanel()}`)}
  ${panel(`<div class="row"><span class="icon teal">${icon('Target')}</span><h3>Темы дня</h3></div><div class="stats">${d.topics.map(k=>link('topic/'+k,pad(k)+' · '+topic[k-1].short+icon('ChevronRight'),'textlink')).join('')}</div><div class="mt">${link('method','Как учить за неделю','textlink','Lightbulb')}</div>`)}
- ${panel(`<h3>Продолжить на ноутбуке</h3><p class="desc">Подключи личную синхронизацию GitHub один раз на каждом устройстве.</p>${link('transfer','Синхронизация и копии','textlink','Laptop')}`)}
  </div></div>`
 }
 const briefs=lines(RAW.brief)

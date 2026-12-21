@@ -70,13 +70,6 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 .ticketChoice small{display:block;color:var(--muted);margin-top:7px}
 .jsonlesson>summary,.qa>summary{line-height:1.55}
 .jsonlesson>div{padding-bottom:20px}
-.syncField{display:block;margin:15px 0 8px;font-size:13px;font-weight:bold}
-.syncInput{display:block;width:100%;padding:11px 13px;border:1px solid #cfd5e4;border-radius:11px;background:white}
-.syncStatus{font-size:14px;background:#f2f1ff;color:var(--pur);padding:12px 15px;border-radius:12px;margin:12px 0}
-.syncStatus[data-state=error]{background:#fff1dc;color:#814800}
-.syncStatus[data-state=ok]{color:var(--green);background:#e4f7f1}
-#saveStatus{cursor:pointer}
-.sidefoot .dot.dirty{background:#ffcb78}
 #bar .crumb .mobile{flex-shrink:0}
 @media(max-height:820px){#side{padding-top:16px;padding-bottom:12px}.nav{padding-top:7px;padding-bottom:7px;margin-bottom:1px}.navlabel{margin-top:11px;margin-bottom:5px}.logo{margin-bottom:13px}.sidefoot{padding-top:10px}.sidefoot>div{padding-top:10px}}
 @media(max-width:600px){.word,.ticketChoices{grid-template-columns:minmax(0,1fr);gap:4px}.ticketChoices{gap:9px}.ticketChoice{padding:14px}.guide>div{padding:9px}.guide p{line-height:1.6}.guide .chip{font-size:12px}.task:has(details[open]) .duration{position:static}.task:has(details[open]){flex-wrap:wrap}.task:has(details[open]) .copy{flex-basis:80%}.gloss summary{font-size:14px}}

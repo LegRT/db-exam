@@ -46,15 +46,33 @@ const fmt=m=>[Math.floor(m/60)?Math.floor(m/60)+' ч':'',m%60?m%60+' мин':'']
 const storageKey='db-prep-2026-v1'
 let data={},persist=true,alarm,route='',id=0,anchor='',lastModal='',cacheSearch=''
 try{data=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{persist=false}
+// The retired connection used its own credential store, separate from study records.
+function retireConnection(){
+ const key=storageKey+'-sync'
+ try{
+  if(!localStorage.getItem(key+'-active')&&!localStorage.getItem(key+'-owner'))return
+  localStorage.removeItem(key+'-active')
+  const removal=indexedDB.deleteDatabase(key)
+  removal.onsuccess=()=>{try{localStorage.removeItem(key+'-owner')}catch{}}
+ }catch{}
+}
+retireConnection()
 function save(){
  const previous=persist
- try{localStorage.setItem(storageKey,JSON.stringify(data));persist=true}
+ try{
+  // Preserve newer entries saved by another open tab.
+  const stored=localStorage.getItem(storageKey)
+  if(stored){
+   try{data=mergeState(data,validProgress({format:storageKey,data:JSON.parse(stored)})).merged}catch{}
+  }
+  localStorage.setItem(storageKey,JSON.stringify(data));persist=true
+ }
  catch{persist=false;toast('Хранилище недоступно. Экспортируй прогресс перед закрытием.')}
  if(previous!==persist)updateSaveStatus()
 }
 const get=(k,def='')=>data[k]?.v??def
 function set(k,v){
- data[k]={v,at:Math.max(stamp(),(data[k]?.at||0)+1)};save();scheduleCloud()
+ data[k]={v,at:Math.max(stamp(),(data[k]?.at||0)+1)};save()
  if(k.startsWith('err-'))updateErrorCount()
 }
 const done=k=>get(k)===true
@@ -73,14 +91,34 @@ const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=M
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(alarm);alarm=setTimeout(()=>el.classList.remove('show'),3700)}
 function download(name,s,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function backup(){download('db-progress-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:storageKey,savedAt:stamp(),data},null,2))}
+function validProgress(b){
+ if(!b||b.format!==storageKey||!b.data||typeof b.data!=='object'||Array.isArray(b.data))throw Error()
+ const clean={}
+ for(const [k,d] of Object.entries(b.data)){
+  if(!/^(task|lab|topic|lesson|err|note|due|streak|sql|exam|mark|answer|daynote|case|qgrade|visit|proof)-[a-z0-9-]+$/.test(k)||!Number.isSafeInteger(d?.at)||d.at<0||!['string','number','boolean'].includes(typeof d.v)||String(d.v).length>150000)throw Error()
+  clean[k]={v:d.v,at:d.at}
+ }
+ return clean
+}
+function mergeState(local,other){
+ const merged={...local}
+ let changes=0
+ for(const [k,x] of Object.entries(other)){
+  const prev=merged[k]
+  if(!prev||x.at>prev.at||x.at===prev.at&&JSON.stringify(x.v)>JSON.stringify(prev.v)){
+   merged[k]=x;changes++
+  }
+ }
+ return {merged,changes}
+}
 async function restore(file){
  if(!file)return
  try{
   if(file.size>5e6)throw Error()
   const b=JSON.parse(await file.text())
-  const {merged:next,changes:merged}=mergeState(data,validProgress(b))
-  data=next;save();scheduleCloud();render()
-  toast('Обновлено записей — '+merged+(persist?'':'. Данные только в этой вкладке. Экспортируй прогресс перед закрытием.'))
+  const {merged,changes}=mergeState(data,validProgress(b))
+  data=merged;save();render()
+  toast('Обновлено записей — '+changes+(persist?'':'. Данные только в этой вкладке. Экспортируй прогресс перед закрытием.'))
  }catch{toast('Файл не подошёл. Выбери JSON из этого тренажёра.')}
 }
 function toggle(k,title='Изучено',no='Отметить изученным'){

@@ -4,11 +4,24 @@ const {Worker}=require('node:worker_threads')
 const html=fs.readFileSync('index.html','utf8')
 const packed=html.split('id="assets">')[1].split('</script>')[0]
 const program=html.split('<script>').pop().split('</script>')[0]
-const els={},listeners={}
+const els={},listeners={},stored=new Map(),retired=[]
+const legacy='db-prep-2026-v1-sync'
+stored.set(legacy+'-active','1');stored.set(legacy+'-owner','123')
+stored.set('db-prep-2026-v1',JSON.stringify({'note-global':{v:'Старая заметка',at:10}}))
+assert.doesNotMatch(program,/api\.github\.com|github_pat_|db-exam-progress|scheduleCloud|autoSync|rememberSync|id="githubToken"/)
 function el(q){return els[q]??={innerHTML:'',value:'',classList:{add(){},remove(){},contains(){return false}},style:{},scrollIntoView(){},textContent:q==='#assets'?packed:''}}
-const env={console,assert,listeners,crypto:globalThis.crypto,structuredClone,TextEncoder,TextDecoder,AbortController,atob,btoa,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(type,fn){listeners[type]=fn}},localStorage:{getItem(){},setItem(){}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
+const env={console,assert,listeners,retired,atob,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(type,fn){listeners[type]=fn}},localStorage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},indexedDB:{deleteDatabase(k){retired.push(k);return {set onsuccess(fn){fn()}}}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
 const check=String.raw`
 ;(async()=>{
+ assert.equal(get('note-global'),'Старая заметка')
+ assert.equal(retired.join(','),storageKey+'-sync')
+ assert(!localStorage.getItem(storageKey+'-sync-active')&&!localStorage.getItem(storageKey+'-sync-owner'))
+ retireConnection();assert.equal(retired.length,1)
+ assert(!nav.some(([key])=>key==='transfer'))
+ assert(!$('#side').innerHTML.includes('#transfer'))
+ assert.match(home(1),/Резервная копия/)
+ assert.match(home(1),/data-act="export"/)
+ assert.match(home(1),/data-act="import"/)
  assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,150,124,38,62,11,36')
  assert.equal(briefs.length,11)
  for(let row of briefs)assert.equal(row.length,5)
@@ -155,52 +168,18 @@ const check=String.raw`
  save()
  assert.equal($('#saveStatus').textContent,'Прогресс на устройстве')
  await restore({size:2,text:async()=>'{}'});assert($('#toast').textContent.includes('не подошёл'));clearTimeout(alarm)
- route='transfer'
- let server=null,puts=0,privateRepo=true,injectedConflict=false,breakConnection=false,foreign=false
- const profile={id:37,login:'UnitTest'}
- const gh={token:'dummy-only-for-local-simulation',uid:37,rid:104,login:'UnitTest'}
- const seal=await wrapLogin(gh)
- assert.equal(seal.key.extractable,false)
- assert.equal((await readLogin(structuredClone(seal))).token,gh.token)
- const response=(status,v)=>({status,ok:status>=200&&status<300,json:async()=>v})
- globalThis.fetch=async (url,options)=>{
-  if(breakConnection)throw new TypeError('offline')
-  assert.equal(options.credentials,'omit')
-  assert.equal(options.redirect,'error')
-  assert.equal(options.headers.Authorization,'Bearer '+gh.token)
-  if(url==='https://api.github.com/user')return response(200,profile)
-  const base='https://api.github.com/repos/UnitTest/db-exam-progress'
-  if(url===base)return response(200,{owner:{id:foreign?99:37},id:104,full_name:'UnitTest/db-exam-progress',private:privateRepo,visibility:privateRepo?'private':'public'})
-  assert.equal(url,base+'/contents/study-v1.json')
-  if(options.method==='GET')return server?response(200,{...server}):response(404,{})
-  const body=JSON.parse(options.body)
-  assert.equal(body.sha,server?.sha)
-  if(injectedConflict){
-   injectedConflict=false
-   server.content=encodeProgress({...decodeProgress(server),'err-lab-3':{v:true,at:89}});server.sha='changed'
-   return response(409,{})
-  }
-  server={type:'file',name:progressFile,encoding:'base64',sha:String(++puts),content:body.content}
-  return response(200,{})
- }
- data={'task-1-0':{v:true,at:10},'note-1':{v:'Тест 🎓',at:10}}
- await exchange(gh);assert.equal(puts,1)
- data={'task-1-0':{v:false,at:11},'sql-5':{v:'SELECT 5',at:13}}
- injectedConflict=true
- await exchange(gh);assert.equal(puts,2);assert.equal(get('note-1'),'Тест 🎓')
- assert.equal(get('task-1-0'),false);assert.equal(get('err-lab-3'),true)
- data={};await exchange(gh);assert.equal(get('sql-5'),'SELECT 5');assert.equal(puts,2)
- set('note-1','Локально')
- privateRepo=false;await assert.rejects(exchange(gh));privateRepo=true
- foreign=true;await assert.rejects(exchange(gh));foreign=false
- breakConnection=true;await assert.rejects(exchange(gh));breakConnection=false
- assert.equal(puts,2)
- await exchange(gh);assert.equal(decodeProgress(server)['note-1'].v,'Локально');assert.equal(puts,3)
- server.content='invalid!!'
- await assert.rejects(exchange(gh))
- await assert.rejects(exchange({...gh,rid:99}));assert.equal(puts,3)
- backup();assert(!out.includes(gh.token))
- console.log('OK · 66 разделов, 58 вопросов конспекта, 36 разборов, варианты билетов, симуляция GitHub на двух устройствах')
+ assert.equal(JSON.parse(localStorage.getItem(storageKey))['note-1'].v,'Без сохранения')
+ const fromAnotherTab=JSON.parse(localStorage.getItem(storageKey))
+ fromAnotherTab['note-global']={v:'Вторая вкладка',at:stamp()+10}
+ localStorage.setItem(storageKey,JSON.stringify(fromAnotherTab))
+ set('task-1-0',false)
+ assert.equal(JSON.parse(localStorage.getItem(storageKey))['note-global'].v,'Вторая вкладка')
+ assert.equal(JSON.parse(localStorage.getItem(storageKey))['task-1-0'].v,false)
+ const prior=JSON.stringify(data)
+ const bad={format:storageKey,data:{'task-1-0':{v:false,at:stamp()+1000},'invalid':{v:true,at:1}}}
+ await restore({size:200,text:async()=>JSON.stringify(bad)})
+ assert.equal(JSON.stringify(data),prior);clearTimeout(alarm)
+ console.log('OK · 66 разделов, 58 вопросов конспекта, 36 разборов, варианты билетов, локальное сохранение')
  console.log('OK · '+count+' вариантов страниц, диаграммы, поиск, экзамен, перенос прогресса и конфликт дат')
  return {fixtures:[...A.blobs,RAW.schema,RAW.extra],scenarios:labs,worker:A.worker}
 })()
