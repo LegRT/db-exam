@@ -3,9 +3,9 @@ const notes=RAW.notes.split('\n')
 const noteStarts=[1,140,280,414,503,612,718,821,932,1075]
 const noteTopics=[
  [18,26,40,66,77,142,163,1079],[95,112,122,1045,1087],
- [142,163,180,188,197,210,237,245,254,284,294,301,310,337,370,386],
- [414,420,429,439,451,464],[505,512,538,545,575],
- [614,634,642,667,682,701],[720,734,770,784,794,801],
+ [142,163,180,188,197,210,237,245,254,284,294,301,310,337,370,386,794],
+ [420,429,439,451,464,254],[505,512,538,545,575],
+ [614,634,642,667,682,701],[370,720,734,770,784,794,801],
  [823,831,853,871,896,902],[934,941,973,993,1002,1010,1034,1045,1051],
  [1108],[911,596]
 ]
@@ -71,6 +71,7 @@ function renderNotes(rows,start=1,prefix='n'){
    const ordered=/^\d+\. /.test(line),list=ordered?'ol':'ul',items=[]
    while(i<rows.length&&(ordered?/^\d+\. /:/^[-*] /).test(rows[i].trim())){
     const item=rows[i].trim().replace(/^([-*]|\d+\.) /,'').replace(/^\[ \] /,'☐ ')
+    if(prefix==='n'&&checkByLine.has(start+i)){items.push('<li'+mark(i)+'>'+checkInline(start+i)+'</li>');i++;continue}
     items.push('<li'+mark(i)+(rows[i].startsWith('  ')?' class="nested"':'')+'>'+inlineText(item)+'</li>')
     i++
    }
@@ -114,7 +115,7 @@ function excerptPanel(c,training=false){
   parts.push(renderNotes(rows,a,'excerpt'+c.id+'x'+a+'x'))
  }
  const first=parseInt(selection,10)
- const author=first>=1075||[540,543,703,904,1053].includes(first)?' · Маятин':''
+ const author=!practiceSource(c)?' · Маятин':''
  const title=fromLecture?'Из сводного конспекта лекций':'Из конспекта к рубежке'+author
  return '<div class="excerpt reading"><label>'+title+'</label>'+parts.join('')+'<div class="wrap">'+refs.join('')+'</div></div>'
 }
@@ -163,7 +164,7 @@ function theoryView(n){
  const part=(rows,starts,num,prefix)=>{
   const start=starts[num-1],items=rows.slice(start-1,starts[num]?starts[num]-1:undefined)
   const links=items.flatMap((s,j)=>/^#+ /.test(s)?[link('theory/'+n+'/'+prefix+(start+j),esc(plainText(s)),'rail')]:[])
-  return (links.length?panel(fold('Содержание раздела',links.join('')),'compact'):'')+panel(renderNotes(items,start,prefix),'reading')
+  return panel((links.length?fold('Содержание раздела',links.join('')):'')+termHelp(items.join(' ')),'compact')+panel(renderNotes(items,start,prefix),'reading')
  }
  let body
  if(isNote)body=part(notes,noteStarts,n,'n')

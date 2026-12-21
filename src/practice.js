@@ -1,9 +1,9 @@
 let worker=null,ready=false,dbState='',pending=null,kill,sqlOutput='',dbversion=''
 function labPanel(n){
  const l=labs[n-1]
- const choices=t=>labs.filter(v=>v.from?t===2:v.demo===t).map(v=>`<option value="${v.id}" ${v.id===n?'selected':''}>${pad(v.id)} · ${esc(v.name)}${done('lab-'+v.id)?' ✓':''}</option>`).join('')
+ const choices=t=>labs.filter(v=>v.jsn?t===3:v.from?t===2:v.demo===t).map(v=>`<option value="${v.id}" ${v.id===n?'selected':''}>${pad(v.id)} · ${esc(v.name)}${done('lab-'+v.id)?' ✓':''}</option>`).join('')
  return lead('SQL-практика','Настоящий PostgreSQL 19 в памяти вкладки. Данные учебные, запросы выполняются локально.')+
- `<div class="labgrid"><div class="stack">${panel(`<select aria-label="Задача" id="labpick">${[false,true,2].map(t=>'<optgroup label="'+(t===2?'Запросы из уроков':t?'Эксперименты':'Задачи с проверкой')+'">'+choices(t)+'</optgroup>').join('')}</select>
+ `<div class="labgrid"><div class="stack">${panel(`<select aria-label="Задача" id="labpick">${[false,true,2,3].map(t=>'<optgroup label="'+(t===3?'JSONB с нуля':t===2?'Запросы из уроков':t?'Эксперименты':'Задачи с проверкой')+'">'+choices(t)+'</optgroup>').join('')}</select>
  <div class="split mt">${tag(l.from?'Пример из урока':l.demo?'Эксперимент':'Задача '+n+' из 16')}<span id="labgrade">${l.from?link(l.from,'К уроку','textlink','BookOpen'):done('lab-'+n)?tag(l.demo?'Выполнено':'Решено','mint'):link('topic/'+l.t,'Тема '+l.t,'textlink')}</span></div>
  <h2 class="mt">${esc(l.name)}</h2><p>${esc(l.task)}</p>
  ${fold(l.from?'Сверить рассуждение':'Подсказка',esc(l.hint))}
@@ -13,7 +13,7 @@ function labPanel(n){
  <p class="sm muted">Ctrl + Enter выполняет код. ${l.demo?'Измени параметры и повтори запуск.':'Проверка сравнивает значения и порядок строк на двух наборах. Алиасы не важны. Используй один SELECT или WITH. Проверь ORDER BY сам, он обязателен для гарантированного порядка.'}</p>
  <div id="output" aria-live="polite" class="output">${sqlOutput}</div>
  ${l.demo?'':fold('Разобрать решение',code(l.answer)+btn('putanswer','Вставить в редактор','btn','Code2')+'<p class="sm muted">Сначала попробуй написать самостоятельно. Повторный запуск эталона тоже засчитывается.</p>')}
- <div class="split mt">${n>1?link('lab/'+(n-1),'Назад','textlink','ArrowLeft'):''}${n<labs.length?link('lab/'+(n+1),(n===23?'К примерам из уроков ':l.from?'Следующий пример ':'Следующая практика ')+icon('ArrowRight'),'textlink'):''}</div>`)}</div>
+ <div class="split mt">${n>1?link('lab/'+(n-1),'Назад','textlink','ArrowLeft'):''}${n<labs.length?link('lab/'+(n+1),(n===jsonStart-1?'К урокам JSONB ':n===23?'К примерам из уроков ':l.from?'Следующий пример ':'Следующая практика ')+icon('ArrowRight'),'textlink'):''}</div>`)}</div>
  <div class="stack schema">${panel(`<h3>Схема магазина</h3><p class="sm muted">Нажми на таблицу для просмотра. Текст в редакторе останется.</p>${Object.entries({clients:'id PK, name, city',orders:'id PK, client_id FK → clients, day, total, status, meta jsonb',items:'order_id FK → orders, sku, qty · PK (order_id, sku)',categories:'id PK, name, parent_id FK → categories'}).map(([k,v])=>`<div class="source">${btn('peek:'+k,k,'textlink','Table2')}<p class="desc">${v}</p></div>`).join('')}${fold('DDL и данные',code(RAW.schema))}`)}
  ${panel(`<h3>Мои решения</h3><p class="sm">${labScore()} из 16 задач</p>${indicator(labScore(),16)}<p class="desc">Команда «Выполнить» сохраняет изменения в памяти до сброса или перезагрузки. Проверка откатывает незавершённую транзакцию и использует две чистые копии таблиц.</p>${link('compare','JSONB и MongoDB','textlink','Layers')}`)}
  ${panel(`<h3>Две сессии</h3><p class="desc">PGlite использует один сеанс. Для двух подключений есть сценарий в теме 6.</p>${link('topic/6','Открыть симуляцию','textlink')}`)}</div></div>`
@@ -71,7 +71,7 @@ function query(kind,param){
  worker.postMessage({sql,ref:kind==='verify'?labs[id-1].answer:null})
 }
 let drill=null,exam=null,examTick
-const practiceBar=(key,n)=>`<select id="practicepick" aria-label="Выбери тему"><option value="0">${key==='exam'?'Все темы · 11 вопросов':'На сегодня · повтор и новые'}</option>${topic.map(t=>`<option value="${t.id}" ${n===t.id?'selected':''}>${pad(t.id)}. ${t.short}</option>`).join('')}</select>`
+const practiceBar=(key,n)=>`<select id="practicepick" aria-label="Выбери тему"><option value="0">${key==='bank'?'Все темы · '+oral.length+' вопросов':key==='exam'?'Все темы · выбрать режим':'На сегодня · повтор и новые'}</option>${topic.map(t=>`<option value="${t.id}" ${n===t.id?'selected':''}>${pad(t.id)}. ${t.short}</option>`).join('')}</select>`
 function newDrill(n){
  const selected=practiceCards.filter(c=>n?c.t===n:days[today()-1].topics.includes(c.t))
  const review=due().filter(c=>!n||c.t===n)
@@ -99,10 +99,7 @@ function rateCard(n){
  set('err-card-'+c.id,n===0)
  $('#round').innerHTML=playCards()
 }
-function newExam(n){
- let qs=n?topic[n-1].questions:shuffle(topic).map(t=>{let old=get('visit-'+t.id,-1);const options=t.questions.filter(q=>q.id!==old);return shuffle(options)[0]})
- exam={qs,i:0,scores:[],phase:0,written:'',deadline:0}
-}
+function newExam(n){generateExam(n)}
 function startTimer(secs){exam.deadline=stamp()+secs*1000;clearInterval(examTick);examTick=setInterval(updateTimer,400)}
 function updateTimer(){let badge=$('#timer');if(!badge||!exam?.deadline)return;const s=Math.max(0,Math.ceil((exam.deadline-stamp())/1000));badge.textContent=s?Math.floor(s/60)+':'+pad(s%60):'Время вышло';badge.className='tag '+(s<20?'warm':'gray');if(!s)clearInterval(examTick)}
 function examCard(){
@@ -110,15 +107,15 @@ function examCard(){
  if(!q){
  const score=e.scores.reduce((a,b)=>a+b,0), max=e.qs.length*2
  const msg=score>=Math.ceil(max*.8)&&!e.scores.includes(0)?'Цель достигнута. Повтори ответы с одним баллом.':'Разбери нули, затем ответы с одним баллом.'
- return panel(`<div class="eyebrow">Итог самопроверки</div><h2 class="question">${score} из ${max} баллов</h2>${indicator(score,max)}<p>${msg}</p>${e.qs.map((q,i)=>`<div class="source split">${link('topic/'+q.t,esc(topic[q.t-1].short),'textlink')}${tag(e.scores[i]+' / 2',e.scores[i]===2?'mint':'warm')}</div>`).join('')}<div class="actions">${btn('startexam','Ещё раз','btn primary','Shuffle')+link('errors','Журнал')}</div>`)
+ return panel(`<div class="eyebrow">Итог самопроверки</div><h2 class="question">${score} из ${max} баллов</h2>${indicator(score,max)}<p>${msg}</p>${e.qs.map((q,i)=>`<div class="source split">${link(bankLink(q),esc(q.q),'textlink')}${tag(e.scores[i]+' / 2',e.scores[i]===2?'mint':'warm')}</div>`).join('')}<div class="actions">${(e.question?link(bankLink(e.question),'К разбору'):btn('ticket:'+e.mode,'Ещё вариант','btn primary','Shuffle'))+link('errors','Журнал')}</div>`)
  }
- if(e.phase===0)return panel(`<h2>${e.qs.length===11?'Полный круг':'Три вопроса по теме'}</h2><p>${e.qs.length} вопросов. На каждый даю две минуты, затем минуту на уточнение. Если время вышло, закончи мысль и переходи к сверке.</p>${callout('Оцени себя сам. 2 балла за точный основной ответ с примером и верное уточнение, 1 за неполный ответ, 0 за ошибку или пропуск. Это тренировочная шкала.')}<div class="actions">${btn('startexam','Начать экзамен','btn primary','Play')}</div>`)
- return panel(`<div class="split">${tag('Вопрос '+(e.i+1)+' / '+e.qs.length)}${tag('Тема '+pad(q.t),'gray')}<span id="timer" class="tag gray">${e.phase===3?'Самооценка':''}</span></div><h2 class="question">${esc(q.q)}</h2>${e.phase>=2?callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>','warn'):''}<textarea id="draft" placeholder="Можно ответить устно или записать тезисы здесь" aria-label="Тезисы ответа">${esc(e.written)}</textarea>
+ if(e.phase===0)return examIntro(e)
+ return panel(`<div class="split">${tag('Вопрос '+(e.i+1)+' / '+e.qs.length)}${tag('Тема '+pad(q.t)+' · '+kind(q),'gray')}<span id="timer" class="tag gray">${e.phase===3?'Самооценка':''}</span></div><h2 class="question">${esc(q.q)}</h2>${e.phase>=2?callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>','warn'):''}<textarea id="draft" placeholder="Можно ответить устно или записать тезисы здесь" aria-label="Тезисы ответа">${esc(e.written)}</textarea>
  ${e.phase===3?`<div class="mt">${callout('<b>Основной ответ</b><p>'+esc(q.ans)+'</p><b>К уточнению</b><p>'+esc(q.more)+'</p>','teal')}</div><div class="actions">${[0,1,2].map((s,i)=>btn('examgrade:'+s,['0 · ошибка','1 · частично','2 · уверенно'][i],s===2?'btn positive':'btn')).join('')}</div>`:btn('advance',e.phase===1?'Получить уточнение':'Сверить ответ','btn primary','ArrowRight')}`)
 }
 function examView(n){
  newExam(n)
- return `<div class="study stack">${lead('Устный экзамен','Формат для тренировки. Дай определение, объясни механизм, приведи пример и назови ограничение.')}${practiceBar('exam',n)}<div id="round">${examCard()}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
+ return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}${practiceBar('exam',n)}<div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
 }
 function redrawExam(){ $('#round').innerHTML=examCard();updateTimer();$('#round').scrollIntoView({block:'start'}) }
 function rateExam(n){
@@ -126,7 +123,7 @@ function rateExam(n){
  set('qgrade-'+q.id,n);set('visit-'+q.t,q.id);set('err-oral-'+q.id,n<2)
  if($('#draft').value.trim())set('answer-'+q.id,$('#draft').value.trim())
  e.scores.push(n);e.i++;e.phase=1;e.written=''
- if(e.i===e.qs.length){set('exam-'+id,e.scores.reduce((x,y)=>x+y,0)+' / '+e.qs.length*2);clearInterval(examTick)}
+ if(e.i===e.qs.length){set('exam-'+e.key,e.scores.reduce((x,y)=>x+y,0)+' / '+e.qs.length*2);clearInterval(examTick)}
  else startTimer(120)
  redrawExam()
 }

@@ -25,15 +25,6 @@ function sources(){
  ])}`)}
  ${panel('<h2 class="mb">Документация и исследования</h2>'+linksFor([...new Set([...Object.keys(docs),...topic.flatMap(t=>t.docs)])])+'<div class="mt">'+fold('Лицензии компонентов','<pre class="license">'+esc(A.license)+'</pre>')+'</div>')}</div>`
 }
-function transfer(){
- return lead('Занимайся на двух устройствах','Весь тренажёр и учебная база находятся в index.html. Запускать сервер дома или открывать порты не требуется.')+
- `<div class="stack">${panel(`<h2>Перенести файл и прогресс</h2>${flow([['На ПК','Экспорт JSON'],['Передача','HTML + JSON'],['На ноутбуке','Импорт JSON']])}
- <p>Открой копию index.html в актуальном Chrome или Edge на ноутбуке. Подойдут флешка, личное облако или приватный Git-репозиторий. Из GitHub скачай сам файл или архив и распакуй. Просмотр кода на GitHub не запускает тренажёр.</p>
- <div class="actions">${btn('export','Сохранить прогресс','btn primary','Download')}${btn('import','Загрузить прогресс','btn','Upload')}<input hidden type="file" id="backup" accept="application/json,.json"></div>
- <p class="desc">Записей на устройстве — ${Object.keys(data).length}. JSON включает учебные отметки, карточки, последние оценки, сохранённый SQL и заметки. Само содержимое временной БД и незавершённый устный круг не переносятся.</p>${callout('На втором устройстве импортируй самый свежий JSON. Для возврата экспортируй его заново. При импорте каждая запись сравнивается по времени изменения, более свежая побеждает. Это ручной обмен. Перед объединением сохрани резервную копию на обоих устройствах.','teal')}`)}
- ${panel(`<h2>Если хочешь использовать Git</h2><p>В пустой приватный репозиторий достаточно добавить index.html. Для новой папки с одним index.html используй команды ниже. Вместо &lt;URL&gt; целиком подставь адрес своего пустого приватного репозитория.</p>${code('git init -b main\\ngit add index.html\\ngit commit -m "Тренажёр БД"\\ngit remote add origin <URL>\\ngit push -u origin HEAD:main'.replaceAll('\\n','\n'))}
- <p>На ноутбуке впервые используй git clone, затем git pull --ff-only в папке копии. Если репозиторий уже существует, сначала проверь git status и git remote -v. Личные файлы прогресса не добавляй в Git.</p>${callout('В приватном режиме браузера или при перемещении HTML локальные данные могут стать недоступны. Регулярно экспортируй прогресс. Для сайтов-источников понадобятся сеть и отдельный вход.','warn')}`)}</div>`
-}
 function errors(){
  const problems=mistakes()
  function makeRow([k]){
@@ -41,7 +32,7 @@ function errors(){
  let it=kind==='card'?cards[n]:kind==='oral'?oral[n]:labs[n-1]
  if(!it)return ''
  const title=kind==='card'?it.name:kind==='oral'?it.q:it.name
- const href=kind==='lab'?'lab/'+n:kind==='oral'?'exam/'+it.t:'topic/'+it.t+'/c'+n
+ const href=kind==='lab'?'lab/'+n:kind==='oral'?bankLink(it):'topic/'+it.t+'/c'+n
  return `<div class="source"><b>${esc(title)}</b>${kind==='oral'&&get('answer-'+n)?'<p>'+esc(get('answer-'+n))+'</p>':''}<div class="wrap">${link(href,'Повторить','textlink','RotateCcw')}${link('topic/'+it.t,'Тема '+it.t,'textlink')}${btn('remove:'+k,'Разобрал','chip','Check')}</div></div>`
  }
  return lead('Журнал ошибок','Сюда попадают трудные карточки, незачтённые SQL-запросы и устные ответы ниже двух баллов. Пройди их ещё раз без подсказки.')+`<div class="columns"><div class="stack">${panel(`<h2 class="mb">Повторить · ${problems.length}</h2>${problems.map(makeRow).join('')||callout('Пока нет отмеченных ошибок. Начни с входной проверки или пробного экзамена.','teal')}<div class="actions">${link('exam','Пробный экзамен','btn primary')+link('cards','Карточки')}</div>`)}
@@ -53,14 +44,15 @@ function findItems(term){
  const q=normalize(term),match=s=>normalize(s).includes(q)
  let result=[]
  const put=(url,c,t)=>result.push(link(url,'<small>'+esc(c)+'</small>'+esc(t),'hit'))
- for(const t of topic)if(match(t.title+' '+t.goal))put('topic/'+t.id,'Тема '+t.id,t.title)
+ guideSearch(q,match,put)
+ for(const t of topic)if(match(t.title+' '+t.alias+' '+t.goal))put('topic/'+t.id,'Тема '+t.id,t.title)
  briefs.forEach((v,i)=>{if(match(v.join(' ')))put('topic/'+(i+1),'Опорный ответ',v[0])})
  for(const t of topic)if(match(t.project.join(' '))||match(t.trap.join(' ')))put('topic/'+t.id+'/project'+t.id,'Пример',t.project[0])
- for(const x of cards)if(match(x.name))put('topic/'+x.t+'/c'+x.id,'Понятие',x.name)
+ for(const x of cards)if(match(x.name+' '+x.alias))put('topic/'+x.t+'/c'+x.id,'Понятие',x.name)
  for(const x of labs)if(!x.from&&match(x.name+' '+x.task+' '+x.answer))put('lab/'+x.id,'SQL '+x.id,x.name)
  for(const c of courses)for(const l of c.lessons)if(match(l.title+' '+l.prompt+' '+l.snippet+' '+l.solution))put('courses/'+c.id+'/lesson'+l.key,c.title,l.title)
  for(const x of cards)if(!x.sourceOnly&&!match(x.name)&&match(x.plain+' '+x.strict+' '+x.ex))put('topic/'+x.t+'/c'+x.id,'Тема '+x.t,x.name)
- for(const x of oral)if(match(Object.values(x).join(' ')))put('topic/'+x.t,'Устно',x.q)
+
  if(q)searchTheory(q,put)
  let origin=''
  if(q.length>=3){
@@ -75,14 +67,14 @@ function searchModal(){
  const el=$('#modal');el.innerHTML=`<div class="split mb"><h2>Поиск по материалам</h2>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div><input id="find" type="search" placeholder="Например, аномалия, jsonb, GIN, RANK…" value="${esc(cacheSearch)}" autocomplete="off"><div class="hits mt" id="hits"></div>`
  el.showModal();$('#find').focus();$('#find').select();findItems(cacheSearch)
 }
-const routeViews={plan:home,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,transfer,errors,sources,theory:theoryView}
+const routeViews={plan:home,bank,glossary,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,transfer,errors,sources,theory:theoryView}
 function render(keep=false){
  clearInterval(examTick)
  const p=location.hash.slice(1).split('/')
  route=Object.hasOwn(routeViews,p[0])?p[0]:'plan'
- const max={theory:bookNames.length,plan:7,topic:11,courses:7,lab:labs.length,cards:11,exam:11}[route]||0
- id=+p[1]>0&&+p[1]<=max&&Number.isInteger(+p[1])?+p[1]:route==='plan'?today():route==='cards'||route==='exam'?0:1
- anchor=/^(c|lesson|lecture|project|n|g|s|a)[0-9-]+$/.test(p[2])?p[2]:''
+ const max={theory:bookNames.length,plan:7,topic:11,courses:7,bank:11,lab:labs.length,cards:11,exam:11}[route]||0
+ id=+p[1]>0&&+p[1]<=max&&Number.isInteger(+p[1])?+p[1]:route==='plan'?today():route==='cards'||route==='exam'||route==='bank'?0:1
+ anchor=/^(?:(?:c|lesson|lecture|project|word|json|guide|q|n|g|s|a)[0-9-]+|stores)$/.test(p[2])?p[2]:''
  if(!keep)visualChoice=0
  sqlOutput=''
  $('#side').classList.remove('open')
@@ -90,7 +82,7 @@ function render(keep=false){
  if(!keep)window.scrollTo(0,0)
  if(anchor&&!keep){
   const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
-  if(route==='theory'&&!anchor.startsWith('s'))target?.classList.add('located')
+  if((route==='theory'&&!anchor.startsWith('s'))||route==='glossary')target?.classList.add('located')
   target?.scrollIntoView({block:'start'})
  }
 }
@@ -100,6 +92,7 @@ function refreshKeep(){
 }
 document.addEventListener('input',e=>{
  const el=e.target
+ if(el.id==='wordFilter')$('#words').innerHTML=glossaryResults(el.value)
  if(el.id==='find'){cacheSearch=el.value;findItems(cacheSearch)}
  if(el.id==='editor')set('sql-'+id,el.value)
  if(el.dataset.save)set(el.dataset.save,el.value)
@@ -134,6 +127,9 @@ document.addEventListener('click',e=>{
  case 'expand':{let open=$$('#terms > details').some(d=>!d.open);$$('#terms > details').forEach(d=>d.open=open);b.innerHTML=icon('ListChecks')+(open?'Свернуть все':'Раскрыть все');break}
  case 'simulate':visualChoice=+param;$('#simulation').innerHTML=simulateCourse(id,visualChoice);break
  case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,visualChoice);break
+ case 'connect':setupSync();break
+ case 'syncnow':runSync();break
+ case 'unlink':disconnectCloud();break
  case 'export':backup();break
  case 'import':$('#backup').value='';$('#backup').click();break
  case 'peek':case 'run':case 'verify':case 'rollback':query(action,param);break
@@ -144,10 +140,15 @@ document.addEventListener('click',e=>{
  case 'skip':drill.queue.push(drill.queue.shift());$('#round').innerHTML=playCards();break
  case 'againcards':newDrill(id);$('#round').innerHTML=playCards();break
  case 'grade':rateCard(+param);break
- case 'startexam':newExam(id);exam.phase=1;startTimer(120);redrawExam();break
+ case 'path':$('#jsonpath').innerHTML=pathExplorer(+param);break
+ case 'single':prepTicket('full',oral[+param]);break
+ case 'ticket':prepTicket(param);break
+ case 'chooseexam':$('#round').innerHTML=examSetup(id);break
+ case 'startexam':exam.phase=1;startTimer(120);redrawExam();break
  case 'advance':exam.written=$('#draft').value;exam.phase++;if(exam.phase===2)startTimer(60);else{clearInterval(examTick);exam.deadline=0}redrawExam();break
  case 'examgrade':rateExam(+param);break
  }
 })
 window.addEventListener('hashchange',()=>render())
 render()
+autoSync()

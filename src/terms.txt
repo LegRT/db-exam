@@ -1,0 +1,132 @@
+DB / БД|Database|база данных
+DBMS / СУБД|Database Management System|система управления базами данных
+RDBMS|Relational Database Management System|реляционная СУБД
+IS / ИС|Information System|информационная система
+DIKW|Data, Information, Knowledge, Wisdom|данные, информация, знания, мудрость
+ER|Entity–Relationship|сущность и связь
+ERD|Entity–Relationship Diagram|диаграмма сущностей и связей
+ANSI|American National Standards Institute|Американский национальный институт стандартов
+SPARC|Standards Planning and Requirements Committee|комитет по планированию стандартов и требованиям
+OLTP|Online Transaction Processing|оперативная обработка транзакций
+OLAP|Online Analytical Processing|оперативная аналитическая обработка
+DWH|Data Warehouse|хранилище аналитических данных
+ETL|Extract, Transform, Load|извлечение, преобразование и загрузка
+EAV|Entity, Attribute, Value|сущность, атрибут, значение
+SQL|Structured Query Language|язык структурированных запросов
+NoSQL|Not Only SQL|распространённая расшифровка «не только SQL»
+NewSQL|New SQL|современные масштабируемые реляционные СУБД
+DDL|Data Definition Language|язык определения данных
+DML|Data Manipulation Language|язык манипулирования данными
+DQL|Data Query Language|язык запросов к данным
+DCL|Data Control Language|язык управления доступом
+TCL|Transaction Control Language|язык управления транзакциями
+CRUD|Create, Read, Update, Delete|создать, прочитать, изменить, удалить
+PK|Primary Key|первичный ключ
+FK|Foreign Key|внешний ключ
+CK|Candidate Key|потенциальный ключ в теории отношений
+UUID|Universally Unique Identifier|универсальный уникальный идентификатор
+ID|Identifier|идентификатор
+SKU|Stock Keeping Unit|артикул товарной позиции
+CTE|Common Table Expression|общее табличное выражение
+JSON|JavaScript Object Notation|текстовая запись структурированных данных
+JSONB|JSON Binary|двоичное представление JSON в PostgreSQL
+BSON|Binary JSON|двоичное представление документов MongoDB
+AQL|ArangoDB Query Language|язык запросов ArangoDB
+FD / ФЗ|Functional Dependency|функциональная зависимость
+MVD|Multivalued Dependency|многозначная зависимость
+JD|Join Dependency|зависимость соединения
+NF / НФ|Normal Form|нормальная форма
+1NF / 1НФ|First Normal Form|первая нормальная форма
+2NF / 2НФ|Second Normal Form|вторая нормальная форма
+3NF / 3НФ|Third Normal Form|третья нормальная форма
+BCNF / НФБК|Boyce–Codd Normal Form|нормальная форма Бойса — Кодда
+4NF / 4НФ|Fourth Normal Form|четвёртая нормальная форма
+5NF / 5НФ|Fifth Normal Form|пятая нормальная форма
+PJNF|Projection–Join Normal Form|проекционно-соединительная нормальная форма, 5НФ
+DKNF / ДКНФ|Domain–Key Normal Form|доменно-ключевая нормальная форма
+6NF / 6НФ|Sixth Normal Form|шестая нормальная форма
+TID|Tuple Identifier|физический идентификатор версии строки
+CTID|Current Tuple ID|системная колонка ctid с адресом версии строки
+B-tree|B-tree|сбалансированное многопутевое дерево, у буквы B нет единой общепринятой расшифровки
+GiST|Generalized Search Tree|обобщённое поисковое дерево
+SP-GiST|Space-Partitioned Generalized Search Tree|обобщённое дерево с разбиением пространства
+GIN|Generalized Inverted Index|обобщённый инвертированный индекс
+BRIN|Block Range Index|индекс диапазонов блоков
+R-tree|Rectangle Tree|дерево ограничивающих прямоугольников
+RD-tree|Russian Doll Tree|дерево вложенных множеств, «матрёшка»
+HOT|Heap-Only Tuple|версия строки, доступная через цепочку в таблице
+LSM|Log-Structured Merge-Tree|журнально-структурированное дерево со слиянием
+SSTable|Sorted String Table|таблица отсортированных пар ключ — значение
+MemTable|Memory Table|таблица в оперативной памяти
+ACID|Atomicity, Consistency, Isolation, Durability|атомарность, согласованность, изоляция, долговечность
+MVCC|Multiversion Concurrency Control|многоверсионное управление параллельным доступом
+RU|Read Uncommitted|чтение незафиксированных данных
+RC|Read Committed|чтение зафиксированных данных
+RR|Repeatable Read|повторяемое чтение
+SI|Snapshot Isolation|изоляция на основе снимка
+SSI|Serializable Snapshot Isolation|сериализуемая изоляция на основе снимков
+2PL|Two-Phase Locking|двухфазная блокировка
+WAL|Write-Ahead Logging|журналирование с опережающей записью
+LSN|Log Sequence Number|позиция в журнале WAL
+XID|Transaction ID|идентификатор транзакции
+RAID|Redundant Array of Independent Disks|избыточный массив независимых дисков
+MCV|Most Common Values|наиболее частые значения
+NDV|Number of Distinct Values|число различных значений
+GEQO|Genetic Query Optimizer|генетический оптимизатор запросов
+I/O|Input/Output|ввод и вывод
+SLI|Service Level Indicator|показатель уровня обслуживания
+SLO|Service Level Objective|цель по уровню обслуживания
+SLA|Service Level Agreement|соглашение об уровне обслуживания
+CIA|Confidentiality, Integrity, Availability|конфиденциальность, целостность, доступность
+MFA|Multi-Factor Authentication|многофакторная аутентификация
+ACL|Access Control List|список прав доступа
+DAC|Discretionary Access Control|дискреционное управление доступом
+MAC|Mandatory Access Control|мандатное управление доступом
+RBAC|Role-Based Access Control|управление доступом по ролям
+ABAC|Attribute-Based Access Control|управление доступом по атрибутам
+RLS|Row-Level Security|защита на уровне строк
+TLS|Transport Layer Security|защита транспортного уровня
+TCSEC|Trusted Computer System Evaluation Criteria|критерии оценки доверенных компьютерных систем
+HBA|Host-Based Authentication|аутентификация на основе правил подключения узлов
+CAP|Consistency, Availability, Partition Tolerance|линейризуемость, доступность, устойчивость к разделению сети
+CP|Consistency and Partition Tolerance|при разрыве связи сохраняется согласованность
+AP|Availability and Partition Tolerance|при разрыве связи сохраняется доступность
+CA|Consistency and Availability|согласованность и доступность при отсутствии разделения
+BASE|Basically Available, Soft State, Eventual Consistency|базовая доступность, изменяемое состояние, согласованность в конечном счёте
+PACELC|If Partition, Availability or Consistency, Else Latency or Consistency|при разделении выбирают доступность или согласованность, в штатном режиме задержку или согласованность
+2PC|Two-Phase Commit|двухфазная фиксация
+RPO|Recovery Point Objective|допустимая глубина потери данных во времени
+RTO|Recovery Time Objective|целевой срок восстановления
+TTL|Time To Live|срок жизни
+KB / БЗ|Knowledge Base|база знаний
+RDF|Resource Description Framework|модель описания ресурсов
+OWL|Web Ontology Language|язык веб-онтологий
+SPARQL|SPARQL Protocol and RDF Query Language|протокол и язык запросов к RDF
+k-NN|k-Nearest Neighbors|k ближайших соседей
+ANN|Approximate Nearest Neighbors|приближённый поиск ближайших соседей
+HNSW|Hierarchical Navigable Small World|иерархический навигационный граф малого мира
+RAG|Retrieval-Augmented Generation|генерация с поиском контекста
+PL/pgSQL|Procedural Language for PostgreSQL|процедурный язык PostgreSQL
+API|Application Programming Interface|программный интерфейс приложения
+HTTP|Hypertext Transfer Protocol|протокол передачи гипертекста
+CSV|Comma-Separated Values|текстовые данные с разделителями
+UTC|Coordinated Universal Time|всемирное координированное время
+CI|Continuous Integration|непрерывная интеграция
+OS / ОС|Operating System|операционная система
+RAM / ОЗУ|Random Access Memory|оперативная память
+CPU / ЦП|Central Processing Unit|центральный процессор
+GPU|Graphics Processing Unit|графический процессор
+SSD|Solid-State Drive|твердотельный накопитель
+HDD|Hard Disk Drive|жёсткий диск
+SPOF|Single Point of Failure|единая точка отказа
+TDE|Transparent Data Encryption|прозрачное шифрование данных
+SSL|Secure Sockets Layer|устаревший протокол защиты соединения, предшественник TLS
+AES|Advanced Encryption Standard|стандарт симметричного шифрования
+2FA|Two-Factor Authentication|двухфакторная аутентификация
+PAT|Personal Access Token|личный токен доступа
+HTTPS|Hypertext Transfer Protocol Secure|HTTP с защитой соединения через TLS
+W3C|World Wide Web Consortium|Консорциум Всемирной паутины
+XML|Extensible Markup Language|расширяемый язык разметки
+URI|Uniform Resource Identifier|унифицированный идентификатор ресурса
+URL|Uniform Resource Locator|унифицированный указатель местоположения ресурса
+ORM|Object-Relational Mapping|объектно-реляционное отображение

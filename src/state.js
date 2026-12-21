@@ -54,7 +54,7 @@ function save(){
 }
 const get=(k,def='')=>data[k]?.v??def
 function set(k,v){
- data[k]={v,at:stamp()};save()
+ data[k]={v,at:Math.max(stamp(),(data[k]?.at||0)+1)};save();scheduleCloud()
  if(k.startsWith('err-'))updateErrorCount()
 }
 const done=k=>get(k)===true
@@ -78,21 +78,16 @@ async function restore(file){
  try{
   if(file.size>5e6)throw Error()
   const b=JSON.parse(await file.text())
-  if(b.format!==storageKey||!b.data||typeof b.data!=='object'||Array.isArray(b.data))throw Error()
-  let merged=0
-  const next={...data}
-  for(const [k,d] of Object.entries(b.data)){
-   if(!/^(task|lab|topic|lesson|err|note|due|streak|sql|exam|mark|answer|daynote|case|qgrade|visit|proof)-[a-z0-9-]+$/.test(k)||!Number.isFinite(d.at)||!['string','number','boolean'].includes(typeof d.v)||String(d.v).length>150000)throw Error()
-   if(!next[k]||d.at>next[k].at){next[k]={v:d.v,at:d.at};merged++}
-  }
-  data=next;save();render()
+  const {merged:next,changes:merged}=mergeState(data,validProgress(b))
+  data=next;save();scheduleCloud();render()
   toast('Обновлено записей — '+merged+(persist?'':'. Данные только в этой вкладке. Экспортируй прогресс перед закрытием.'))
  }catch{toast('Файл не подошёл. Выбери JSON из этого тренажёра.')}
 }
 function toggle(k,title='Изучено',no='Отметить изученным'){
  return btn('toggle:'+k,done(k)?title:no,done(k)?'btn positive':'btn',done(k)?'Check':'CircleCheck','aria-pressed="'+done(k)+'"')
 }
-function flashPanel(c,training=false){
+function flashPanel(c,training=false){return guidedCard(c,training)}
+function originalCard(c,training=false){
  const excerpt=excerptPanel(c,training)
  if(c.sourceOnly)return excerpt
  // These examples repeat material marked as exclusive to the other lecture stream.

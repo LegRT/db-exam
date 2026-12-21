@@ -1,4 +1,4 @@
-const nav=[['plan','Мой план','CalendarDays'],['topics','Темы экзамена','BookOpen'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['transfer','На другой ПК','Laptop']]
+const nav=[['plan','Мой план','CalendarDays'],['topics','Темы экзамена','BookOpen'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['glossary','Словарь','BookMarked'],['transfer','Синхронизация','Laptop']]
 function updateErrorCount(){
  const badge=$('#errorCount'),count=mistakes().length
  badge.textContent=count||''
@@ -6,13 +6,14 @@ function updateErrorCount(){
 }
 function updateSaveStatus(){
  $('.sidefoot .dot').hidden=!persist
- $('#saveStatus').textContent=persist?'Прогресс на устройстве':'Без автосохранения'
+ $('#saveStatus').textContent=!persist?'Без автосохранения':!syncUser?'Прогресс на устройстве':syncState==='ok'?'Синхронизировано':syncState==='error'?'Проверь подключение':'Синхронизация…'
+ $('.sidefoot .dot').classList[syncUser&&syncState!=='ok'?'add':'remove']('dirty')
 }
 function shell(){
- const active=route==='topic'?'topics':route
+ const active=route==='bank'?'exam':route==='topic'?'topics':route
  const current=nav.find(a=>a[0]===active)
  const item=([k,t,ic])=>link(k,t+(k==='topics'?'<span class="count">11</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
- $('#side').innerHTML=`<a href="#plan" class="logo"><span class="mark">${icon('Database')}</span><span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8,11).map(item).join('')}<div class="sidefoot">${item(nav[11])}<div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+ $('#side').innerHTML=`<a href="#plan" class="logo"><span class="mark">${icon('Database')}</span><span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8,12).map(item).join('')}<div class="sidefoot">${item(nav[12])}<div><i class="dot"></i><a id="saveStatus" style="color:inherit" href="#transfer"></a></div></div>`
  updateErrorCount();updateSaveStatus()
  $('#bar').innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}${current?.[1]||'Мой план'}</div>${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}`
 }
@@ -28,13 +29,13 @@ function home(n){
  ${link(next?.[3]||(n<7?'plan/'+(n+1):'errors'),(next?(numDone(checks)?'Продолжить':'Начать занятие'):(n<7?'К следующему дню':'Повторить ошибки'))+' '+icon('ArrowRight'),'btn primary')}
  ${link('cards/0','Повторить'+(due().length?' · '+due().length:''),'btn','BookMarked')}</div></div>${illustration()}</div>
  <div class="columns"><div class="stack"><section class="panel plan"><div class="split"><h2>Занятия на день</h2>${tag(numDone(checks)+' из '+checks.length+' готово',numDone(checks)===checks.length?'mint':'gray')}</div>
- ${d.tasks.map(([min,title,desc,href,label],j)=>`<div class="task ${done(checks[j])?'done':''}">${btn('task:'+checks[j],done(checks[j])?icon('Check'):'','check '+(done(checks[j])?'done':''),'','aria-pressed="'+done(checks[j])+'" aria-label="Отметить этап '+(j+1)+'"')}<div class="copy"><h3>${title}</h3><p>${desc}</p>${link(href,label+icon('ArrowRight'),'textlink')}</div><span class="duration">${icon('Clock3')}${min} мин</span></div>`).join('')}</section>
+ ${d.tasks.map(([min,title,desc,href,label],j)=>`<div class="task ${done(checks[j])?'done':''}">${btn('task:'+checks[j],done(checks[j])?icon('Check'):'','check '+(done(checks[j])?'done':''),'','aria-pressed="'+done(checks[j])+'" aria-label="Отметить этап '+(j+1)+'"')}<div class="copy"><h3>${title}</h3><p>${desc}</p>${dayGuide(n,j)}${link(href,label+icon('ArrowRight'),'textlink')}</div><span class="duration">${icon('Clock3')}${min} мин</span></div>`).join('')}</section>
  ${panel(`<h3>Что осталось непонятным?</h3><textarea data-save="daynote-${n}" aria-label="Заметка дня" placeholder="Например, почему в LEFT JOIN нельзя вынести фильтр в WHERE?">${esc(get('daynote-'+n))}</textarea><span class="muted sm">Запись сохраняется в журнале автоматически.</span>`)}
  ${!examToday()?examMorning():''}</div>
  <div class="stack secondary">
  ${panel(`<h3>Прогресс недели</h3><div class="row mt"><div class="ring" style="--per:${per}%"><div>${per}%</div></div><div><h2>${num} <span class="muted">/ ${allSteps.length}</span></h2><p class="desc">занятий отмечено</p></div></div><div class="stats">${stat('Темы изучены',topicScore()+' / 11')+stat('Задачи SQL',labScore()+' / 16')+stat('Уроки SQLWars',numDone(allLessons.map(a=>'lesson-'+a.key))+' / 38')+stat('К повторению',due().length)}</div><p class="desc mt">Отмечай занятия галочками после проверки себя.</p>`)}
  ${panel(`<div class="row"><span class="icon teal">${icon('Target')}</span><h3>Темы дня</h3></div><div class="stats">${d.topics.map(k=>link('topic/'+k,pad(k)+' · '+topic[k-1].short+icon('ChevronRight'),'textlink')).join('')}</div><div class="mt">${link('method','Как учить за неделю','textlink','Lightbulb')}</div>`)}
- ${panel(`<h3>Продолжить на ноутбуке</h3><p class="desc">Файл работает без сервера. Для переноса отметок сохрани прогресс отдельно.</p>${link('transfer','Перенос и резервная копия','textlink','Laptop')}`)}
+ ${panel(`<h3>Продолжить на ноутбуке</h3><p class="desc">Подключи личную синхронизацию GitHub один раз на каждом устройстве.</p>${link('transfer','Синхронизация и копии','textlink','Laptop')}`)}
  </div></div>`
 }
 const briefs=lines(RAW.brief)
@@ -52,9 +53,11 @@ function topicView(n){
  return lead(t.title,esc(t.goal),'Тема '+pad(n)+' / 11')+`<div class="columns"><div class="stack">
  ${panel('<div id="diagram">'+diagram(n,visualChoice)+'</div>','diagram')}
  ${theoryLinks(n)}
+ ${n===2?panel(link("compare","JSONB с нуля · разбор заказа в PostgreSQL","textlink","SquareTerminal")):""}
  ${briefView(n)}
  ${panel(`<div class="split"><h2>Определения</h2>${btn('expand','Раскрыть все','textlink','ListChecks')}</div><div class="gloss" id="terms">${gloss}</div>`)}
  ${panel(`<div id="project${n}" class="eyebrow">Пример из проекта</div><h2>${esc(pr[0])}</h2><p>${esc(pr[1])}</p><p>${esc(pr[2])}</p>${n===1?link('theory/11/a24','Пример из лекции 1','textlink','BookOpen'):n===2?link('compare','Сравнить JSONB и MongoDB','btn primary','Columns3'):''}<div class="mt">${callout('<b>'+esc(t.trap[0])+'</b><p>'+esc(t.trap[1])+'</p>','warn')}</div>`)}
+ ${topicQuestions(n)}
  ${panel(`<h2 class="mb">Что могут спросить</h2>${t.questions.map(questionFold).join('')}<div class="actions">${link('exam/'+n,'Ответить на время','btn primary','Timer')+link('cards/'+n,'Карточки темы','btn','Layers')}</div>`)}
  ${panel(`<h2>Практика по теме</h2><div class="stats">${t.labs.map(k=>link('lab/'+k,pad(k)+' · '+esc(labs[k-1].name),'textlink','SquareTerminal')).join('')}${courses.filter(c=>c.topics.includes(n)).map(c=>link('courses/'+c.id,'SQLWars · '+c.title,'textlink','BookOpen')).join('')}</div>`)}
  ${panel(`<h2>Проверить по источникам</h2><p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>link(chapterUrl(parseInt(r,10)),'Строки '+r.replace('-','–'),'textlink')).join('')}${t.pdf.map(i=>link('theory/'+(10+i),'Лекция '+i,'textlink')).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">Дополнения тренажёра. '+(n===10?'Формальные основы дополнены источниками W3C и учебником по выводу.':'Представления и ограничения процедур дополнены документацией PostgreSQL.')+'</p>':''}`)}
@@ -65,7 +68,6 @@ function topicView(n){
 const ordersDoc='{\n  "_id": 11, "clientId": 1, "status": "paid", "total": 900,\n  "meta":{"channel":"app", "tags":["vip","gift"], "delivery":{"days":2}},\n  "lines":[{"sku":"tea","qty":2},{"sku":"cup","qty":1}]\n}'
 function courseView(n){
  const c=courses.find(x=>x.id===n)||courses[0],cnt=c.lessons.filter(x=>done('lesson-'+x.key)).length
- const tasks=['Подсчёт лексем','Существительные','Формы L82809','Формы и значения','Топ по степени','Поиск в толковании','Без форм или значений','Свойство P31','Рёбра HAS_FORM','Категория L82809','Язык L82809','Формы существительных','Русские существительные','Среднее число форм','Число лексем по категориям','Топ по исходящим связям']
  return lead('Курс SQLWars','38 уроков в шести главах. Здесь — мои задачи по темам курса и ссылки на исходные уроки. Отмечай только то, что можешь объяснить без подсказки.')+
  `<div class="wrap mb">${courses.map((x,j)=>link('courses/'+x.id,(j+1)+' · '+x.title,'chip '+(c===x?'sel':''))).join('')}</div>
  <div class="columns"><div class="stack">
@@ -73,12 +75,12 @@ function courseView(n){
  ${c.id>4?`<div id="simulation">${simulateCourse(c.id,visualChoice)}</div>`:''}
  ${c.id===6?fold('Пример документа orders',code(ordersDoc),true):c.id===7?fold('Структура учебного графа',flow([['Lexeme','lemma'],['HAS_FORM','ребро'],['Form','representation']])+code('Lexeme → HAS_SENSE → Sense\\nLexeme → HAS_CATEGORY → Category\\nLexeme → IN_LANGUAGE → Language'.replaceAll('\\n','\n')),true):''}
  ${c.lessons.map((l,i)=>`<details id="lesson${l.key}" ${!i||anchor==='lesson'+l.key?'open':''}><summary>${tag(done('lesson-'+l.key)?'✓':pad(i+1),done('lesson-'+l.key)?'mint':'gray')} ${esc(l.title)}</summary><div><p>${esc(l.prompt)}</p>${code(l.snippet)}${fold('Сверить рассуждение',callout(esc(l.solution),'teal'))}<div class="actions">${toggle('lesson-'+l.key,'Повторено','Проверил себя')}${ext(l.url,'Оригинал')}${c.id<5?link('lab/'+l.editor,'В редактор','textlink','SquareTerminal')+link('lab/'+l.lab,'Задача '+l.lab,'textlink'):''}</div></div></details>`).join('')}`)}
- ${c.id===7?panel(`<h2>Задачи на SQLWars</h2><div class="stats">${tasks.map((t,i)=>ext('https://sqlwars.ru/problems/'+(594+i),'№'+(594+i)+' · '+t)).join('')}</div>`):''}
+ ${c.id===7?arangoPractice():''}
  ${c.id===4?callout('<b>Обновление PostgreSQL 19</b><p>У LAG, LEAD, FIRST_VALUE, LAST_VALUE и NTH_VALUE появились RESPECT NULLS и IGNORE NULLS. По умолчанию пропуски учитываются. Для ответа на более старой версии уточни поддержку.</p>'+linksFor(['functions-window']),'teal'):''}
  </div><div class="stack">${panel(`<h3>${c.kind}</h3><p class="desc">${c.id>4?'Код предназначен для '+c.kind+'. Здесь можно прогнозировать результат и сверять объяснение. Встроенный исполнитель запускает только SQL.':'Запросы адаптированы к локальной базе магазина. На SQLWars учебная схема другая.'}</p><div class="stats">${ext('https://sqlwars.ru/course','Все главы SQLWars')+ext('https://sqlwars.ru/problems','Каталог задач')}${c.id===7?linksFor(['arango','collect']):c.id===6?linksFor(['mgel','mgagg']):link('lab/1','Открыть редактор','textlink','SquareTerminal')}</div>`)}
- ${callout('Отметки внутри этого файла сохраняются локально. SQLWars может отметить прочитанным открытый на сайте урок. Для оригиналов нужен интернет и вход в аккаунт.')}</div></div>`
+ ${callout('Отметки тренажёра независимы от SQLWars. SQLWars может отметить прочитанным открытый на сайте урок. Для оригиналов нужен интернет и вход в аккаунт.')}</div></div>`
 }
-function compare(){
+function compareStores(){
  return lead('PostgreSQL JSONB и MongoDB','Одна задача — найти оплаченные VIP-заказы из приложения. Сравни, где проходят границы данных, индексов и транзакций.')+
  `<div class="stack">
  ${panel(`<div class="eyebrow">Проверено 21 декабря 2026</div><h2>MongoDB поддерживается</h2><p>В графике для MongoDB Enterprise Advanced у MongoDB Server 9.0 срок поддержки до 31.10.2031, 8.0 и 8.3 — до 31.10.2029, 7.0 — до 31.08.2027. У ветки 8.2 он истёк 31.07.2026. Сроки зависят от продукта и канала, у Atlas Auto Upgrade свой график. Это не обещание поддержки любого драйвера или Community-сборки.</p>${linksFor(['life','mg9'])}<p>В PostgreSQL тип json появился в 9.2 (2012), jsonb — в 9.4 (2014), JSON_TABLE — в 17 (2024). Примеры тренажёра работают на PostgreSQL 19.0. Отдельная версия сервера на SQLWars может отличаться.</p>${linksFor(['pg92','pg94','pg17','pgver'])}`)}
