@@ -1,9 +1,19 @@
-const nav=[['plan','Мой план','CalendarDays'],['topics','Темы экзамена','BookOpen'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['transfer','На другой ПК','Laptop']]
+const nav=[['plan','Мой план','CalendarDays'],['topics','Темы экзамена','BookOpen'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['transfer','На другой ПК','Laptop']]
+function updateErrorCount(){
+ const badge=$('#errorCount'),count=mistakes().length
+ badge.textContent=count||''
+ badge.hidden=!count
+}
+function updateSaveStatus(){
+ $('.sidefoot .dot').hidden=!persist
+ $('#saveStatus').textContent=persist?'Прогресс на устройстве':'Без автосохранения'
+}
 function shell(){
  const active=route==='topic'?'topics':route
  const current=nav.find(a=>a[0]===active)
- const item=([k,t,ic])=>link(k,t+(k==='topics'?'<span class="count">11</span>':k==='errors'&&mistakes().length?'<span class="count">'+mistakes().length+'</span>':''),'nav '+(active===k?'sel':''),ic)
- $('#side').innerHTML=`<a href="#plan" class="logo"><span class="mark">${icon('Database')}</span><span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8,10).map(item).join('')}<div class="sidefoot">${item(nav[10])}<div><i class="dot"></i>${persist?'Прогресс на устройстве':'Без автосохранения'}</div></div>`
+ const item=([k,t,ic])=>link(k,t+(k==='topics'?'<span class="count">11</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
+ $('#side').innerHTML=`<a href="#plan" class="logo"><span class="mark">${icon('Database')}</span><span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8,11).map(item).join('')}<div class="sidefoot">${item(nav[11])}<div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+ updateErrorCount();updateSaveStatus()
  $('#bar').innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}${current?.[1]||'Мой план'}</div>${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}`
 }
 const examMorning=()=>callout('<b>28 декабря · утро экзамена</b><p>25 минут. За 8 минут восстанови ключи, формы и различия RC/RR. За 7 минут объясни JOIN с NULL и один план. За 5 минут проговори CAP, RLS и порядок триггеров. Последние 5 минут — три свои ошибки. Новых тем не открывай.</p>','teal')
@@ -30,23 +40,24 @@ function home(n){
 const briefs=lines(RAW.brief)
 function briefView(n){
  const [title,path,answer,probe,details]=briefs[n-1]
- return panel('<div class="eyebrow">Устный ответ · 60–90 секунд</div><h2>'+esc(title)+'</h2>'+flow(path.split(' → ').map((s,i)=>[pad(i+1),s]))+'<p class="desc">Закрой конспект и ответь по опорным словам. Затем сверь ответ и попробуй объяснить уточнение.</p>'+fold('Пример связного ответа','<p>'+esc(answer)+'</p>')+fold('Уточнение преподавателя','<b>'+esc(probe)+'</b>'+fold('Сверить ответ',callout(esc(details),'teal'))))
+ return panel('<div class="eyebrow">Устный ответ · 60–90 секунд</div><h2>'+esc(title)+'</h2>'+flow(path.split(' → ').map((s,i)=>[pad(i+1),s]))+'<p class="desc">Закрой конспект и ответь по опорным словам. Затем сверь ответ и попробуй объяснить уточнение.</p>'+fold('Пример связного ответа','<p>'+esc(answer)+'</p>')+fold('Уточнение для тренировки','<b>'+esc(probe)+'</b>'+fold('Сверить ответ',callout(esc(details),'teal'))))
 }
 function topicsView(){
- return lead('Темы экзамена',cards.length+' карточек с простыми и строгими определениями. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${t.concepts.length} карточек ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
+ return lead('Темы экзамена',cards.length+' карточек. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${t.concepts.length} карточек ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
 }
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
 function topicView(n){
  let t=topic[n-1],pr=t.project
  const gloss=t.concepts.map((c,i)=>`<details id="c${c.id}" ${i===0||anchor==='c'+c.id?'open':''}><summary>${tag(pad(i+1),'gray')} ${esc(c.name)}</summary><div>${flashPanel(c)}<div class="actions">${toggle('err-card-'+c.id,'В журнале','Добавить в журнал')}</div></div></details>`).join('')
  return lead(t.title,esc(t.goal),'Тема '+pad(n)+' / 11')+`<div class="columns"><div class="stack">
- ${panel('<div id="diagram">'+diagram(n)+'</div>','diagram')}
+ ${panel('<div id="diagram">'+diagram(n,visualChoice)+'</div>','diagram')}
+ ${theoryLinks(n)}
  ${briefView(n)}
  ${panel(`<div class="split"><h2>Определения</h2>${btn('expand','Раскрыть все','textlink','ListChecks')}</div><div class="gloss" id="terms">${gloss}</div>`)}
- ${panel(`<div id="project${n}" class="eyebrow">Пример из проекта</div><h2>${esc(pr[0])}</h2><p>${esc(pr[1])}</p><p>${esc(pr[2])}</p>${n===2?link('compare','Сравнить JSONB и MongoDB','btn primary','Columns3'):''}<div class="mt">${callout('<b>'+esc(t.trap[0])+'</b><p>'+esc(t.trap[1])+'</p>','warn')}</div>`)}
+ ${panel(`<div id="project${n}" class="eyebrow">Пример из проекта</div><h2>${esc(pr[0])}</h2><p>${esc(pr[1])}</p><p>${esc(pr[2])}</p>${n===1?link('theory/11/a24','Пример из лекции 1','textlink','BookOpen'):n===2?link('compare','Сравнить JSONB и MongoDB','btn primary','Columns3'):''}<div class="mt">${callout('<b>'+esc(t.trap[0])+'</b><p>'+esc(t.trap[1])+'</p>','warn')}</div>`)}
  ${panel(`<h2 class="mb">Что могут спросить</h2>${t.questions.map(questionFold).join('')}<div class="actions">${link('exam/'+n,'Ответить на время','btn primary','Timer')+link('cards/'+n,'Карточки темы','btn','Layers')}</div>`)}
  ${panel(`<h2>Практика по теме</h2><div class="stats">${t.labs.map(k=>link('lab/'+k,pad(k)+' · '+esc(labs[k-1].name),'textlink','SquareTerminal')).join('')}${courses.filter(c=>c.topics.includes(n)).map(c=>link('courses/'+c.id,'SQLWars · '+c.title,'textlink','BookOpen')).join('')}</div>`)}
- ${panel(`<h2>Проверить по источникам</h2><p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>ext(ghLines(r),'Стр. '+r.replace('-','–'))).join('')}${t.pdf.map(i=>ext(ghPdf(i),'Лекция '+i)).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">В сводном конспекте неполное покрытие. '+(n===10?'Формальные основы дополнены источниками W3C и учебником по выводу.':'Представления и ограничения процедур дополнены документацией PostgreSQL.')+'</p>':''}`)}
+ ${panel(`<h2>Проверить по источникам</h2><p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>link(chapterUrl(parseInt(r,10)),'Строки '+r.replace('-','–'),'textlink')).join('')}${t.pdf.map(i=>link('theory/'+(10+i),'Лекция '+i,'textlink')).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">Дополнения тренажёра. '+(n===10?'Формальные основы дополнены источниками W3C и учебником по выводу.':'Представления и ограничения процедур дополнены документацией PostgreSQL.')+'</p>':''}`)}
  ${panel(`<h3>Объяснение своими словами</h3><textarea data-save="note-${n}" aria-label="Личная заметка" placeholder="Правило, свой пример, исключение…">${esc(get('note-'+n))}</textarea><div class="split">${toggle('topic-'+n)}${link(n<11?'topic/'+(n+1):'exam',n<11?'Дальше '+icon('ArrowRight'):'Пробный экзамен','textlink')}</div>`)}
  </div><div class="stack stick">${panel(`<h3>Все темы</h3>${listing(topic.map(t=>t.short),n,'topic')}`,'compact')}
  ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+t.concepts.length,'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
@@ -59,7 +70,7 @@ function courseView(n){
  `<div class="wrap mb">${courses.map((x,j)=>link('courses/'+x.id,(j+1)+' · '+x.title,'chip '+(c===x?'sel':''))).join('')}</div>
  <div class="columns"><div class="stack">
  ${panel(`<div class="split"><h2>${c.title}</h2>${tag(cnt+' / '+c.lessons.length+' проверено','mint')}</div><div class="mt mb">${indicator(cnt,c.lessons.length)}</div>
- ${c.id>4?`<div id="simulation">${simulateCourse(c.id,0)}</div>`:''}
+ ${c.id>4?`<div id="simulation">${simulateCourse(c.id,visualChoice)}</div>`:''}
  ${c.id===6?fold('Пример документа orders',code(ordersDoc),true):c.id===7?fold('Структура учебного графа',flow([['Lexeme','lemma'],['HAS_FORM','ребро'],['Form','representation']])+code('Lexeme → HAS_SENSE → Sense\\nLexeme → HAS_CATEGORY → Category\\nLexeme → IN_LANGUAGE → Language'.replaceAll('\\n','\n')),true):''}
  ${c.lessons.map((l,i)=>`<details id="lesson${l.key}" ${!i||anchor==='lesson'+l.key?'open':''}><summary>${tag(done('lesson-'+l.key)?'✓':pad(i+1),done('lesson-'+l.key)?'mint':'gray')} ${esc(l.title)}</summary><div><p>${esc(l.prompt)}</p>${code(l.snippet)}${fold('Сверить рассуждение',callout(esc(l.solution),'teal'))}<div class="actions">${toggle('lesson-'+l.key,'Повторено','Проверил себя')}${ext(l.url,'Оригинал')}${c.id<5?link('lab/'+l.editor,'В редактор','textlink','SquareTerminal')+link('lab/'+l.lab,'Задача '+l.lab,'textlink'):''}</div></div></details>`).join('')}`)}
  ${c.id===7?panel(`<h2>Задачи на SQLWars</h2><div class="stats">${tasks.map((t,i)=>ext('https://sqlwars.ru/problems/'+(594+i),'№'+(594+i)+' · '+t)).join('')}</div>`):''}

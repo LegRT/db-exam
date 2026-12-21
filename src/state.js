@@ -46,9 +46,17 @@ const fmt=m=>[Math.floor(m/60)?Math.floor(m/60)+' ч':'',m%60?m%60+' мин':'']
 const storageKey='db-prep-2026-v1'
 let data={},persist=true,alarm,route='',id=0,anchor='',lastModal='',cacheSearch=''
 try{data=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{persist=false}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{persist=false;toast('Хранилище недоступно. Экспортируй прогресс перед закрытием.')}}
+function save(){
+ const previous=persist
+ try{localStorage.setItem(storageKey,JSON.stringify(data));persist=true}
+ catch{persist=false;toast('Хранилище недоступно. Экспортируй прогресс перед закрытием.')}
+ if(previous!==persist)updateSaveStatus()
+}
 const get=(k,def='')=>data[k]?.v??def
-function set(k,v){data[k]={v,at:stamp()};save()}
+function set(k,v){
+ data[k]={v,at:stamp()};save()
+ if(k.startsWith('err-'))updateErrorCount()
+}
 const done=k=>get(k)===true
 const numDone=keys=>keys.filter(done).length
 const allSteps=days.flatMap((d,i)=>d.tasks.map((_,j)=>'task-'+(i+1)+'-'+j))
@@ -77,14 +85,18 @@ async function restore(file){
    if(!/^(task|lab|topic|lesson|err|note|due|streak|sql|exam|mark|answer|daynote|case|qgrade|visit|proof)-[a-z0-9-]+$/.test(k)||!Number.isFinite(d.at)||!['string','number','boolean'].includes(typeof d.v)||String(d.v).length>150000)throw Error()
    if(!next[k]||d.at>next[k].at){next[k]={v:d.v,at:d.at};merged++}
   }
-  data=next;save();render();toast('Импорт завершён. Обновлено записей — '+merged)
+  data=next;save();render()
+  toast('Обновлено записей — '+merged+(persist?'':'. Данные только в этой вкладке. Экспортируй прогресс перед закрытием.'))
  }catch{toast('Файл не подошёл. Выбери JSON из этого тренажёра.')}
 }
 function toggle(k,title='Изучено',no='Отметить изученным'){
  return btn('toggle:'+k,done(k)?title:no,done(k)?'btn positive':'btn',done(k)?'Check':'CircleCheck','aria-pressed="'+done(k)+'"')
 }
 function flashPanel(c){
- return `<label>Просто</label><p>${esc(c.plain)}</p><div class="strict"><label>Строго</label><p>${esc(c.strict)}</p></div>${callout('<b>На практике</b><p>'+esc(c.ex)+'</p>','teal')}`
+ const excerpt=excerptPanel(c)
+ if(c.sourceOnly)return excerpt
+ const extra=`<label>Пояснение</label><p>${esc(c.plain)}</p><div class="strict"><label>Подробнее</label><p>${esc(c.strict)}</p></div>${callout('<b>На практике</b><p>'+esc(c.ex)+'</p>','teal')}`
+ return c.source.startsWith('-')?'<div class="wrap mb">'+tag('Дополнение тренажёра','gray')+excerpt+'</div>'+extra:excerpt+fold('Пояснение и пример тренажёра',extra)
 }
 const indicator=(val,total)=>`<div class="meter"><b style="width:${val/total*100}%"></b></div>`
 const listing=(list,active,route)=>list.map((t,i)=>link(route+'/'+(i+1),'<b>'+pad(i+1)+'</b>'+esc(t),'rail '+(i+1===active?'sel':''))).join('')

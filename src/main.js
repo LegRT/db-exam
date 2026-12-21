@@ -5,12 +5,12 @@ function method(){
  ${panel('<h2>На чём основан план</h2><p>Исследования учебных приёмов поддерживают самотестирование и распределение попыток во времени. Практическое следствие для подготовки — отвечать до просмотра текста, проверять себя и заново извлекать материал после паузы. Конкретный интервал 1 и 3 дня — удобное расписание под дедлайн.</p>'+linksFor(['study','active','space']))}</div>`
 }
 function sources(){
- return lead('Карта источников','Сверка на 21 декабря 2026 года. В курсе 11 текстовых лекций, два дополнительных конспекта и 21 PDF. Для последних десяти лекций опорой служили слайды.')+
- `<div class="stack">${panel(`<h2>Материалы курса</h2><p>Репозиторий A1bic, снимок 1be8802. Поиск Ctrl K ищет объяснения, уроки и отдельные слова от трёх символов по строкам сводного конспекта с 51-й строки. Вводная организационная часть, картинки и PDF в этот указатель не входят.</p>
+ return lead('Карта источников','Конспект к рубежке, 11 текстовых лекций, два дополнения и 11 презентаций доступны без сети. Ссылки на внешние сайты требуют интернета.')+
+ `<div class="stack">${panel(`<h2>Материалы курса</h2><div class="wrap mt">${link('theory/1','Конспект к рубежке','btn primary')+link('theory/11','Все лекции')}</div><p>Репозиторий A1bic, снимок 1be8802. Поиск по Ctrl + K открывает текст и слайды на сайте. Отдельный указатель GitHub ищет слова от трёх символов с 51-й строки сводного конспекта.</p>
  <div class="wrap">${ext(repo,'GitHub')+ext(repo+'/blob/'+commit+'/all_lectures.md','Сводный конспект')+ext('https://sqlwars.ru/course','SQLWars · 38 уроков')+ext('https://sqlwars.ru/problems','Каталог задач')}</div>
- <p class="desc">Ссылки на оригиналы требуют сети. Для фотографий использовалось распознавание текста, отдельные надписи могут быть нечитаемы. Все объяснения и устные вопросы составлены для тренировки. Темы 10 и 11 дополнены по внешним источникам.</p>
- ${lectures.map(([title,ts,desc],i)=>`<div class="source" id="lecture${i+1}"><b>${pad(i+1)} · ${esc(title)}</b><p class="desc">${esc(desc)}</p><div class="wrap">${ext(ghPdf(i+1),'Слайды')}${i<11?ext(ghLines([1,129,369,501,624,811,903,975,1126,1319,1619][i]),'Конспект'):''}${i<2?ext(repo+'/blob/'+commit+'/'+A.refs[i+1].split('/')[0]+'/'+encodeURIComponent(['L1 - Что такое данные ?.md','L2 - Абстрагирование данных, виды СУБД.md'][i]),'Дополнение'):''}${ids(ts).map(n=>link('topic/'+n,'Тема '+n,'tag gray')).join('')}</div></div>`).join('')}`)}
- ${panel(`<h2>Что уточнить в конспекте</h2>${tab(['Строки','Точная формулировка'],[
+ <p class="desc">Ссылки на оригиналы требуют сети. Для фотографий использовалось распознавание текста, отдельные надписи могут быть нечитаемы. Цитаты из конспекта отделены от пояснений и тренировочных вопросов. В исходных записях есть опечатки и упрощения. Уточнения приведены ниже.</p>
+ ${lectures.map(([title,ts,desc],i)=>`<div class="source" id="lecture${i+1}"><b>${pad(i+1)} · ${esc(title)}</b><p class="desc">${esc(desc)}</p><div class="wrap">${link('theory/'+(i+11),'Читать и смотреть','textlink','BookOpen')+ext(ghPdf(i+1),'PDF')}${ext(ghLines(lectureStarts[i]),'Конспект')}${i<2?ext(repo+'/blob/'+commit+'/'+A.refs[i+1].split('/')[0]+'/'+encodeURIComponent(['L1 - Что такое данные ?.md','L2 - Абстрагирование данных, виды СУБД.md'][i]),'Дополнение'):''}${ids(ts).map(n=>link('topic/'+n,'Тема '+n,'tag gray')).join('')}</div></div>`).join('')}`)}
+ ${panel(`<h2>Уточнения к сводному конспекту GitHub</h2>${tab(['Строки','Точная формулировка'],[
  ['378–414','Уникальны имена атрибутов. Селективность предиката — доля, кардинальность результата — число строк.'],
  ['424–469','Внешний ключ может ссылаться на подходящий альтернативный ключ. У integer диапазон от −2³¹ до 2³¹−1. decimal — точный тип.'],
  ['522–533','Проекция удаляет дубликаты, в SQL нужен DISTINCT. Знак пересечения — ∩.'],
@@ -59,8 +59,9 @@ function findItems(term){
  for(const x of cards)if(match(x.name))put('topic/'+x.t+'/c'+x.id,'Понятие',x.name)
  for(const x of labs)if(!x.from&&match(x.name+' '+x.task+' '+x.answer))put('lab/'+x.id,'SQL '+x.id,x.name)
  for(const c of courses)for(const l of c.lessons)if(match(l.title+' '+l.prompt+' '+l.snippet+' '+l.solution))put('courses/'+c.id+'/lesson'+l.key,c.title,l.title)
- for(const x of cards)if(!match(x.name)&&match(x.plain+' '+x.strict+' '+x.ex))put('topic/'+x.t+'/c'+x.id,'Тема '+x.t,x.name)
+ for(const x of cards)if(!x.sourceOnly&&!match(x.name)&&match(x.plain+' '+x.strict+' '+x.ex))put('topic/'+x.t+'/c'+x.id,'Тема '+x.t,x.name)
  for(const x of oral)if(match(Object.values(x).join(' ')))put('topic/'+x.t,'Устно',x.q)
+ if(q)searchTheory(q,put)
  let origin=''
  if(q.length>=3){
   const words=q.match(/[а-яa-z0-9_]{3,}/g)||[]
@@ -74,19 +75,24 @@ function searchModal(){
  const el=$('#modal');el.innerHTML=`<div class="split mb"><h2>Поиск по материалам</h2>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div><input id="find" type="search" placeholder="Например, аномалия, jsonb, GIN, RANK…" value="${esc(cacheSearch)}" autocomplete="off"><div class="hits mt" id="hits"></div>`
  el.showModal();$('#find').focus();$('#find').select();findItems(cacheSearch)
 }
-const routeViews={plan:home,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,transfer,errors,sources}
+const routeViews={plan:home,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,transfer,errors,sources,theory:theoryView}
 function render(keep=false){
  clearInterval(examTick)
  const p=location.hash.slice(1).split('/')
  route=Object.hasOwn(routeViews,p[0])?p[0]:'plan'
- const max={plan:7,topic:11,courses:7,lab:labs.length,cards:11,exam:11}[route]||0
+ const max={theory:bookNames.length,plan:7,topic:11,courses:7,lab:labs.length,cards:11,exam:11}[route]||0
  id=+p[1]>0&&+p[1]<=max&&Number.isInteger(+p[1])?+p[1]:route==='plan'?today():route==='cards'||route==='exam'?0:1
- anchor=/^(c|lesson|lecture|project)[0-9-]+$/.test(p[2])?p[2]:''
- visualChoice=0;sqlOutput=''
+ anchor=/^(c|lesson|lecture|project|n|g|s|a)[0-9-]+$/.test(p[2])?p[2]:''
+ if(!keep)visualChoice=0
+ sqlOutput=''
  $('#side').classList.remove('open')
  shell();$('#root').innerHTML=routeViews[route](id);if(route==='lab')startDb()
  if(!keep)window.scrollTo(0,0)
- if(anchor&&!keep)document.getElementById(anchor)?.scrollIntoView({block:'start'})
+ if(anchor&&!keep){
+  const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
+  if(route==='theory'&&!anchor.startsWith('s'))target?.classList.add('located')
+  target?.scrollIntoView({block:'start'})
+ }
 }
 function refreshKeep(){
  const open=$$('details[open]').map(x=>$$('details').indexOf(x)),pos=window.scrollY
@@ -101,6 +107,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const el=e.target
  if(el.id==='backup')restore(el.files[0])
+ if(el.id==='slidepick')showSlide(+el.value)
+ if(el.id==='bookpick')location.hash='theory/'+el.value
  if(el.id==='labpick')location.hash='lab/'+el.value
  if(el.id==='practicepick')location.hash=route+'/'+el.value
 })
@@ -116,14 +124,16 @@ document.addEventListener('click',e=>{
  if(!b)return
  const [action,param]=b.dataset.act.split(':')
  switch(action){
+ case 'slide':showSlide(+param);break
+ case 'zoom':zoomSlide();break
  case 'menu':$('#side').classList.toggle('open');break
  case 'search':searchModal();break
  case 'close':$('#modal').close();break
  case 'task':case 'toggle':set(param,!done(param));refreshKeep();break
  case 'remove':set(param,false);refreshKeep();break
- case 'expand':{let open=$$('#terms details').some(d=>!d.open);$$('#terms details').forEach(d=>d.open=open);b.innerHTML=icon('ListChecks')+(open?'Свернуть все':'Раскрыть все');break}
- case 'simulate':$('#simulation').innerHTML=simulateCourse(id,+param);break
- case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,+param);break
+ case 'expand':{let open=$$('#terms > details').some(d=>!d.open);$$('#terms > details').forEach(d=>d.open=open);b.innerHTML=icon('ListChecks')+(open?'Свернуть все':'Раскрыть все');break}
+ case 'simulate':visualChoice=+param;$('#simulation').innerHTML=simulateCourse(id,visualChoice);break
+ case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,visualChoice);break
  case 'export':backup();break
  case 'import':$('#backup').value='';$('#backup').click();break
  case 'peek':case 'run':case 'verify':case 'rollback':query(action,param);break

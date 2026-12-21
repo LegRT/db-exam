@@ -1,0 +1,179 @@
+// Source line numbers stay stable so links, excerpts and search point to the same text.
+const notes=RAW.notes.split('\n')
+const noteStarts=[1,140,280,414,503,612,718,821,932,1075]
+const noteTopics=[
+ [18,26,40,66,77,142,163,1079],[95,112,122,1045,1087],
+ [142,163,180,188,197,210,237,245,254,284,294,301,310,337,370,386],
+ [414,420,429,439,451,464],[505,512,538,545,575],
+ [614,634,642,667,682,701],[720,734,770,784,794,801],
+ [823,831,853,871,896,902],[934,941,973,993,1002,1010,1034,1045,1051],
+ [1108],[911,596]
+]
+// Each entry holds note ranges (g = lecture text) and an optional @lecture.slide.
+const excerpts=RAW.excerpts.split('\n').map(s=>s.split(' '))
+for(const t of topic)t.concepts.forEach((card,i)=>card.source=excerpts[t.id-1][i])
+// Append after all original cards to keep the ids in progress files and error journals stable.
+for(const [num,name,source] of lines(RAW.recall)){
+ const card={t:+num,id:cards.length,name,source,sourceOnly:true}
+ topic[card.t-1].concepts.push(card)
+ cards.push(card)
+}
+const noteUrl=n=>'theory/'+noteStarts.filter(i=>i<=n).length+'/n'+n
+const cleanText=s=>s.replace('[домену атрибута](#^atr-domen)','домену атрибута').replaceAll('{sql}SELECT','SELECT').replace(/\$([^$\n]+)\$/g,(_,v)=>v.replaceAll('\\sigma','σ').replaceAll('\\cup','∪').replaceAll('\\times','×').replaceAll('\\ge','≥').replaceAll('\\Theta','Θ')).replaceAll('&#91;','[').replace(/\\([_*[\]])/g,'$1')
+const plainText=s=>cleanText(s).replace(/^#+\s*/,'').replace(/[*`]/g,'')
+function inlineText(s){
+ return esc(cleanText(s)).replace(/`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+ (whole,mono,bold,em,title,url)=>mono?'<code>'+mono+'</code>':bold?'<strong>'+bold+'</strong>':em?'<em>'+em+'</em>':'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+title+'</a>')
+}
+function renderNotes(rows,start=1,prefix='n'){
+ const out=[]
+ const mark=i=>' id="'+prefix+(start+i)+'"'
+ for(let i=0;i<rows.length;i++){
+  const line=rows[i].trim(),attr=mark(i)
+  if(!line)continue
+  if(line.startsWith('![](')){
+   const src=A.figures[line.slice(4,-1)]
+   out.push('<img'+attr+' loading="lazy" src="'+src+'" alt="Иллюстрация к строке '+(start+i)+'">')
+  }else if(line==='---')out.push('<hr>')
+  else if(line.startsWith('>')){
+   const text=line.replace(/^>\s*(\[!\w+\])?\s*/,'').replace(/ \^atr-domen$/,'')
+   if(text)out.push('<p class="quote"'+attr+'>'+inlineText(text)+'</p>')
+  }else if(line.startsWith('```')){
+   const block=[]
+   while(++i<rows.length&&!rows[i].trim().startsWith('```'))block.push(rows[i])
+   out.push('<pre'+attr+'>'+esc(block.join('\n'))+'</pre>')
+  }else if(line.startsWith('|')){
+   const table=[]
+   while(i<rows.length&&rows[i].trim().startsWith('|')){
+    const cells=rows[i].trim().replace(/^\||\|$/g,'').split('|')
+    if(!cells.every(v=>/^\s*:?-+:?\s*$/.test(v))){
+     const cell=table.length?'td':'th'
+     table.push('<tr'+mark(i)+'>'+cells.map(s=>'<'+cell+'>'+inlineText(s.trim())+'</'+cell+'>').join('')+'</tr>')
+    }
+    i++
+   }
+   i--
+   out.push('<div class="scroll"><table>'+table.join('')+'</table></div>')
+  }else if(/^#+\s/.test(line)){
+   const h=line.startsWith('###')?'h3':'h2'
+   out.push('<'+h+attr+'>'+inlineText(line.replace(/^#+\s+/,''))+'</'+h+'>')
+  }else if(/^[-*] |^\d+\. /.test(line)){
+   const ordered=/^\d+\. /.test(line),list=ordered?'ol':'ul',items=[]
+   while(i<rows.length&&(ordered?/^\d+\. /:/^[-*] /).test(rows[i].trim())){
+    const item=rows[i].trim().replace(/^([-*]|\d+\.) /,'').replace(/^\[ \] /,'☐ ')
+    items.push('<li'+mark(i)+(rows[i].startsWith('  ')?' class="nested"':'')+'>'+inlineText(item)+'</li>')
+    i++
+   }
+   i--
+   out.push('<'+list+(ordered?' start="'+parseInt(line,10)+'"':'')+'>'+items.join('')+'</'+list+'>')
+  }else out.push('<p'+attr+'>'+inlineText(line)+'</p>')
+ }
+ return out.join('')
+}
+function excerptPanel(c){
+ const [selection,slide]=c.source.split('@')
+ const refs=[],parts=[]
+ if(slide){
+  const [lecture,page]=slide.split('.').map(Number)
+  refs.push(link('theory/'+(10+lecture)+'/s'+page,'Лекция '+lecture+' · слайд '+page,'textlink'))
+ }
+ if(c.id===6||c.id===7)refs.push(link('theory/12/a'+(c.id===6?231:249),'Дополнение к лекции 2','textlink'))
+ if(selection==='-')return refs.join('')
+ const fromLecture=selection.startsWith('g'),source=fromLecture?manuscript:notes
+ for(const range of selection.replace(/^g/,'').split(',')){
+  const [a,b=a]=range.split('-').map(Number)
+  refs.push(link(fromLecture?chapterUrl(a):noteUrl(a),(a===b?'Строка ':'Строки ')+range.replace('-','–'),'textlink'))
+  const rows=source.slice(a-1,b)
+  // Include column labels even for a single row extracted from the middle of a table.
+  if(rows[0].startsWith('|')&&source[a-2]?.startsWith('|')){
+   let h=a-2
+   while(source[h-1]?.startsWith('|'))h--
+   rows.unshift(source[h])
+  }
+  parts.push(renderNotes(rows,a,'excerpt'+c.id+'x'+a+'x'))
+ }
+ const first=parseInt(selection,10)
+ const author=first>=1075||[540,543,703,904,1053].includes(first)?' · Маятин':''
+ const title=fromLecture?'Из сводного конспекта лекций':'Из конспекта к рубежке'+author
+ return '<div class="excerpt reading"><label>'+title+'</label>'+parts.join('')+'<div class="wrap">'+refs.join('')+'</div></div>'
+}
+function theoryLinks(n){
+ const sections=noteTopics[n-1]
+ const entries=sections.map(k=>link(noteUrl(k),esc(plainText(notes[k-1])),'rail')).join('')
+ const lessons=lectures.map(([title,ts],i)=>ids(ts).includes(n)?link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'chip'):'').join('')
+ return panel('<div class="split"><h2>Теория по материалам курса</h2>'+link(noteUrl(sections[0]),'Читать конспект','textlink','BookOpen')+'</div><div class="mt">'+fold('Разделы конспекта · '+sections.length,entries)+fold('Лекции и презентации','<div class="wrap">'+lessons+'</div>')+'</div>')
+}
+const manuscript=RAW.manuscript.split('\n')
+const extraNotes=[RAW.addendum1.split('\n'),RAW.addendum2.split('\n')]
+const lectureStarts=manuscript.flatMap((s,i)=>/^# Лекция \d+/.test(s)?[i+1]:[])
+const chapterNames=noteStarts.map((start,i)=>plainText(notes[i?start-1:15]).replace(/^\d+\. /,''))
+const bookNames=[...chapterNames,...lectures.map(l=>l[0])]
+const chapterUrl=n=>'theory/'+(10+lectureStarts.filter(k=>k<=n).length)+'/g'+n
+const slideText=JSON.parse(RAW.slideindex)
+function slidePanel(n,page){
+ const deck=A.slides[n-1]
+ if(!deck[page-1])page=1
+ const prev=btn('slide:'+(page-1),icon('ArrowLeft'),'btn','','aria-label="Предыдущий слайд" '+(page===1?'disabled':''))
+ const next=btn('slide:'+(page+1),icon('ArrowRight'),'btn','','aria-label="Следующий слайд" '+(page===deck.length?'disabled':''))
+ const pick='<select id="slidepick" aria-label="Номер слайда">'+deck.map((_,j)=>'<option value="'+(j+1)+'" '+(j+1===page?'selected':'')+'>Слайд '+(j+1)+' из '+deck.length+'</option>').join('')+'</select>'
+ return '<div class="slidebar">'+prev+pick+next+'</div><button data-act="zoom" class="photo" aria-label="Увеличить слайд"><img alt="Лекция '+n+', слайд '+page+'" src="data:image/webp;base64,'+deck[page-1]+'"></button><div class="split">'+btn('zoom','Увеличить','textlink','Search')+ext(ghPdf(n),'Оригинал PDF')+'</div>'
+}
+function showSlide(page){
+ const box=$('#deck')
+ if(!box||!A.slides[id-11]?.[page-1])return
+ box.innerHTML=slidePanel(id-10,page)
+ anchor='s'+page
+ history.replaceState(null,'','#theory/'+id+'/'+anchor)
+ box.scrollIntoView({block:'nearest'})
+}
+function zoomSlide(){
+ const el=$('#modal')
+ el.classList.add('zoomed')
+ el.innerHTML=btn('close',icon('X'),'close','','aria-label="Закрыть"')+'<img alt="Слайд крупным планом" src="'+$('#deck img').src+'">'
+ el.onclose=()=>{el.classList.remove('zoomed');el.onclose=null}
+ el.showModal()
+}
+function theoryView(n){
+ const isNote=n<=10,k=n-10
+ const options=(titles,offset)=>titles.map((v,i)=>'<option value="'+(offset+i)+'" '+(n===offset+i?'selected':'')+'>'+pad(i+1)+' · '+esc(v)+'</option>').join('')
+ const pick='<select class="mb" id="bookpick" aria-label="Конспект или лекция"><optgroup label="Конспект к рубежке">'+options(chapterNames,1)+'</optgroup><optgroup label="Лекции и презентации">'+options(bookNames.slice(10),11)+'</optgroup></select>'
+ const related=isNote?noteTopics.flatMap((list,i)=>list.some(x=>x>=noteStarts[n-1]&&x<(noteStarts[n]||Infinity))?[i+1]:[]):ids(lectures[k-1][1])
+ const rail=panel('<h3>Темы экзамена</h3>'+related.map(t=>link('topic/'+t,pad(t)+' · '+topic[t-1].short,'rail')).join('')+'<h3 class="mt">Конспект к рубежке</h3>'+listing(chapterNames,n,'theory')+'<h3 class="mt">Лекции и презентации</h3>'+lectures.map(([title],i)=>link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'rail '+(n===i+11?'sel':''))).join(''),'compact')
+ const part=(rows,starts,num,prefix)=>{
+  const start=starts[num-1],items=rows.slice(start-1,starts[num]?starts[num]-1:undefined)
+  const links=items.flatMap((s,j)=>/^#+ /.test(s)?[link('theory/'+n+'/'+prefix+(start+j),esc(plainText(s)),'rail')]:[])
+  return (links.length?panel(fold('Содержание раздела',links.join('')),'compact'):'')+panel(renderNotes(items,start,prefix),'reading')
+ }
+ let body
+ if(isNote)body=part(notes,noteStarts,n,'n')
+ else{
+  const page=/^s\d+$/.test(anchor)?Number(anchor.slice(1)):1
+  body=panel('<div id="deck">'+slidePanel(k,page)+'</div>')
+  body+=part(manuscript,lectureStarts,k,'g')
+  if(k===7)body+=panel(['transaction1','transaction2'].map(key=>'<img loading="lazy" src="'+A.figures[key]+'" alt="Иллюстрация из материалов лекции 7">').join(''),'reading')
+  if(k<=2)body+=panel('<h2>Дополнительный конспект · Лекция '+k+'</h2>'+renderNotes(extraNotes[k-1],1,'a'),'reading')
+ }
+ const navLinks='<div class="split">'+(n>1?link('theory/'+(n-1),'Назад','textlink','ArrowLeft'):'')+(n<bookNames.length?link('theory/'+(n+1),esc(bookNames[n])+icon('ArrowRight'),'textlink'):'')+'</div>'
+ return lead(esc(bookNames[n-1]),isNote?'Конспект по БД к рубежке 11.12 · @AlexBest11. Пометки преподавателей и вопросы сохранены.':esc(lectures[k-1][2]),isNote?'Конспект · '+pad(n)+' / 10':'Лекция '+pad(k)+' / 11 · A1bic/database_lectures')+
+ '<div class="columns"><div class="stack"><div>'+pick+link('sources','Источники и уточнения','textlink','BookOpen')+'</div>'+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
+}
+function searchTheory(q,put){
+ function scan(rows,url,label){
+  let block=0
+  rows.forEach((s,i)=>{
+   if(s.trim().startsWith('```')){block=block?0:i+1;return}
+   if(s.startsWith('![](')||/^\|[\- :|]+$/.test(s))return
+   const text=plainText(s).replace(/^[-|>]\s*/,'').trim()
+   const at=normalize(text).indexOf(q)
+   if(at<0)return
+   const start=Math.max(0,at-34),end=at+q.length+80
+   put(url(block||i+1),label+' · '+(i+1),(start?'…':'')+text.slice(start,end)+(end<text.length?'…':''))
+  })
+ }
+ scan(notes,noteUrl,'Конспект к рубежке')
+ scan(manuscript,chapterUrl,'Лекции')
+ extraNotes.forEach((rows,i)=>scan(rows,j=>'theory/'+(11+i)+'/a'+j,'Дополнение '+(i+1)))
+ if(q.length>=3)slideText.forEach((deck,i)=>deck.forEach((s,j)=>{
+  if(normalize(s).includes(q))put('theory/'+(11+i)+'/s'+(j+1),'Слайд '+(j+1)+' · распознанный текст',lectures[i][0])
+ }))
+}

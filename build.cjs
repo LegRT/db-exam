@@ -6,15 +6,23 @@ for(const file of fs.readdirSync('src').sort()){
  if(file.endsWith('.txt')||file.endsWith('.sql'))data[file.split('.')[0]]=src(file).trim()
 }
 const assets=JSON.parse(read('index.html').split('<script type="application/json" id="assets">')[1].split('</script>')[0])
+if(process.argv[2]==='--media'){
+ const {slides,figures}=JSON.parse(read(process.argv[3]))
+ if(slides.length!==11||slides.flat().length!==254||Object.keys(figures).length!==42)throw Error('Неполный комплект иллюстраций')
+ Object.assign(assets,{slides,figures})
+}
 if(process.argv[2]==='--worker'){
  const js=fs.readFileSync(process.argv[3])
  new Function(js.toString())
  assets.worker=js.toString('base64')
 }
+const lectureCount=data.lectures.split('\n').length
+assets.refs=Object.fromEntries(Object.entries(assets.refs).filter(([id])=>+id<=lectureCount))
+assets.slides=assets.slides.slice(0,lectureCount)
 const pack=JSON.stringify(assets)
 const safe=s=>s.replaceAll('<','\\u003c')
 const css=assets.font.map((f,i)=>"@font-face{font-family:Manrope;src:url(data:font/woff2;base64,"+f+") format('woff2');font-weight:200 800;font-display:swap;unicode-range:"+(i?"U+0400-052F,U+2116":"U+0000-03ff,U+2000-206F,U+20AC")+"}").join('')
-const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Базы данных · Подготовка к экзамену</title><style>'+css+src('style.css')+'</style></head><body><aside id="side"></aside><div id="shell"><header id="bar"></header><main id="root"></main></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script type="application/json" id="assets">'+safe(pack)+'</script><script>const RAW='+safe(JSON.stringify(data))+';\n'+['state','practice','visual','views','main'].map(x=>src(x+'.js')).join('\n')+'</script></body></html>'
+const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Базы данных · Подготовка к экзамену</title><style>'+css+src('style.css')+'</style></head><body><aside id="side"></aside><div id="shell"><header id="bar"></header><main id="root"></main></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script type="application/json" id="assets">'+safe(pack)+'</script><script>const RAW='+safe(JSON.stringify(data))+';\n'+['state','practice','visual','theory','views','main'].map(x=>src(x+'.js')).join('\n')+'</script></body></html>'
 new Function(html.split('<script>').pop().split('</script>')[0])
 fs.writeFileSync('index.html',html)
 console.log('index.html · '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB')

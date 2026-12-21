@@ -4,26 +4,45 @@ const {Worker}=require('node:worker_threads')
 const html=fs.readFileSync('index.html','utf8')
 const packed=html.split('id="assets">')[1].split('</script>')[0]
 const program=html.split('<script>').pop().split('</script>')[0]
-const els={}
-function el(q){return els[q]??={innerHTML:'',value:'',classList:{add(){},remove(){}},style:{},scrollIntoView(){},textContent:q==='#assets'?packed:''}}
-const env={console,assert,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem(){},setItem(){}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
+const els={},listeners={}
+function el(q){return els[q]??={innerHTML:'',value:'',classList:{add(){},remove(){},contains(){return false}},style:{},scrollIntoView(){},textContent:q==='#assets'?packed:''}}
+const env={console,assert,listeners,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(type,fn){listeners[type]=fn}},localStorage:{getItem(){},setItem(){}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
 const check=String.raw`
 ;(async()=>{
- assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,116,33,38,51,21,36')
+ assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,142,33,38,51,11,36')
  assert.equal(briefs.length,11)
  for(let row of briefs)assert.equal(row.length,5)
  assert.equal(new Set(allLessons.map(l=>l.url)).size,38)
  let count=0
  for(let [key,fn] of Object.entries(routeViews)){
-  const max=({plan:7,topic:11,courses:7,lab:labs.length,exam:11,cards:11})[key]||1
+  const max=({theory:bookNames.length,plan:7,topic:11,courses:7,lab:labs.length,exam:11,cards:11})[key]||1
   for(let n=1;n<=max;n++){
-   id=n;route=key;let s=fn(n)
+   id=n;route=key;let s=fn(n).replace(/src="data:image\/[^"]+"/g,'')
    assert(!/undefined|NaN|href="https?:\/\/[^"]*undefined/.test(s),key+n)
    count++
   }
  }
+ assert.equal(notes.length,1134)
+ assert.equal(manuscript.length,1714)
+ assert.equal(lectureStarts.length,11)
+ assert.equal(A.slides.length,11)
+ assert.equal(A.slides.flat().length,254)
+ assert.equal(slideText.length,11)
+ assert.equal(Object.keys(A.refs).length,11)
+ assert.deepEqual(slideText.map(deck=>deck.length),A.slides.map(deck=>deck.length))
+ assert.equal(Object.keys(A.figures).length,42)
+ const pages=bookNames.map((_,i)=>theoryView(i+1))
+ function checkLinks(html){
+  for(const [,n,part] of html.matchAll(/href="#theory\/(\d+)\/([ngas]\d+)"/g)){
+   if(part[0]==='s')assert(A.slides[n-11][+part.slice(1)-1],part)
+   else assert(pages[n-1].includes('id="'+part+'"'),n+'/'+part)
+  }
+ }
+ for(const page of pages)checkLinks(page)
  for(const t of topic){
-  assert(t.concepts.every(c=>c.ex&&c.strict&&c.plain))
+  assert.equal(excerpts[t.id-1].length,t.concepts.filter(c=>!c.sourceOnly).length)
+  checkLinks(topicView(t.id))
+  assert(t.concepts.every(c=>c.source&&(c.sourceOnly?excerptPanel(c):c.ex&&c.strict&&c.plain)))
   assert(t.questions.every(q=>q.q&&q.ans&&q.follow&&q.more))
   assert(t.labs.every(n=>labs[n-1]))
   assert(t.pdf.every(n=>A.refs[n]))
@@ -34,12 +53,36 @@ const check=String.raw`
  assert(simulateCourse(6,4).includes('<td>tea</td><td>3</td>'))
  assert(simulateCourse(7,1).includes('Пустой результат'))
  assert(allLessons.slice(0,28).every(l=>labs[l.editor-1].answer===l.snippet))
+ const click=act=>listeners.click({target:{closest:q=>q==='[data-act]'?{dataset:{act}}:null}})
+ location.hash='#topic/6';render()
+ click('diagram:1');click('toggle:topic-6')
+ assert($('#root').innerHTML.includes(diagram(6,1)))
+ location.hash='#courses/6';render()
+ assert($('#root').innerHTML.includes(simulateCourse(6,0)))
+ click('simulate:4');click('toggle:lesson-6-39')
+ assert($('#root').innerHTML.includes(simulateCourse(6,4)))
+ location.hash='#courses/7';render()
+ assert($('#root').innerHTML.includes(simulateCourse(7,0)))
+ assert($('#errorCount').hidden)
+ set('err-lab-1',true);assert.equal(Number($('#errorCount').textContent),1)
+ set('err-lab-1',false);assert($('#errorCount').hidden)
  route='cards';id=1;newDrill(1);drill.shown=true;rateCard(0);rateCard(1)
  assert.equal(mistakes().length,1)
+ assert.equal(Number($('#errorCount').textContent),1)
+ assert(!$('#errorCount').hidden)
  route='exam';id=0;newExam(0)
  for(let j=0;j<11;j++){exam.phase=3;$('#draft').value='Мой ответ '+j;rateExam(j?2:1)}
  assert.equal(get('exam-0'),'21 / 22')
  assert.equal(mistakes().length,2)
+ assert.equal(Number($('#errorCount').textContent),2)
+ assert(flashPanel(cards[6]).includes('множество допустимых значений атрибута'))
+ assert(flashPanel(cards[7]).includes('Студент — паспорт'))
+ assert(flashPanel(cards[7]).includes('Студенты — дисциплины'))
+ findItems('однотипных объектов')
+ assert($('#hits').innerHTML.includes('#theory/1/n82'))
+ checkLinks($('#hits').innerHTML)
+ findItems('термин')
+ checkLinks($('#hits').innerHTML)
  findItems('GIN');assert($('#hits').innerHTML.includes('all_lectures.md'))
  let out;download=(name,s)=>out=s
  set('task-1-0',true);set('note-1','Личные тезисы');set('sql-2',"SELECT 'данные'");set('lesson-6-39',true)
@@ -54,6 +97,15 @@ const check=String.raw`
  assert.equal(mistakes().length,2)
  data['note-1']={v:'Более новая запись',at:stamp()+1000};await restore(file)
  assert.equal(get('note-1'),'Более новая запись')
+ const write=localStorage.setItem
+ localStorage.setItem=()=>{throw Error('Storage full')}
+ set('note-1','Без сохранения')
+ assert.equal($('#saveStatus').textContent,'Без автосохранения')
+ await restore(file)
+ assert($('#toast').textContent.includes('только в этой вкладке'))
+ localStorage.setItem=write
+ save()
+ assert.equal($('#saveStatus').textContent,'Прогресс на устройстве')
  await restore({size:2,text:async()=>'{}'});assert($('#toast').textContent.includes('не подошёл'));clearTimeout(alarm)
  console.log('OK · '+count+' вариантов страниц, диаграммы, поиск, экзамен, перенос прогресса и конфликт дат')
  return {fixtures:[...A.blobs,RAW.schema,RAW.extra],scenarios:labs,worker:A.worker}
