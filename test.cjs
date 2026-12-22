@@ -22,7 +22,7 @@ const check=String.raw`
  assert.match(home(1),/Резервная копия/)
  assert.match(home(1),/data-act="export"/)
  assert.match(home(1),/data-act="import"/)
- assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,150,124,38,62,11,36')
+ assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,150,134,38,62,11,36')
  assert.equal(briefs.length,11)
  for(let row of briefs)assert.equal(row.length,5)
  assert.equal(new Set(allLessons.map(l=>l.url)).size,38)
@@ -71,7 +71,7 @@ const check=String.raw`
  assert(noteTopics.flat().every(n=>headers.includes(n)))
  assert.equal(checkQuestions.length,58)
  assert.equal(cases.length,22)
- assert.equal(primaryPool.length,118)
+ assert.equal(primaryPool.length,128)
  assert(oral.every((q,i)=>q.id===i&&q.q&&q.ans&&q.follow&&q.more))
  for(let i=0;i<100;i++){
   const full=selectTicket(0,'full'),short=selectTicket(0,'short'),practice=selectTicket(0,'practice')

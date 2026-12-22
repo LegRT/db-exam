@@ -1,9 +1,10 @@
 // Append to the original 33 questions. Never renumber their progress keys.
 const cases=lines(RAW.cases).map(([t,q,ans,follow,more,q2,a2])=>({t:+t,q,ans,follow,more,q2,a2,practical:true}))
 const longQuestions=briefs.map(([q,path,ans,follow,more],i)=>({t:i+1,q,ans,follow,more}))
-for(const q of [...checkQuestions,...cases,...longQuestions]){q.id=oral.length;oral.push(q)}
+const rubezhkaExtra=lines(RAW.rubezhka).map(([t,q,ans,follow,more])=>({t:+t,q,ans,follow,more,rubezhka:true}))
+for(const q of [...checkQuestions,...cases,...longQuestions,...rubezhkaExtra]){q.id=oral.length;oral.push(q)}
 const primaryPool=oral.filter(q=>!q.optional)
-const kind=q=>q.practical?'Практика':q.optional?'Маятин · дополнительно':q.row?'Рубежка':'Устно'
+const kind=q=>q.practical?'Практика':q.optional?'Маятин · дополнительно':q.row||q.rubezhka?'Рубежка':'Устно'
 const bankLink=q=>'bank/'+q.t+'/q'+q.id
 function bank(n){
  const qs=n?oral.filter(q=>q.t===n):oral
