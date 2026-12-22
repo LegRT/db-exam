@@ -49,9 +49,25 @@ small,.sm{font-size:13px}.muted{color:var(--muted)}.good{color:var(--mint)}.bad{
 /* Scroll reading progress hairline along bottom of sticky topbar */
 #readBar{position:fixed;top:0;left:236px;right:0;height:2px;z-index:6;pointer-events:none;background:transparent}
 #readBar>b{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--neon),#FFFFFF);box-shadow:0 0 8px rgba(255,46,241,.65);transition:width .08s linear}
+body.focus-mode #side{transform:translateX(-100%);pointer-events:none;transition:transform .22s ease}
+body.focus-mode #shell{margin-left:0;transition:margin-left .22s ease}
+body.focus-mode #readBar{left:0}
+body.focus-mode #root{max-width:780px}
+body.focus-mode .columns{grid-template-columns:minmax(0,1fr)}
+body.focus-mode .stick,body.focus-mode .columns>.secondary{display:none}
+#readRuler{position:fixed;left:0;right:0;height:44px;pointer-events:none;z-index:2;background:rgba(255,255,255,.045);border-top:1px solid rgba(255,46,241,.22);border-bottom:1px solid rgba(255,46,241,.22);display:none}
+.bio{font-weight:800;color:#FFFFFF}
+.focus-btn.on{border-color:rgba(255,46,241,.5);color:#FFFFFF;background:rgba(255,46,241,.14)}
+#modal.focus-dlg{width:min(440px,95vw);padding:20px 22px}
+.focus-sec{padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.focus-sec:first-of-type{border-top:0;padding-top:4px}
+.focus-time{font-size:38px;line-height:1}
+.focus-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;color:var(--ink)}
+.focus-row:last-child{border-bottom:0}.focus-row:hover{background:rgba(255,255,255,.03)}
+.focus-row b{display:block;font-size:14px}.focus-row small{display:block;font-size:12px;margin-top:2px;font-weight:400}
 @media(max-width:1190px){#readBar{left:210px}}
 @media(max-width:970px){#readBar{left:0}}
-@media(prefers-reduced-motion:reduce){#readBar{display:none}}
+@media(prefers-reduced-motion:reduce){#readBar,#readRuler{display:none!important}}
 
 /* Tiny dopamine spark burst on completing a task */
 .spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:20;animation:sparkFly .58s cubic-bezier(.16,.84,.44,1) forwards}

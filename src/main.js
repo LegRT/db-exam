@@ -9,7 +9,7 @@ function toggleTheme(){
  if(d)d.media=next==='dark'?'all':'not all'
  if(l)l.media=next==='light'?'all':'not all'
  try{localStorage.setItem('db-prep-theme',next)}catch{}
- if(next==='light')document.getElementById?.('readBar')?.remove?.()
+ if(next==='light'){document.getElementById?.('readBar')?.remove?.();document.getElementById?.('readRuler')?.style&&(document.getElementById('readRuler').style.display='none');document.body?.classList?.remove?.('focus-mode')}
  $('#side').innerHTML='';$('#bar').innerHTML=''
  refreshKeep()
 }
@@ -97,6 +97,7 @@ function render(keep=false){
  const paint=()=>{
   shell();$('#root').innerHTML=routeViews[route](id);if(route==='lab')startDb()
   if(!keep)window.scrollTo(0,0)
+  if(typeof applyBionic==='function'&&bionicOn&&!isLight())applyBionic()
   if(typeof setTimeout==='function')setTimeout(updateReadBar,20)
   if(anchor&&!keep){
    const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
@@ -170,6 +171,7 @@ document.addEventListener('click',e=>{
  const [action,param]=b.dataset.act.split(':')
  switch(action){
  case 'theme':toggleTheme();break
+ case 'focus':openFocusPanel();break
  case 'flappy':openFlappy();break
  case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
  case 'zoom':zoomSlide();break
