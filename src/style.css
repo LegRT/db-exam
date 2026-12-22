@@ -46,6 +46,17 @@ small,.sm{font-size:13px}.muted{color:var(--muted)}.good{color:var(--mint)}.bad{
 @keyframes vtIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(main),::view-transition-new(main){animation:none}}
 
+/* Scroll reading progress hairline along bottom of sticky topbar */
+#readBar{position:fixed;top:0;left:236px;right:0;height:2px;z-index:6;pointer-events:none;background:transparent}
+#readBar>b{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--neon),#FFFFFF);box-shadow:0 0 8px rgba(255,46,241,.65);transition:width .08s linear}
+@media(max-width:1190px){#readBar{left:210px}}
+@media(max-width:970px){#readBar{left:0}}
+@media(prefers-reduced-motion:reduce){#readBar{display:none}}
+
+/* Tiny dopamine spark burst on completing a task */
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:20;animation:sparkFly .58s cubic-bezier(.16,.84,.44,1) forwards}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
+
 /* Subtle route entrance & lightweight micro-animations */
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes neonBump{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
@@ -279,7 +290,13 @@ pre .kw{color:var(--accent-soft);font-weight:650}pre .literal{color:#93C5FD}
 table{border-collapse:collapse;font-size:13px;text-align:left;width:100%;background:transparent;color:var(--text-2)}
 th{background:#121218;font-family:var(--mono);font-weight:650;color:var(--muted);font-size:11.5px;border-bottom:1px solid var(--stroke)}
 td,th{padding:9px 13px;border-bottom:1px solid #1C1C24;min-width:50px}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+tbody tr{transition:background-color .14s ease}
+tbody tr:hover td{background:rgba(255,46,241,.065);color:#FFFFFF}
+tbody tr:hover td:first-child{box-shadow:inset 2px 0 0 var(--neon)}
 tr:last-child td{border-bottom:0}tr.highlight td{background:rgba(255,46,241,.08);color:var(--ink)}.mono td{font:13px/1.5 var(--mono);white-space:pre}.wide{width:100%}
+tbody tr:has(>td:last-child[data-bad]) td,tbody tr.bad-row td{background:rgba(248,113,113,.09);color:#FECACA}
+tbody tr.bad-row td:first-child{box-shadow:inset 2px 0 0 var(--rose)}
 
 /* Inputs & SQL Lab */
 textarea,select,input[type=text],input[type=search]{border:1px solid var(--stroke-2);background:var(--inset);color:var(--ink);border-radius:8px;padding:9px 12px;min-width:0;width:100%}
