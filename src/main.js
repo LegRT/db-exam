@@ -182,6 +182,19 @@ document.addEventListener('click',e=>{
  case 'cheat':openCheat();break
  case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
  case 'match':openMatch();break
+ case 'detective':{
+  const sub=b.dataset.act.split(':')[1]
+  if(sub==='start')openDetective()
+  else if(sub==='try')loadDetectiveSql()
+  else if(sub==='next'){detState.i++;detState.picked=null;renderDetective()}
+  else if(sub==='pick'){
+   const val=b.dataset.act.split(':').slice(2).join(':')
+   detState.picked=val
+   if(val===detectiveCases[detState.i].answer){detState.solved++;if(typeof sparkBurst==='function')sparkBurst(b)}
+   renderDetective()
+  }
+  break
+ }
  case 'flappy':openFlappy();break
  case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
  case 'zoom':zoomSlide();break

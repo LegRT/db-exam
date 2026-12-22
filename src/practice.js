@@ -3,6 +3,7 @@ function labPanel(n){
  const l=labs[n-1]
  const choices=t=>labs.filter(v=>v.jsn?t===3:v.from?t===2:v.demo===t).map(v=>`<option value="${v.id}" ${v.id===n?'selected':''}>${pad(v.id)} · ${esc(v.name)}${done('lab-'+v.id)?' ✓':''}</option>`).join('')
  return lead('SQL-практика','Настоящий PostgreSQL 19 в памяти вкладки. Данные учебные, запросы выполняются локально.')+
+ (isLight()?'':`<div class="wrap mb">${btn('detective:start','SQL-детектив · 3 улики','btn','Search')}${btn('match:start','Найди пару','btn','Sparkles')}</div>`)+
  `<div class="labgrid"><div class="stack">${panel(`<select aria-label="Задача" id="labpick">${[false,true,2,3].map(t=>'<optgroup label="'+(t===3?'JSONB с нуля':t===2?'Запросы из уроков':t?'Эксперименты':'Задачи с проверкой')+'">'+choices(t)+'</optgroup>').join('')}</select>
  <div class="split mt">${tag(l.from?'Пример из урока':l.demo?'Эксперимент':'Задача '+n+' из 16')}<span id="labgrade">${l.from?link(l.from,'К уроку','textlink','BookOpen'):done('lab-'+n)?tag(l.demo?'Выполнено':'Решено','mint'):link('topic/'+l.t,'Тема '+l.t,'textlink')}</span></div>
  <h2 class="mt">${esc(l.name)}</h2><p>${esc(l.task)}</p>
