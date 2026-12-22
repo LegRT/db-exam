@@ -455,21 +455,13 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .skin-item.sel{border-color:var(--neon);background:rgba(255,46,241,.14);box-shadow:0 0 12px rgba(255,46,241,.28)}
 .skin-item.locked{opacity:.42;cursor:not-allowed}.skin-item.locked img{filter:grayscale(1) brightness(.35)}
 .g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;border-radius:12px;background:#07070B;border:1px solid var(--stroke);max-width:348px;margin:auto}
-.c2048{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 13px var(--mono);background:rgba(255,255,255,.04);color:#FFFFFF;border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
-.c2048 b{font-size:12px;letter-spacing:.02em;line-height:1.1}.c2048 small{font-size:9.5px;opacity:.62;font-weight:600;line-height:1}
-.c2048-ch{width:24px;height:24px;object-fit:contain;pointer-events:none;margin-bottom:1px}
+.c2048{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 15px var(--mono);background:rgba(255,255,255,.04);color:#FFFFFF;border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
+.c2048 b{font-size:15px;letter-spacing:.02em;line-height:1.1}.c2048 small{font-size:10.5px;opacity:.58;font-weight:600;line-height:1}
 .c2048.v2{background:rgba(255,255,255,.09)}.c2048.v4{background:rgba(255,255,255,.15)}
 .c2048.v8{background:rgba(255,46,241,.18);border-color:rgba(255,46,241,.35)}
 .c2048.v16{background:rgba(255,46,241,.28);border-color:rgba(255,46,241,.5)}
 .c2048.v32{background:rgba(255,46,241,.4);border-color:var(--neon)}
 .c2048.v64,.c2048.v128,.c2048.v256,.c2048.v512,.c2048.v1024,.c2048.v2048{background:linear-gradient(135deg,#FF2EF1,#9333EA);border-color:#FFFFFF;color:#FFFFFF}
-.mine-chick{width:30px;height:30px;object-fit:contain;pointer-events:none}
-.mine-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:320px;margin:auto}
-.mine-cell{aspect-ratio:1;border-radius:6px;border:1px solid var(--stroke-2);background:rgba(255,255,255,.06);color:#FFFFFF;font:700 12px var(--mono);display:grid;place-items:center;cursor:pointer}
-.mine-cell.flag{background:rgba(255,46,241,.16);border-color:rgba(255,46,241,.45);color:#F5A6F0;font-size:10px}
-.mine-cell:hover:not(.open){background:rgba(255,255,255,.12)}
-.mine-cell.open{background:#09090D;border-color:var(--stroke);color:var(--accent-soft);cursor:default}
-.mine-cell.boom{background:rgba(248,113,113,.25);border-color:var(--rose);color:#FECACA}
 .flappy-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,46,241,.32);background:#07070B;touch-action:none}
 #flappyCanvas,#snCanvas,#dinoCanvas{display:block;width:100%;height:auto;cursor:pointer}
 .flappy-hud{position:absolute;top:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;gap:2px}
@@ -1485,7 +1477,7 @@ function examIntro(e){
 }
 
 // Hidden DB-themed Arcade Easter Egg triggered by clicking the Santa chick (Frame 1007) in the sidebar logo.
-// Games: Flappy Chick, 2048 (NF evolution), SQL Snake, Dino Runner, DROP-Minesweeper + 13 unlockable chick skins.
+// Games: Flappy Chick, 2048 (NF evolution), SQL Snake, Dino Runner + 13 unlockable chick skins.
 let arcadeRaf=0,arcadeTimer=0,arcadeKey=null,arcadeTab='flappy'
 const SKIN_LIST=[
  ['1557','Базовый',()=>true,'Сразу'],
@@ -1524,7 +1516,8 @@ function openFlappy(tab){
  stopFlappy()
  dlg.classList.add('flappy-modal','arcade-modal')
  const unlocked=SKIN_LIST.filter(([,,ok])=>ok()).length
- const tabs=[['flappy','Flappy'],['g2048','2048'],['snake','SQL Snake'],['dino','Dino'],['mine','DROP-Сапёр']]
+ const tabs=[['flappy','Flappy'],['g2048','2048'],['snake','SQL Snake'],['dino','Dino']]
+ if(!tabs.some(([k])=>k===arcadeTab))arcadeTab='flappy'
  const curSkin=getSkin()
  const showSkins=arcadeTab==='flappy'||arcadeTab==='dino'||arcadeTab==='snake'
  dlg.innerHTML=`<div class="split mb"><div class="row" style="gap:10px"><span class="eyebrow" style="color:#F5A6F0">Перерыв</span><span class="sm muted">Скины: ${unlocked}/${SKIN_LIST.length}</span></div>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
@@ -1544,8 +1537,7 @@ function openFlappy(tab){
  if(arcadeTab==='flappy')mountFlappy(stage)
  else if(arcadeTab==='g2048')mount2048(stage)
  else if(arcadeTab==='snake')mountSnake(stage)
- else if(arcadeTab==='dino')mountDino(stage)
- else mountMine(stage)
+ else mountDino(stage)
 }
 
 function mountFlappy(stage){
@@ -1623,9 +1615,9 @@ function mountFlappy(stage){
 
 function mount2048(stage){
  const META={
-  2:['1НФ','1557'],4:['2НФ','863'],8:['3НФ','862'],16:['НФБК','931'],
-  32:['4НФ','1625'],64:['5НФ','993'],128:['IDX','1643'],256:['MVCC','1395'],
-  512:['WAL','984'],1024:['ACID','815'],2048:['PG19','1658']
+  2:'1НФ',4:'2НФ',8:'3НФ',16:'НФБК',
+  32:'4НФ',64:'5НФ',128:'IDX',256:'MVCC',
+  512:'WAL',1024:'ACID',2048:'PG19'
  }
  let grid=Array(16).fill(0),score=0,best=getNum('db-prep-2048-best'),over=false
  const addTile=()=>{const empty=grid.map((v,i)=>v?-1:i).filter(i=>i>=0);if(empty.length)grid[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4}
@@ -1663,8 +1655,8 @@ function mount2048(stage){
   stage.innerHTML=`<div class="split mb"><div class="row" style="gap:12px"><span class="tag">Счёт: ${score}</span><span class="sm muted">Рекорд: ${best}</span></div><button class="chip" id="r2048">Заново</button></div>
   <div class="g2048">${grid.map(v=>{
    if(!v)return '<div class="c2048"></div>'
-   const [lbl,sk]=META[v]||[String(v),'1658']
-   return `<div class="c2048 v${v}"><img class="c2048-ch" src="data:image/svg+xml;base64,${A.chiks?.[sk]||''}" alt=""><b>${lbl}</b><small>${v}</small></div>`
+   const lbl=META[v]||String(v)
+   return `<div class="c2048 v${v}"><b>${lbl}</b><small>${v}</small></div>`
   }).join('')}</div>
   <p class="sm muted mt" style="text-align:center">${over?'Ходов больше нет — жми «Заново»':'Сливай 1НФ → 5НФ → PG19 · стрелки / WASD'}</p>`
   $('#r2048').onclick=()=>{grid=Array(16).fill(0);score=0;over=false;addTile();addTile();draw()}
@@ -1793,38 +1785,6 @@ function mountDino(stage){
  arcadeKey=e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}}
  document.addEventListener('keydown',arcadeKey)
  arcadeRaf=requestAnimationFrame(step)
-}
-
-function mountMine(stage){
- const N=8,M=10
- let mines=new Set(),open=new Set(),flags=new Set(),state='play',placed=false
- const adj=i=>{const r=Math.floor(i/N),c=i%N,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N)o.push(nr*N+nc)}return o}
- const place=safe=>{while(mines.size<M){const k=Math.floor(Math.random()*N*N);if(k!==safe)mines.add(k)}placed=true}
- const cnt=i=>adj(i).filter(k=>mines.has(k)).length
- const reveal=i=>{
-  if(state!=='play'||flags.has(i)||open.has(i))return
-  if(!placed)place(i)
-  if(mines.has(i)){state='lose';open=new Set([...Array(N*N).keys()]);draw();return}
-  const q=[i];while(q.length){const cur=q.pop();if(open.has(cur))continue;open.add(cur);if(cnt(cur)===0)for(const n of adj(cur))if(!open.has(n)&&!mines.has(n))q.push(n)}
-  if(open.size===N*N-M)state='win'
-  draw()
- }
- const draw=()=>{
-  const chickId=state==='win'?'815':state==='lose'?'993':'862'
-  stage.innerHTML=`<div class="split mb"><div class="row" style="gap:10px"><img class="mine-chick" src="data:image/svg+xml;base64,${A.chiks?.[chickId]||''}" alt=""><span class="tag">${state==='win'?'База спасена!':state==='lose'?'DROP TABLE!':'DROP: '+(M-flags.size)}</span></div><button class="chip" id="mReset">Заново</button></div>
-  <div class="mine-grid">${Array.from({length:N*N},(_,i)=>{
-   const o=open.has(i),f=flags.has(i),m=mines.has(i),n=o&&!m?cnt(i):0
-   return `<button class="mine-cell${o?' open':''}${o&&m?' boom':''}${f&&!o?' flag':''}" data-m="${i}">${f&&!o?'PK':o&&m?'×':n||''}</button>`
-  }).join('')}</div>
-  <p class="sm muted mt" style="text-align:center">ЛКМ — открыть строку · ПКМ — защитить PK от DROP</p>`
-  $('#mReset').onclick=()=>{mines=new Set();open=new Set();flags=new Set();state='play';placed=false;draw()}
-  stage.querySelectorAll('[data-m]').forEach(b=>{
-   const idx=+b.dataset.m
-   b.onclick=()=>reveal(idx)
-   b.oncontextmenu=e=>{e.preventDefault();if(state!=='play'||open.has(idx))return;if(flags.has(idx))flags.delete(idx);else flags.add(idx);draw()}
-  })
- }
- draw()
 }
 
 // Lightweight ADHD-friendly study tools (Pomodoro, Focus mode, Reading ruler, Bionic text).
