@@ -56,7 +56,16 @@ function briefView(n){
  return panel('<div class="eyebrow">Устный ответ · 60–90 секунд</div><h2>'+esc(title)+'</h2>'+flow(path.split(' → ').map((s,i)=>[pad(i+1),s]))+'<p class="desc">Закрой конспект и ответь по опорным словам. Затем сверь ответ и попробуй объяснить уточнение.</p>'+fold('Пример связного ответа','<p>'+esc(answer)+'</p>')+fold('Уточнение для тренировки','<b>'+esc(probe)+'</b>'+fold('Сверить ответ',callout(esc(details),'teal'))))
 }
 function topicsView(){
- return lead('Темы экзамена',plural(practiceCards.length,'карточка','карточки','карточек')+'. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`${isLight()?`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div>`:`<div class="split"><span class="topic-neon">${pad(t.id)}</span>${done('topic-'+t.id)?tag('Изучено','mint'):''}</div>`}<h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
+ if(isLight())return lead('Темы экзамена',plural(practiceCards.length,'карточка','карточки','карточек')+'. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
+ const tiers=[
+  ['01 · База и язык',[1,2,3]],
+  ['02 · Проектирование и скорость',[4,5,7]],
+  ['03 · Надёжность и масштаб',[6,9,8]],
+  ['04 · Продвинутое',[10,11]]
+ ]
+ const node=k=>{const t=topic[k-1],ok=done('topic-'+t.id);return link('topic/'+t.id,`<div class="split"><span class="topic-neon">${pad(t.id)}</span>${ok?tag('Пройдено','mint'):''}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'panel indexcard skill-node'+(ok?' skill-done':''))}
+ return lead('Карта тем',plural(practiceCards.length,'карточка','карточки','карточек')+'. Иди сверху вниз по уровням: от моделей и SQL к нормализации, индексам, транзакциям и распределённым системам.')+
+ `<div class="skill-map">${tiers.map(([label,nums],i)=>`<section class="skill-tier"><div class="skill-tier-head"><span class="eyebrow">${label}</span><span class="sm muted">${nums.filter(k=>done('topic-'+k)).length} / ${nums.length}</span></div><div class="skill-row cols-${nums.length}">${nums.map(node).join('')}</div>${i<tiers.length-1?'<div class="skill-arrow" aria-hidden="true"><span></span></div>':''}</section>`).join('')}</div>`
 }
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
 function topicView(n){
