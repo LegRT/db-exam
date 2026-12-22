@@ -46,6 +46,17 @@ small,.sm{font-size:13px}.muted{color:var(--muted)}.good{color:var(--mint)}.bad{
 @keyframes vtIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(main),::view-transition-new(main){animation:none}}
 
+/* Scroll reading progress hairline along bottom of sticky topbar */
+#readBar{position:fixed;top:0;left:236px;right:0;height:2px;z-index:6;pointer-events:none;background:transparent}
+#readBar>b{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--neon),#FFFFFF);box-shadow:0 0 8px rgba(255,46,241,.65);transition:width .08s linear}
+@media(max-width:1190px){#readBar{left:210px}}
+@media(max-width:970px){#readBar{left:0}}
+@media(prefers-reduced-motion:reduce){#readBar{display:none}}
+
+/* Tiny dopamine spark burst on completing a task */
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:20;animation:sparkFly .58s cubic-bezier(.16,.84,.44,1) forwards}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
+
 /* Subtle route entrance & lightweight micro-animations */
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes neonBump{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
@@ -279,7 +290,13 @@ pre .kw{color:var(--accent-soft);font-weight:650}pre .literal{color:#93C5FD}
 table{border-collapse:collapse;font-size:13px;text-align:left;width:100%;background:transparent;color:var(--text-2)}
 th{background:#121218;font-family:var(--mono);font-weight:650;color:var(--muted);font-size:11.5px;border-bottom:1px solid var(--stroke)}
 td,th{padding:9px 13px;border-bottom:1px solid #1C1C24;min-width:50px}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+tbody tr{transition:background-color .14s ease}
+tbody tr:hover td{background:rgba(255,46,241,.065);color:#FFFFFF}
+tbody tr:hover td:first-child{box-shadow:inset 2px 0 0 var(--neon)}
 tr:last-child td{border-bottom:0}tr.highlight td{background:rgba(255,46,241,.08);color:var(--ink)}.mono td{font:13px/1.5 var(--mono);white-space:pre}.wide{width:100%}
+tbody tr:has(>td:last-child[data-bad]) td,tbody tr.bad-row td{background:rgba(248,113,113,.09);color:#FECACA}
+tbody tr.bad-row td:first-child{box-shadow:inset 2px 0 0 var(--rose)}
 
 /* Inputs & SQL Lab */
 textarea,select,input[type=text],input[type=search]{border:1px solid var(--stroke-2);background:var(--inset);color:var(--ink);border-radius:8px;padding:9px 12px;min-width:0;width:100%}
@@ -793,7 +810,7 @@ function diagram(n,choice=0){
  tab(['Позиции · заказ','sku','Шт.'],[[11,'A',2],[12,'A',1],[13,'B',2]])+tab(['sku','Товар'],[['A','Чай'],['B','Кружка']])+tab(['Товар','Категория'],[['Чай','Еда'],['Кружка','Посуда']]),
  tab(['Студент (S)','Курс (C)','Преподаватель (T)'],[['Друн','БД','Иванов'],['Чекушонок','БД','Иванов'],['Друн','Алгоритмы','Петров']])+tab(['T','C'],[['Иванов','БД'],['Петров','Алгоритмы']])+tab(['S','T'],[['Друн','Иванов'],['Чекушонок','Иванов'],['Друн','Петров']]),
  tab(['Преподаватель','Курс','Язык'],[['Друн','БД','RU'],['Друн','БД','EN'],['Друн','БД','DE'],['Друн','SQL','RU'],['Друн','SQL','EN'],['Друн','SQL','DE']])+tab(['Преподаватель','Курс'],[['Друн','БД'],['Друн','SQL']])+tab(['Преподаватель','Язык'],[['Друн','RU'],['Друн','EN'],['Друн','DE']]),
- tab(['S · Поставщик','P · Деталь','J · Проект'],[['s1','p1','j2'],['s1','p2','j1'],['s2','p1','j1']])+'<p class="sm muted mt">Результат соединения (S, P) ⋈ (P, J) ⋈ (S, J):</p>'+tab(['S · Поставщик','P · Деталь','J · Проект','Статус'],[['s1','p1','j2','исходная'],['s1','p2','j1','исходная'],['s2','p1','j1','исходная'],['s1','p1','j1','ложная строка']])
+ tab(['S · Поставщик','P · Деталь','J · Проект'],[['s1','p1','j2'],['s1','p2','j1'],['s2','p1','j1']])+'<p class="sm muted mt">Результат соединения (S, P) ⋈ (P, J) ⋈ (S, J):</p>'+tab(['S · Поставщик','P · Деталь','J · Проект','Статус'],[['s1','p1','j2','исходная'],['s1','p2','j1','исходная'],['s2','p1','j1','исходная'],['s1','p1','j1','ложная строка']]).replace('<tr><td>s1</td><td>p1</td><td>j1</td><td>ложная строка</td></tr>','<tr class="bad-row"><td>s1</td><td>p1</td><td>j1</td><td>ложная строка</td></tr>')
  ][choice]+hint([
  'Исходная плоская таблица: ключ (заказ, sku). Изменение названия чая затронет две позиции — название зависит от части ключа.',
  'Зависимость от части ключа устранена. Осталась транзитивная связь sku → товар → категория.',
@@ -1495,6 +1512,7 @@ function toggleTheme(){
  if(d)d.media=next==='dark'?'all':'not all'
  if(l)l.media=next==='light'?'all':'not all'
  try{localStorage.setItem('db-prep-theme',next)}catch{}
+ if(next==='light')document.getElementById?.('readBar')?.remove?.()
  $('#side').innerHTML='';$('#bar').innerHTML=''
  refreshKeep()
 }
@@ -1582,6 +1600,7 @@ function render(keep=false){
  const paint=()=>{
   shell();$('#root').innerHTML=routeViews[route](id);if(route==='lab')startDb()
   if(!keep)window.scrollTo(0,0)
+  if(typeof setTimeout==='function')setTimeout(updateReadBar,20)
   if(anchor&&!keep){
    const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
    if((route==='theory'&&!anchor.startsWith('s'))||route==='glossary')target?.classList.add('located')
@@ -1593,6 +1612,35 @@ function render(keep=false){
  else paint()
 }
 const pulseSwap=el=>{if(el?.classList?.remove){el.classList.remove('swapping');void el.offsetWidth;el.classList.add('swapping')}}
+function sparkBurst(el){
+ if(!el||typeof document.createElement!=='function'||typeof el.getBoundingClientRect!=='function')return
+ if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2
+ const colors=['#FF2EF1','#FFFFFF','#F5A6F0','#FFD43B','#34D399']
+ for(let i=0;i<14;i++){
+  const s=document.createElement('i'),ang=(Math.PI*2*i)/14+(Math.random()-.5)*.35,dist=26+Math.random()*34
+  s.className='spark'
+  s.style.left=cx+'px';s.style.top=cy+'px'
+  s.style.background=colors[i%colors.length]
+  s.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(1)+'px')
+  s.style.setProperty('--dy',(Math.sin(ang)*dist-8).toFixed(1)+'px')
+  document.body?.appendChild?.(s)
+  setTimeout(()=>s.remove?.(),620)
+ }
+}
+const cheerPool=['Закрыто, Друн!','+1 в копилку','Красиво, двигаемся дальше','Минус одна задача']
+function updateReadBar(){
+ if(typeof document.getElementById!=='function'||isLight())return
+ let bar=document.getElementById('readBar')
+ if(!bar&&document.body?.appendChild){
+  bar=document.createElement('div');bar.id='readBar';bar.innerHTML='<b></b>';document.body.appendChild(bar)
+ }
+ const fill=bar?.firstElementChild
+ if(!fill)return
+ const doc=document.documentElement
+ const max=(doc?.scrollHeight||0)-(window.innerHeight||0)
+ fill.style.width=max>80?Math.min(100,Math.max(0,(window.scrollY||0)/max*100))+'%':'0%'
+}
 function refreshKeep(){
  const open=$$('details[open]').map(x=>$$('details').indexOf(x)),pos=window.scrollY
  render(true);$$('details').forEach((el,i)=>el.open=open.includes(i));window.scrollTo(0,pos)
@@ -1634,7 +1682,12 @@ document.addEventListener('click',e=>{
  case 'task':case 'toggle':{
   const prevPer=action==='task'&&route==='plan'?parseInt($('.neon-pct')?.textContent,10):NaN
   const prevBar=action==='task'&&route==='plan'?$('.neon-stat-panel .meter b')?.style.width:''
+  const wasDone=action==='task'?done(param):true
   set(param,!done(param));refreshKeep()
+  if(action==='task'&&!wasDone&&!isLight()){
+   sparkBurst($('[data-act="'+b.dataset.act+'"]'))
+   if(typeof toast==='function')toast(cheerPool[numDone(allSteps)%cheerPool.length])
+  }
   if(action==='task'&&route==='plan'&&!Number.isNaN(prevPer)){
    const pctEl=$('.neon-pct'),barEl=$('.neon-stat-panel .meter b')
    const nextPer=parseInt(pctEl?.textContent,10)
@@ -1679,5 +1732,8 @@ document.addEventListener('click',e=>{
  }
 })
 window.addEventListener('hashchange',()=>render())
+window.addEventListener('scroll',updateReadBar,{passive:true})
+window.addEventListener('resize',updateReadBar,{passive:true})
 render()
+updateReadBar()
 </script></body></html>
