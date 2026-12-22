@@ -392,6 +392,24 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 @media(max-width:970px){.skill-row,.skill-row.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}
 @media(max-width:600px){.skill-row,.skill-row.cols-2{grid-template-columns:minmax(0,1fr)}}
 
+/* Match Game Modal ("Найди пару") */
+#modal.match-dlg{width:min(680px,95vw);padding:22px 24px}
+.match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.match-tile{
+ min-height:76px;padding:12px 13px;border-radius:11px;border:1px solid var(--stroke-2);
+ background:rgba(255,255,255,.04);color:var(--text-2);font-size:13px;line-height:1.4;
+ text-align:center;display:grid;place-items:center;cursor:pointer;
+ transition:border-color .14s ease,background-color .14s ease,opacity .22s ease,transform .14s ease
+}
+.match-tile.term{font-family:var(--mono);font-weight:700;color:#FFFFFF;font-size:13.5px}
+.match-tile:hover:not(:disabled){border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.08)}
+.match-tile.sel{border-color:var(--neon);background:rgba(255,46,241,.14);color:#FFFFFF;box-shadow:0 0 18px rgba(255,46,241,.22)}
+.match-tile.done{opacity:.18;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);cursor:default;transform:scale(.96)}
+.match-tile.miss{border-color:var(--rose);background:rgba(248,113,113,.15);animation:tileShake .28s ease}
+@keyframes tileShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.kbd-hint kbd{font:10.5px var(--mono);border:1px solid var(--stroke-2);border-radius:4px;padding:1px 5px;background:var(--surface-2);color:var(--text-2);margin:0 2px}
+@media(max-width:600px){.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.match-tile{min-height:66px;font-size:12px}}
+
 /* One-screen Exam Cheatsheet Modal (key S) */
 #modal.cheat-dlg{width:min(780px,95vw);padding:22px 24px}
 .cheat-kbd{font:10.5px var(--mono);border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:1px 6px;color:var(--text-2);background:rgba(255,255,255,.06)}

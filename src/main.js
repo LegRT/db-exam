@@ -162,6 +162,13 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('#modal').open)searchModal()}
  if(e.ctrlKey&&e.key==='Enter'&&route==='lab'&&!$('#modal').open){e.preventDefault();query('run')}
  if(e.key==='Escape')$('#side').classList.remove('open')
+ if(route==='cards'&&!$('#modal').open&&!isLight()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&drill?.queue?.length){
+  const tag=e.target?.tagName
+  if(tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'){
+   if(e.code==='Space'&&!drill.shown){e.preventDefault();drill.shown=true;$('#round').innerHTML=playCards();pulseSwap($('#round'))}
+   else if(drill.shown&&(e.key==='1'||e.key==='2'||e.key==='3')){e.preventDefault();rateCard([0,1,3][+e.key-1]);pulseSwap($('#round'))}
+  }
+ }
 })
 document.addEventListener('click',e=>{
  const a=e.target.closest('a'),b=e.target.closest('[data-act]')
@@ -174,6 +181,7 @@ document.addEventListener('click',e=>{
  case 'focus':openFocusPanel();break
  case 'cheat':openCheat();break
  case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
+ case 'match':openMatch();break
  case 'flappy':openFlappy();break
  case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
  case 'zoom':zoomSlide();break
