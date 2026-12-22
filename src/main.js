@@ -1,3 +1,17 @@
+const currentTheme=()=>document.documentElement?.dataset?.theme==='light'?'light':'dark'
+const sunSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>'
+const moonSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+const themeBtnInner=()=>currentTheme()==='light'?moonSvg+'<span>Тёмная</span>':sunSvg+'<span>Светлая</span>'
+function toggleTheme(){
+ const next=currentTheme()==='light'?'dark':'light'
+ if(document.documentElement?.dataset)document.documentElement.dataset.theme=next
+ const d=$('#theme-dark'),l=$('#theme-light')
+ if(d)d.media=next==='dark'?'all':'not all'
+ if(l)l.media=next==='light'?'all':'not all'
+ try{localStorage.setItem('db-prep-theme',next)}catch{}
+ $('#side').innerHTML='';$('#bar').innerHTML=''
+ refreshKeep()
+}
 function method(){
  return lead('Как заниматься за неделю','Воспроизведение по памяти и распределённые повторы — основа плана. Время блоков и пороги ниже выбраны для этой недели. Они не гарантируют конкретную оценку.')+
  `<div class="stack">${panel('<h2>Один учебный цикл</h2>'+flow([['Вспомни','3 минуты'],['Разберись','12 минут'],['Реши','15 минут'],['Объясни','3 минуты'],['Исправь','2 минуты']])+`<p>Закрой текст и запиши всё, что помнишь о понятии. Открой простую формулировку, затем строгую. Нарисуй схему по памяти. Предскажи ответ на новых данных и проверь его запросом или контрпримером.</p><p>Для устного ответа используй четыре шага. Сначала точное определение. Затем механизм, пример и граница применимости. Зафиксируй одну конкретную ошибку, повтори исправленный ответ без подсказки.</p>${callout('Пример. Сначала дай определение суперключа. Затем для R(A,B,C) с A→B и B→C вычисли A⁺. Объясни, почему AB тоже суперключ, и почему AB не кандидат. Наконец, добавь C→A и перечисли кандидаты заново.')}${fold('Контрольный ответ','Изначально A⁺=ABC, из AB можно убрать B. После C→A все три одиночных множества {A}, {B}, {C} — потенциальные ключи.')}`)}
@@ -35,7 +49,7 @@ function errors(){
  const href=kind==='lab'?'lab/'+n:kind==='oral'?bankLink(it):'topic/'+it.t+'/c'+n
  return `<div class="source"><b>${esc(title)}</b>${kind==='oral'&&get('answer-'+n)?'<p>'+esc(get('answer-'+n))+'</p>':''}<div class="wrap">${link(href,'Повторить','textlink','RotateCcw')}${link('topic/'+it.t,'Тема '+it.t,'textlink')}${btn('remove:'+k,'Разобрал','chip','Check')}</div></div>`
  }
- return lead('Журнал ошибок','Сюда попадают трудные карточки, незачтённые SQL-запросы и устные ответы ниже двух баллов. Пройди их ещё раз без подсказки.')+`<div class="columns"><div class="stack">${panel(`<h2 class="mb">Повторить · ${problems.length}</h2>${problems.map(makeRow).join('')||callout(`<div class="result-head">${mascot('1625','chick-md','')}<span>Пока нет отмеченных ошибок. Начни с входной проверки или пробного экзамена.</span></div>`,'teal')}<div class="actions">${link('exam','Пробный экзамен','btn primary')+link('cards','Карточки')}</div>`)}
+ return lead('Журнал ошибок','Сюда попадают трудные карточки, незачтённые SQL-запросы и устные ответы ниже двух баллов. Пройди их ещё раз без подсказки.')+`<div class="columns"><div class="stack">${panel(`<h2 class="mb">Повторить · ${problems.length}</h2>${problems.map(makeRow).join('')||(isLight()?callout('Пока нет отмеченных ошибок. Начни с входной проверки или пробного экзамена.','teal'):`<div class="empty-state">${mascot('1625','chick-md','')}<p>Пока нет отмеченных ошибок. Начни с входной проверки или пробного экзамена.</p></div>`)}<div class="actions">${link('exam','Пробный экзамен','btn primary')+link('cards','Карточки')}</div>`)}
  ${panel('<h2 class="mb">Мои записи</h2>'+[...days.map((d,i)=>['daynote-'+(i+1),'День '+(i+1)]),...topic.map(t=>['note-'+t.id,t.short])].filter(([k])=>get(k)).map(([k,t])=>fold(t,'<textarea data-save="'+k+'">'+esc(get(k))+'</textarea>')).join('')+'<textarea data-save="note-global" placeholder="Что я ответил? Где ошибся? Как проверить завтра?">'+esc(get('note-global'))+'</textarea>')}</div>
  ${panel('<h3>Последний полный круг</h3><h2 class="mt">'+esc(get('exam-0','Ещё не пройден'))+'</h2><p class="desc">Цель — не меньше 18 из 22 без нулевых ответов. Чтобы закрыть пробел, дай строгую формулировку и новый пример.</p>')}</div>`
 }
@@ -77,15 +91,22 @@ function render(keep=false){
  anchor=/^(?:(?:c|lesson|lecture|project|word|json|guide|q|n|g|s|a)[0-9-]+|stores)$/.test(p[2])?p[2]:''
  if(!keep)visualChoice=0
  sqlOutput=''
+ $('#root').classList?.toggle?.('no-enter',!!keep)
  $('#side').classList.remove('open')
- shell();$('#root').innerHTML=routeViews[route](id);if(route==='lab')startDb()
- if(!keep)window.scrollTo(0,0)
- if(anchor&&!keep){
-  const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
-  if((route==='theory'&&!anchor.startsWith('s'))||route==='glossary')target?.classList.add('located')
-  target?.scrollIntoView({block:'start'})
+ const paint=()=>{
+  shell();$('#root').innerHTML=routeViews[route](id);if(route==='lab')startDb()
+  if(!keep)window.scrollTo(0,0)
+  if(anchor&&!keep){
+   const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
+   if((route==='theory'&&!anchor.startsWith('s'))||route==='glossary')target?.classList.add('located')
+   target?.scrollIntoView({block:'start'})
+  }
  }
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(!keep&&!reduced&&$('#root').innerHTML&&typeof document.startViewTransition==='function')document.startViewTransition(paint)
+ else paint()
 }
+const pulseSwap=el=>{if(el?.classList?.remove){el.classList.remove('swapping');void el.offsetWidth;el.classList.add('swapping')}}
 function refreshKeep(){
  const open=$$('details[open]').map(x=>$$('details').indexOf(x)),pos=window.scrollY
  render(true);$$('details').forEach((el,i)=>el.open=open.includes(i));window.scrollTo(0,pos)
@@ -100,7 +121,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const el=e.target
  if(el.id==='backup')restore(el.files[0])
- if(el.id==='slidepick')showSlide(+el.value)
+ if(el.id==='slidepick'){showSlide(+el.value);pulseSwap($('#deck img')?.parentElement)}
  if(el.id==='bookpick')location.hash='theory/'+el.value
  if(el.id==='labpick')location.hash='lab/'+el.value
  if(el.id==='practicepick')location.hash=route+'/'+el.value
@@ -112,38 +133,63 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('click',e=>{
  const a=e.target.closest('a'),b=e.target.closest('[data-act]')
- if(a){$('#side').classList.remove('open');$('#modal').close();if(a.hash===location.hash&&a.getAttribute('href').startsWith('#')){e.preventDefault();render()}return}
+ if(a){if(b?.dataset.act==='flappy'){e.preventDefault();openFlappy();return}$('#side').classList.remove('open');$('#modal').close();if(a.hash===location.hash&&a.getAttribute('href').startsWith('#')){e.preventDefault();render()}return}
  if(!e.target.closest('#side')&&$('#side').classList.contains('open')){$('#side').classList.remove('open');return}
  if(!b)return
  const [action,param]=b.dataset.act.split(':')
  switch(action){
- case 'slide':showSlide(+param);break
+ case 'theme':toggleTheme();break
+ case 'flappy':openFlappy();break
+ case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
  case 'zoom':zoomSlide();break
  case 'menu':$('#side').classList.toggle('open');break
  case 'search':searchModal();break
  case 'close':$('#modal').close();break
- case 'task':case 'toggle':set(param,!done(param));refreshKeep();break
+ case 'task':case 'toggle':{
+  const prevPer=action==='task'&&route==='plan'?parseInt($('.neon-pct')?.textContent,10):NaN
+  const prevBar=action==='task'&&route==='plan'?$('.neon-stat-panel .meter b')?.style.width:''
+  set(param,!done(param));refreshKeep()
+  if(action==='task'&&route==='plan'&&!Number.isNaN(prevPer)){
+   const pctEl=$('.neon-pct'),barEl=$('.neon-stat-panel .meter b')
+   const nextPer=parseInt(pctEl?.textContent,10)
+   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+   if(pctEl&&!Number.isNaN(nextPer)&&nextPer!==prevPer&&!reduced&&typeof requestAnimationFrame==='function'){
+    const start=performance.now(),dur=440
+    pctEl.classList.remove('bump');void pctEl.offsetWidth;pctEl.classList.add('bump')
+    if(nextPer>prevPer)$('[data-act="'+b.dataset.act+'"]')?.classList.add('pop')
+    if(barEl&&prevBar){barEl.style.transition='none';barEl.style.width=prevBar;void barEl.offsetWidth;barEl.style.transition='width .44s cubic-bezier(.22,1,.36,1)';barEl.style.width=(numDone(allSteps)/allSteps.length*100)+'%'}
+    const tick=now=>{
+     const t=Math.min(1,(now-start)/dur),e=1-Math.pow(1-t,3)
+     const cur=Math.round(prevPer+(nextPer-prevPer)*e)
+     pctEl.textContent=cur+'%'
+     if(t<1)requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+   }
+  }
+  break
+ }
  case 'remove':set(param,false);refreshKeep();break
  case 'expand':{let open=$$('#terms > details').some(d=>!d.open);$$('#terms > details').forEach(d=>d.open=open);b.innerHTML=icon('ListChecks')+(open?'Свернуть все':'Раскрыть все');break}
- case 'simulate':visualChoice=+param;$('#simulation').innerHTML=simulateCourse(id,visualChoice);break
- case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,visualChoice);break
+ case 'simulate':visualChoice=+param;$('#simulation').innerHTML=simulateCourse(id,visualChoice);pulseSwap($('#simulation'));break
+ case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,visualChoice);pulseSwap($('#diagram'));break
  case 'export':backup();break
  case 'import':$('#backup').value='';$('#backup').click();break
  case 'peek':case 'run':case 'verify':case 'rollback':query(action,param);break
  case 'resetdb':stopDb();sqlOutput='';startDb();break
  case 'clearcode':case 'putanswer':{
  const l=labs[id-1],s=action==='putanswer'||l.demo?l.answer:'';$('#editor').value=s;set('sql-'+id,s);$('#editor').focus();break}
- case 'flip':drill.shown=true;$('#round').innerHTML=playCards();break
- case 'skip':drill.queue.push(drill.queue.shift());$('#round').innerHTML=playCards();break
- case 'againcards':newDrill(id);$('#round').innerHTML=playCards();break
- case 'grade':rateCard(+param);break
- case 'path':$('#jsonpath').innerHTML=pathExplorer(+param);break
- case 'single':prepTicket('full',oral[+param]);break
- case 'ticket':prepTicket(param);break
- case 'chooseexam':$('#round').innerHTML=examSetup(id);break
- case 'startexam':exam.phase=1;startTimer(120);redrawExam();break
- case 'advance':exam.written=$('#draft').value;exam.phase++;if(exam.phase===2)startTimer(60);else{clearInterval(examTick);exam.deadline=0}redrawExam();break
- case 'examgrade':rateExam(+param);break
+ case 'flip':drill.shown=true;$('#round').innerHTML=playCards();pulseSwap($('#round'));break
+ case 'skip':drill.queue.push(drill.queue.shift());$('#round').innerHTML=playCards();pulseSwap($('#round'));break
+ case 'againcards':newDrill(id);$('#round').innerHTML=playCards();pulseSwap($('#round'));break
+ case 'grade':rateCard(+param);pulseSwap($('#round'));break
+ case 'path':$('#jsonpath').innerHTML=pathExplorer(+param);pulseSwap($('#jsonpath'));break
+ case 'single':prepTicket('full',oral[+param]);pulseSwap($('#round'));break
+ case 'ticket':prepTicket(param);pulseSwap($('#round'));break
+ case 'chooseexam':$('#round').innerHTML=examSetup(id);pulseSwap($('#round'));break
+ case 'startexam':exam.phase=1;startTimer(120);redrawExam();pulseSwap($('#round'));break
+ case 'advance':exam.written=$('#draft').value;exam.phase++;if(exam.phase===2)startTimer(60);else{clearInterval(examTick);exam.deadline=0}redrawExam();pulseSwap($('#round'));break
+ case 'examgrade':rateExam(+param);pulseSwap($('#round'));break
  }
 })
 window.addEventListener('hashchange',()=>render())
