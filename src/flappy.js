@@ -1,5 +1,5 @@
 // Hidden DB-themed Arcade Easter Egg triggered by clicking the Santa chick (Frame 1007) in the sidebar logo.
-// Games: Flappy Chick, 2048 (NF evolution), SQL Snake, Dino Runner, DROP-Minesweeper + 13 unlockable chick skins.
+// Games: Flappy Chick, 2048 (NF evolution), SQL Snake, Dino Runner + 13 unlockable chick skins.
 let arcadeRaf=0,arcadeTimer=0,arcadeKey=null,arcadeTab='flappy'
 const SKIN_LIST=[
  ['1557','Базовый',()=>true,'Сразу'],
@@ -38,7 +38,8 @@ function openFlappy(tab){
  stopFlappy()
  dlg.classList.add('flappy-modal','arcade-modal')
  const unlocked=SKIN_LIST.filter(([,,ok])=>ok()).length
- const tabs=[['flappy','Flappy'],['g2048','2048'],['snake','SQL Snake'],['dino','Dino'],['mine','DROP-Сапёр']]
+ const tabs=[['flappy','Flappy'],['g2048','2048'],['snake','SQL Snake'],['dino','Dino']]
+ if(!tabs.some(([k])=>k===arcadeTab))arcadeTab='flappy'
  const curSkin=getSkin()
  const showSkins=arcadeTab==='flappy'||arcadeTab==='dino'||arcadeTab==='snake'
  dlg.innerHTML=`<div class="split mb"><div class="row" style="gap:10px"><span class="eyebrow" style="color:#F5A6F0">Перерыв</span><span class="sm muted">Скины: ${unlocked}/${SKIN_LIST.length}</span></div>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
@@ -58,8 +59,7 @@ function openFlappy(tab){
  if(arcadeTab==='flappy')mountFlappy(stage)
  else if(arcadeTab==='g2048')mount2048(stage)
  else if(arcadeTab==='snake')mountSnake(stage)
- else if(arcadeTab==='dino')mountDino(stage)
- else mountMine(stage)
+ else mountDino(stage)
 }
 
 function mountFlappy(stage){
@@ -137,9 +137,9 @@ function mountFlappy(stage){
 
 function mount2048(stage){
  const META={
-  2:['1НФ','1557'],4:['2НФ','863'],8:['3НФ','862'],16:['НФБК','931'],
-  32:['4НФ','1625'],64:['5НФ','993'],128:['IDX','1643'],256:['MVCC','1395'],
-  512:['WAL','984'],1024:['ACID','815'],2048:['PG19','1658']
+  2:'1НФ',4:'2НФ',8:'3НФ',16:'НФБК',
+  32:'4НФ',64:'5НФ',128:'IDX',256:'MVCC',
+  512:'WAL',1024:'ACID',2048:'PG19'
  }
  let grid=Array(16).fill(0),score=0,best=getNum('db-prep-2048-best'),over=false
  const addTile=()=>{const empty=grid.map((v,i)=>v?-1:i).filter(i=>i>=0);if(empty.length)grid[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4}
@@ -177,8 +177,8 @@ function mount2048(stage){
   stage.innerHTML=`<div class="split mb"><div class="row" style="gap:12px"><span class="tag">Счёт: ${score}</span><span class="sm muted">Рекорд: ${best}</span></div><button class="chip" id="r2048">Заново</button></div>
   <div class="g2048">${grid.map(v=>{
    if(!v)return '<div class="c2048"></div>'
-   const [lbl,sk]=META[v]||[String(v),'1658']
-   return `<div class="c2048 v${v}"><img class="c2048-ch" src="data:image/svg+xml;base64,${A.chiks?.[sk]||''}" alt=""><b>${lbl}</b><small>${v}</small></div>`
+   const lbl=META[v]||String(v)
+   return `<div class="c2048 v${v}"><b>${lbl}</b><small>${v}</small></div>`
   }).join('')}</div>
   <p class="sm muted mt" style="text-align:center">${over?'Ходов больше нет — жми «Заново»':'Сливай 1НФ → 5НФ → PG19 · стрелки / WASD'}</p>`
   $('#r2048').onclick=()=>{grid=Array(16).fill(0);score=0;over=false;addTile();addTile();draw()}
@@ -307,36 +307,4 @@ function mountDino(stage){
  arcadeKey=e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}}
  document.addEventListener('keydown',arcadeKey)
  arcadeRaf=requestAnimationFrame(step)
-}
-
-function mountMine(stage){
- const N=8,M=10
- let mines=new Set(),open=new Set(),flags=new Set(),state='play',placed=false
- const adj=i=>{const r=Math.floor(i/N),c=i%N,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N)o.push(nr*N+nc)}return o}
- const place=safe=>{while(mines.size<M){const k=Math.floor(Math.random()*N*N);if(k!==safe)mines.add(k)}placed=true}
- const cnt=i=>adj(i).filter(k=>mines.has(k)).length
- const reveal=i=>{
-  if(state!=='play'||flags.has(i)||open.has(i))return
-  if(!placed)place(i)
-  if(mines.has(i)){state='lose';open=new Set([...Array(N*N).keys()]);draw();return}
-  const q=[i];while(q.length){const cur=q.pop();if(open.has(cur))continue;open.add(cur);if(cnt(cur)===0)for(const n of adj(cur))if(!open.has(n)&&!mines.has(n))q.push(n)}
-  if(open.size===N*N-M)state='win'
-  draw()
- }
- const draw=()=>{
-  const chickId=state==='win'?'815':state==='lose'?'993':'862'
-  stage.innerHTML=`<div class="split mb"><div class="row" style="gap:10px"><img class="mine-chick" src="data:image/svg+xml;base64,${A.chiks?.[chickId]||''}" alt=""><span class="tag">${state==='win'?'База спасена!':state==='lose'?'DROP TABLE!':'DROP: '+(M-flags.size)}</span></div><button class="chip" id="mReset">Заново</button></div>
-  <div class="mine-grid">${Array.from({length:N*N},(_,i)=>{
-   const o=open.has(i),f=flags.has(i),m=mines.has(i),n=o&&!m?cnt(i):0
-   return `<button class="mine-cell${o?' open':''}${o&&m?' boom':''}${f&&!o?' flag':''}" data-m="${i}">${f&&!o?'PK':o&&m?'×':n||''}</button>`
-  }).join('')}</div>
-  <p class="sm muted mt" style="text-align:center">ЛКМ — открыть строку · ПКМ — защитить PK от DROP</p>`
-  $('#mReset').onclick=()=>{mines=new Set();open=new Set();flags=new Set();state='play';placed=false;draw()}
-  stage.querySelectorAll('[data-m]').forEach(b=>{
-   const idx=+b.dataset.m
-   b.onclick=()=>reveal(idx)
-   b.oncontextmenu=e=>{e.preventDefault();if(state!=='play'||open.has(idx))return;if(flags.has(idx))flags.delete(idx);else flags.add(idx);draw()}
-  })
- }
- draw()
 }
