@@ -298,8 +298,8 @@ details[open]>summary:after{transform:rotate(225deg)}summary:hover{color:#FFFFFF
 
 /* Code & Tables */
 pre,code,textarea.sql{font:13px/1.62 var(--mono);tab-size:2}
-pre{padding:14px 16px;color:#E4E4E7;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--inset);border:1px solid var(--stroke);border-radius:8px;overflow:auto;margin:12px 0}
-code{background:var(--surface-2);border:1px solid var(--stroke);color:#E4E4E7;border-radius:4px;padding:1px 5px}
+pre{padding:14px 16px;color:#E4E4E7;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--inset);border:1px solid var(--stroke);border-left:2px solid rgba(255,46,241,.42);border-radius:8px;overflow:auto;margin:14px 0}
+code{background:rgba(255,46,241,.08);border:1px solid rgba(255,46,241,.2);color:#F5D0FE;border-radius:5px;padding:1px 6px;font-size:.9em}
 pre code{padding:0;color:inherit;background:transparent;border:0}
 pre .kw{color:var(--accent-soft);font-weight:650}pre .literal{color:#93C5FD}
 .scroll{border:1px solid var(--stroke);overflow-x:auto;border-radius:8px;margin:12px 0;max-height:420px;background:var(--inset)}
@@ -369,8 +369,13 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 @media(max-width:565px){#root,#bar{padding-left:14px;padding-right:14px}.head p{font-size:14px}.hero{padding:20px;min-height:0;flex-direction:column;align-items:flex-start}.hero .art{width:96px;min-height:96px;position:absolute;right:12px;top:14px}.hero .copy{width:100%}.hero h1{max-width:70%;font-size:23px}.hero-day{font-size:36px}.hero .eyebrow{font-size:10px;letter-spacing:.05em}.hero p{font-size:13px;margin-top:12px}.hero .actions{gap:6px;margin-top:14px}.hero .btn{font-size:12px;padding:8px 12px}.days{margin-bottom:14px}.day{padding:7px 2px 9px;align-items:center;gap:1px}.day span{font-size:10.5px;justify-content:center;gap:3px}.day b{font-size:15px}.day svg{display:none}.panel{padding:16px;border-radius:12px}h2,.plan h2{font-size:18px}.task{gap:10px;position:relative;padding:14px 0}.task .duration{position:absolute;bottom:16px;right:0;font-size:11px}.task h3{font-size:14px}.task .textlink{max-width:calc(100% - 65px)}.task .check{width:20px;height:20px}.btn{padding:8px 11px;font-size:12px}.chip{font-size:12px}.columns .secondary{grid-template-columns:1fr}.split{gap:8px;flex-wrap:wrap}.stack{gap:12px}.flow{display:grid;grid-template-columns:1fr}.flow>.i{transform:rotate(90deg);justify-self:center;height:14px}.step{min-height:48px;padding:8px}.gloss p{font-size:14px}.notice{padding:12px 14px}#bar{gap:7px}.label{font-size:10px}.compact{padding:12px}.row{gap:8px}pre,textarea.sql{font-size:12.5px}.figure{margin:9px 0}.question{font-size:20px}.tag{font-size:11px}.neon-pct{font-size:46px}}
 @media print{#side,#bar,.actions,.btn,.chip,.art,.mascot,.stick,#toast,dialog{display:none!important}#shell{margin:0}body,:root{background:white;color:black;color-scheme:light}#root{padding:0;width:100%}.columns,.grid,.labgrid{display:block}.panel,.hero,.neon-stat-panel{box-shadow:none;background:white;color:black;padding:10px;border:0}h1,h2,h3,h4,p,.neon-num,.topic-neon{color:black!important;text-shadow:none!important}details>div{display:block}details{break-inside:avoid}pre{white-space:pre-wrap;background:white;color:black;border:1px solid #aaa}.reading img{background:none;border:0;padding:0}}
 
-/* Reading & Slides */
-.reading{line-height:1.72;min-width:0}.reading h2,.reading h3{margin:1.5em 0 .7em;line-height:1.35;color:var(--ink)}.reading h2:first-child,.reading h3:first-child{margin-top:0}.reading li{margin:.35em 0;color:var(--text-2)}.reading ul,.reading ol{padding-left:1.45em;margin:.7em 0}.reading li::marker{color:var(--dim);font-weight:700}.reading .nested{margin-left:1.3em;list-style:circle}.reading .scroll{margin:.9em 0}.reading td,.reading th{min-width:115px;vertical-align:top;overflow-wrap:normal}
+/* Reading & Slides — comfortable measure, clear section rhythm */
+.reading{line-height:1.76;min-width:0}
+.reading>p,.reading>ul,.reading>ol,.gloss p{max-width:72ch}
+.reading h2{margin:2.1em 0 .7em;padding-top:1.05em;border-top:1px solid rgba(255,255,255,.08);line-height:1.32;color:#FFFFFF;font-size:21px;letter-spacing:-.02em}
+.reading h3{margin:1.5em 0 .55em;line-height:1.35;color:#F4F4FA;font-size:17px}
+.reading h2:first-child,.reading h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.reading li{margin:.42em 0;color:var(--text-2)}.reading ul,.reading ol{padding-left:1.45em;margin:.75em 0}.reading li::marker{color:rgba(255,46,241,.65);font-weight:700}.reading .nested{margin-left:1.3em;list-style:circle}.reading .scroll{margin:1em 0}.reading td,.reading th{min-width:115px;vertical-align:top;overflow-wrap:normal}
 .reading .located,.reading tr.located>*{background:rgba(255,46,241,.12);box-shadow:0 0 0 1px var(--neon-soft);color:var(--ink)}
 .reading img{max-width:100%;height:auto;background:#FAFAFA;padding:10px;border-radius:8px;border:1px solid var(--stroke)}.reading code{overflow-wrap:anywhere}.excerpt{margin:.25em 0 1em}.excerpt label{margin-bottom:8px}.excerpt .wrap{margin:10px 0}.reading .textlink{font-weight:650}.reading>p{margin:.7em 0}.reading a:not(.btn,.chip,.textlink){text-decoration:underline;text-underline-offset:3px}
 
@@ -391,6 +396,14 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .skill-arrow span::after{content:"";position:absolute;bottom:0;left:-3.5px;width:8px;height:8px;border-right:1.5px solid rgba(255,255,255,.35);border-bottom:1.5px solid rgba(255,255,255,.35);transform:rotate(45deg)}
 @media(max-width:970px){.skill-row,.skill-row.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}
 @media(max-width:600px){.skill-row,.skill-row.cols-2{grid-template-columns:minmax(0,1fr)}}
+
+/* SQL Detective Modal */
+#modal.det-dlg{width:min(580px,95vw);padding:22px 24px}
+.det-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.det-opts .btn{min-height:44px}
+.det-opts .det-wrong{border-color:var(--rose);background:rgba(248,113,113,.14);color:#FECACA}
+.det-sql{margin:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+@media(max-width:520px){.det-opts{grid-template-columns:1fr}}
 
 /* Match Game Modal ("Найди пару") */
 #modal.match-dlg{width:min(680px,95vw);padding:22px 24px}
@@ -701,6 +714,7 @@ function labPanel(n){
  const l=labs[n-1]
  const choices=t=>labs.filter(v=>v.jsn?t===3:v.from?t===2:v.demo===t).map(v=>`<option value="${v.id}" ${v.id===n?'selected':''}>${pad(v.id)} · ${esc(v.name)}${done('lab-'+v.id)?' ✓':''}</option>`).join('')
  return lead('SQL-практика','Настоящий PostgreSQL 19 в памяти вкладки. Данные учебные, запросы выполняются локально.')+
+ (isLight()?'':`<div class="wrap mb">${btn('detective:start','SQL-детектив · 3 улики','btn','Search')}${btn('match:start','Найди пару','btn','Sparkles')}</div>`)+
  `<div class="labgrid"><div class="stack">${panel(`<select aria-label="Задача" id="labpick">${[false,true,2,3].map(t=>'<optgroup label="'+(t===3?'JSONB с нуля':t===2?'Запросы из уроков':t?'Эксперименты':'Задачи с проверкой')+'">'+choices(t)+'</optgroup>').join('')}</select>
  <div class="split mt">${tag(l.from?'Пример из урока':l.demo?'Эксперимент':'Задача '+n+' из 16')}<span id="labgrade">${l.from?link(l.from,'К уроку','textlink','BookOpen'):done('lab-'+n)?tag(l.demo?'Выполнено':'Решено','mint'):link('topic/'+l.t,'Тема '+l.t,'textlink')}</span></div>
  <h2 class="mt">${esc(l.name)}</h2><p>${esc(l.task)}</p>
@@ -1880,6 +1894,73 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
  })
 }
 
+// 3-step SQL Detective quest built directly on the real src/schema.sql shop data.
+const detectiveCases=[
+ {
+  tag:'Улика 1 / 3',
+  title:'Заказ-призрак без владельца',
+  story:'В отчёте выручки лишние 200 ₽, но в таблице clients такого покупателя нет. Найди id оплаченного заказа с пустым client_id.',
+  sql:"SELECT id, total, status, meta->>'channel' AS channel\nFROM orders\nWHERE client_id IS NULL AND status = 'paid';",
+  answer:'17',
+  options:[['14','заказ 14'],['16','заказ 16'],['17','заказ 17']],
+  explain:'Заказ 17 (200 ₽, канал web, 2026-12-04) — гостевой: client_id = NULL. INNER JOIN по clients молча потерял бы его.'
+ },
+ {
+  tag:'Улика 2 / 3',
+  title:'Отменённый заказ без товаров',
+  story:'Кто-то оформил заказ на 100 ₽, отменил его, и в таблице items от него не осталось ни одной строки. Какой это заказ?',
+  sql:"SELECT o.id, c.name, o.status, o.total\nFROM orders o\nLEFT JOIN clients c ON c.id = o.client_id\nWHERE NOT EXISTS (SELECT 1 FROM items i WHERE i.order_id = o.id);",
+  answer:'16',
+  options:[['15','заказ 15'],['16','заказ 16'],['12','заказ 12']],
+  explain:'Заказ 16 у Майи (Тула, status = cancelled, meta = \'{}\'). Антисоединение NOT EXISTS находит его за один проход.'
+ },
+ {
+  tag:'Улика 3 / 3',
+  title:'Ловушка с двумя видами null',
+  story:'У одного заказа ключ channel физически есть в JSONB, но значение внутри — JSON null. Оператор ->> вернёт обычный SQL NULL. Кто владелец заказа?',
+  sql:"SELECT o.id, c.name, (o.meta ? 'channel') AS has_key,\n       jsonb_typeof(o.meta->'channel') AS json_type\nFROM orders o\nJOIN clients c ON c.id = o.client_id\nWHERE (o.meta ? 'channel') AND o.meta->'channel' = 'null'::jsonb;",
+  answer:'Макс',
+  options:[['Ира','Ира'],['Макс','Макс'],['Майя','Майя']],
+  explain:'Заказ 14 принадлежит Максу (Тула). Ключ channel присутствует, его JSON-тип — null, а не отсутствие ключа как в заказе 16.'
+ }
+]
+let detState=null
+function openDetective(){
+ detState={i:0,solved:0,picked:null}
+ renderDetective()
+}
+function renderDetective(){
+ const dlg=$('#modal'),s=detState
+ if(!dlg||!s)return
+ dlg.classList.add('det-dlg')
+ dlg.onclose=()=>{dlg.classList.remove('det-dlg');dlg.onclose=null}
+ if(s.i>=detectiveCases.length){
+  const chick=s.solved===3?'815':'1658'
+  dlg.innerHTML=`<div class="split mb"><span class="eyebrow" style="color:#F5A6F0">SQL-детектив</span>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
+  <div class="result-head">${mascot(chick,'chick-md','')}<div><div class="neon-num neon-score">${s.solved}/3</div><p class="desc">${s.solved===3?'Дело раскрыто — все три аномалии найдены!':'Неплохо! Можно переиграть и добить все улики.'}</p></div></div>
+  <div class="actions">${btn('detective:start','Заново','btn primary','RotateCcw')}${btn('close','Закрыть','btn')}</div>`
+  if(!dlg.open)dlg.showModal()
+  return
+ }
+ const c=detectiveCases[s.i],ok=s.picked===c.answer
+ dlg.innerHTML=`<div class="split mb"><span class="eyebrow" style="color:#F5A6F0">SQL-детектив · ${c.tag}</span>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
+ <div class="mb">${indicator(s.i+(s.picked?1:0),detectiveCases.length)}</div>
+ <h3 style="margin:0 0 8px;font-size:19px">${esc(c.title)}</h3>
+ <p style="margin:0 0 14px;color:var(--text-2);font-size:14px;line-height:1.6">${esc(c.story)}</p>
+ ${fold('Показать SQL-запрос улики',code(c.sql)+`<div class="wrap">${btn('detective:try','Открыть в редакторе','btn','SquareTerminal')}</div>`,false,'det-sql')}
+ <div class="det-opts mt">${c.options.map(([val,label])=>`<button class="btn${s.picked?(val===c.answer?' positive':val===s.picked?' det-wrong':''):''}" data-act="detective:pick:${esc(val)}" ${s.picked?'disabled':''}>${esc(label)}</button>`).join('')}</div>
+ ${s.picked?`<div class="sprint-res ${ok?'ok':'bad'} mt"><b>${ok?'Точно в цель!':'Не та улика'}</b><p>${esc(c.explain)}</p></div><div class="actions">${btn('detective:next',s.i+1<detectiveCases.length?'Следующая улика':'Итог дела','btn primary','ArrowRight')}</div>`:''}`
+ if(!dlg.open)dlg.showModal()
+}
+function loadDetectiveSql(){
+ const c=detectiveCases[detState?.i||0]
+ if(!c)return
+ $('#modal')?.close?.()
+ location.hash='lab/1'
+ set('sql-1',c.sql)
+ setTimeout(()=>{const ed=$('#editor');if(ed){ed.value=c.sql;ed.focus()}},80)
+}
+
 const currentTheme=()=>document.documentElement?.dataset?.theme==='light'?'light':'dark'
 const sunSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>'
 const moonSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
@@ -2064,6 +2145,19 @@ document.addEventListener('click',e=>{
  case 'cheat':openCheat();break
  case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
  case 'match':openMatch();break
+ case 'detective':{
+  const sub=b.dataset.act.split(':')[1]
+  if(sub==='start')openDetective()
+  else if(sub==='try')loadDetectiveSql()
+  else if(sub==='next'){detState.i++;detState.picked=null;renderDetective()}
+  else if(sub==='pick'){
+   const val=b.dataset.act.split(':').slice(2).join(':')
+   detState.picked=val
+   if(val===detectiveCases[detState.i].answer){detState.solved++;if(typeof sparkBurst==='function')sparkBurst(b)}
+   renderDetective()
+  }
+  break
+ }
  case 'flappy':openFlappy();break
  case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
  case 'zoom':zoomSlide();break
