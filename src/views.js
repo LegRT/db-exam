@@ -12,9 +12,18 @@ function shell(){
  const active=route==='bank'?'exam':route==='topic'?'topics':route
  const current=nav.find(a=>a[0]===active)
  const item=([k,t,ic])=>link(k,t+(k==='topics'?'<span class="count">11</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
- $('#side').innerHTML=`<a href="#plan" class="logo"><span class="mark">${icon('Database')}</span><span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+ const side=$('#side')
+ if(!side.innerHTML.includes('class="logo"')){
+  const logoMark=isLight()||!A.chiks?.['1007']?`<span class="mark">${icon('Database')}</span>`:mascot('1007','logo-chick','Открыть мини-игру').replace('<img ','<img data-act="flappy" title="Нажми для сюрприза" ')
+  side.innerHTML=`<a href="#plan" class="logo">${logoMark}<span>Базы данных<small>Экзамен · 28 декабря</small></span></a>${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+ }else{
+  for(const a of $$('#side a.nav'))a.classList.toggle('sel',a.getAttribute('href')==='#'+active)
+ }
  updateErrorCount();updateSaveStatus()
- $('#bar').innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}${current?.[1]||'Мой план'}</div>${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}`
+ const bar=$('#bar'),title=current?.[1]||'Мой план'
+ if(!bar.innerHTML.includes('class="crumb"')){
+  bar.innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}<span id="crumbTitle">${title}</span></div><div class="bar-actions">${btn('theme',themeBtnInner(),'theme-btn','','aria-label="Переключить тему"')}${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}</div>`
+ }else if($('#crumbTitle'))$('#crumbTitle').textContent=title
 }
 const examMorning=()=>callout('<b>28 декабря · утро экзамена</b><p>25 минут. За 8 минут восстанови ключи, формы и различия RC/RR. За 7 минут объясни JOIN с NULL и один план. За 5 минут проговори CAP, RLS и порядок триггеров. Последние 5 минут — три свои ошибки. Новых тем не открывай.</p>','teal')
 function backupPanel(){
@@ -28,16 +37,16 @@ function home(n){
  return `<div class="head split"><h1>План на неделю</h1>${tag('21–27 декабря 2026','gray')}</div>
  ${examToday()?'<div class="mb">'+examMorning()+'</div>':''}
  <div class="days">${days.map((dd,i)=>`<a aria-label="${dayNames[i]} ${21+i} декабря" href="#plan/${i+1}" class="day ${i+1===n?'sel':''}"><span>${shortDays[i]} ${dd.tasks.every((_,j)=>done('task-'+(i+1)+'-'+j))?icon('CircleCheck'):i+1===today()&&!examToday()?'<i class="today"></i>':''}</span><b>${21+i}<span class="mon" style="display:inline;color:inherit;font-weight:inherit;font-size:inherit"> дек</span></b></a>`).join('')}</div>
- <div class="hero"><div class="copy"><div class="eyebrow">День ${n} из 7 &nbsp;·&nbsp; ${fmt(d.mins)}</div><h1>${d.title}</h1><p>${d.goal}</p><div class="actions">
+ <div class="hero"><div class="copy">${isLight()?`<div class="eyebrow">День ${n} из 7 &nbsp;·&nbsp; ${fmt(d.mins)}</div>`:`<div class="hero-kicker"><span class="neon-num hero-day" aria-hidden="true">${pad(n)}</span><div class="eyebrow">День ${n} из 7 &nbsp;·&nbsp; ${fmt(d.mins)}</div></div>`}<h1>${d.title}</h1><p>${d.goal}</p><div class="actions">
  ${link(next?.[3]||(n<7?'plan/'+(n+1):'errors'),(next?(numDone(checks)?'Продолжить':'Начать занятие'):(n<7?'К следующему дню':'Повторить ошибки'))+' '+icon('ArrowRight'),'btn primary')}
- ${link('cards/0','Повторить'+(due().length?' · '+due().length:''),'btn','BookMarked')}</div></div>${illustration()}</div>
+ ${link('cards/0','Повторить'+(due().length?' · '+due().length:''),'btn','BookMarked')}</div></div>${illustration(n)}</div>
  <div class="columns"><div class="stack"><section class="panel plan"><div class="split"><h2>Занятия на день</h2>${tag(numDone(checks)+' из '+checks.length+' готово',numDone(checks)===checks.length?'mint':'gray')}</div>
  ${d.tasks.map(([min,title,desc,href,label],j)=>`<div class="task ${done(checks[j])?'done':''}">${btn('task:'+checks[j],done(checks[j])?icon('Check'):'','check '+(done(checks[j])?'done':''),'','aria-pressed="'+done(checks[j])+'" aria-label="Отметить этап '+(j+1)+'"')}<div class="copy"><h3>${title}</h3><p>${desc}</p>${dayGuide(n,j)}${link(href,label+icon('ArrowRight'),'textlink')}</div><span class="duration">${icon('Clock3')}${min} мин</span></div>`).join('')}</section>
  ${panel(`<h3>Что осталось непонятным?</h3><textarea data-save="daynote-${n}" aria-label="Заметка дня" placeholder="Например, почему в LEFT JOIN нельзя вынести фильтр в WHERE?">${esc(get('daynote-'+n))}</textarea><span class="muted sm">Запись сохраняется в журнале автоматически.</span>`)}
  ${!examToday()?examMorning():''}</div>
  <div class="stack secondary">
- ${panel(`<h3>Прогресс недели</h3><div class="row mt"><div class="ring" style="--per:${per}%"><div>${per}%</div></div><div><h2>${num} <span class="muted">/ ${allSteps.length}</span></h2><p class="desc">занятий отмечено</p></div></div><div class="stats">${stat('Темы изучены',topicScore()+' / 11')+stat('Задачи SQL',labScore()+' / 16')+stat('Уроки SQLWars',numDone(allLessons.map(a=>'lesson-'+a.key))+' / 38')+stat('К повторению',due().length)}</div><p class="desc mt">Отмечай занятия галочками после проверки себя.</p>${backupPanel()}`)}
- ${panel(`<div class="row"><span class="icon teal">${icon('Target')}</span><h3>Темы дня</h3></div><div class="stats">${d.topics.map(k=>link('topic/'+k,pad(k)+' · '+topic[k-1].short+icon('ChevronRight'),'textlink')).join('')}</div><div class="mt">${link('method','Как учить за неделю','textlink','Lightbulb')}</div>`)}
+ ${isLight()?panel(`<h3>Прогресс недели</h3><div class="row mt"><div class="ring" style="--per:${per}%"><div>${per}%</div></div><div><h2>${num} <span class="muted">/ ${allSteps.length}</span></h2><p class="desc">занятий отмечено</p></div></div><div class="stats">${stat('Темы изучены',topicScore()+' / 11')+stat('Задачи SQL',labScore()+' / 16')+stat('Уроки SQLWars',numDone(allLessons.map(a=>'lesson-'+a.key))+' / 38')+stat('К повторению',due().length)}</div><p class="desc mt">Отмечай занятия галочками после проверки себя.</p>${backupPanel()}`):panel(`<h3>Прогресс недели</h3><div class="neon-stat"><div class="neon-num neon-pct">${per}%</div><div><h2>${num} <span class="muted">/ ${allSteps.length}</span></h2><p class="desc">занятий отмечено</p></div></div><div class="mb">${indicator(num,allSteps.length)}</div><div class="stats">${stat('Темы изучены',topicScore()+' / 11')+stat('Задачи SQL',labScore()+' / 16')+stat('Уроки SQLWars',numDone(allLessons.map(a=>'lesson-'+a.key))+' / 38')+stat('К повторению',due().length)}</div><p class="desc mt">Отмечай занятия галочками после проверки себя.</p>${backupPanel()}`,'neon-stat-panel')}
+ ${panel(`${isLight()?`<div class="row"><span class="icon teal">${icon('Target')}</span><h3>Темы дня</h3></div>`:'<h3>Темы дня</h3>'}<div class="stats">${d.topics.map(k=>link('topic/'+k,pad(k)+' · '+topic[k-1].short+icon('ChevronRight'),'textlink')).join('')}</div><div class="mt">${link('method','Как учить за неделю','textlink','Lightbulb')}</div>`)}
  </div></div>`
 }
 const briefs=lines(RAW.brief)
@@ -46,7 +55,7 @@ function briefView(n){
  return panel('<div class="eyebrow">Устный ответ · 60–90 секунд</div><h2>'+esc(title)+'</h2>'+flow(path.split(' → ').map((s,i)=>[pad(i+1),s]))+'<p class="desc">Закрой конспект и ответь по опорным словам. Затем сверь ответ и попробуй объяснить уточнение.</p>'+fold('Пример связного ответа','<p>'+esc(answer)+'</p>')+fold('Уточнение для тренировки','<b>'+esc(probe)+'</b>'+fold('Сверить ответ',callout(esc(details),'teal'))))
 }
 function topicsView(){
- return lead('Темы экзамена',practiceCards.length+' карточек. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${practiceCount(t.id)} карточек ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
+ return lead('Темы экзамена',plural(practiceCards.length,'карточка','карточки','карточек')+'. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`${isLight()?`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div>`:`<div class="split"><span class="topic-neon">${pad(t.id)}</span>${done('topic-'+t.id)?tag('Изучено','mint'):''}</div>`}<h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
 }
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
 function topicView(n){
@@ -73,8 +82,8 @@ function courseView(n){
  return lead('Курс SQLWars','38 уроков в шести главах. Здесь — мои задачи по темам курса и ссылки на исходные уроки. Отмечай только то, что можешь объяснить без подсказки.')+
  `<div class="wrap mb">${courses.map((x,j)=>link('courses/'+x.id,(j+1)+' · '+x.title,'chip '+(c===x?'sel':''))).join('')}</div>
  <div class="columns"><div class="stack">
- ${panel(`<div class="split"><h2>${c.title}</h2>${tag(cnt+' / '+c.lessons.length+' проверено','mint')}</div><div class="mt mb">${indicator(cnt,c.lessons.length)}</div>
  ${c.id>4?`<div id="simulation">${simulateCourse(c.id,visualChoice)}</div>`:''}
+ ${panel(`<div class="split"><h2>${c.title}</h2>${tag(cnt+' / '+c.lessons.length+' проверено','mint')}</div><div class="mt mb">${indicator(cnt,c.lessons.length)}</div>
  ${c.id===6?fold('Пример документа orders',code(ordersDoc),true):c.id===7?fold('Структура учебного графа',flow([['Lexeme','lemma'],['HAS_FORM','ребро'],['Form','representation']])+code('Lexeme → HAS_SENSE → Sense\\nLexeme → HAS_CATEGORY → Category\\nLexeme → IN_LANGUAGE → Language'.replaceAll('\\n','\n')),true):''}
  ${c.lessons.map((l,i)=>`<details id="lesson${l.key}" ${!i||anchor==='lesson'+l.key?'open':''}><summary>${tag(done('lesson-'+l.key)?'✓':pad(i+1),done('lesson-'+l.key)?'mint':'gray')} ${esc(l.title)}</summary><div><p>${esc(l.prompt)}</p>${code(l.snippet)}${fold('Сверить рассуждение',callout(esc(l.solution),'teal'))}<div class="actions">${toggle('lesson-'+l.key,'Повторено','Проверил себя')}${ext(l.url,'Оригинал')}${c.id<5?link('lab/'+l.editor,'В редактор','textlink','SquareTerminal')+link('lab/'+l.lab,'Задача '+l.lab,'textlink'):''}</div></div></details>`).join('')}`)}
  ${c.id===7?arangoPractice():''}

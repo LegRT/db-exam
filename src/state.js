@@ -10,6 +10,9 @@ const btn=(a,t,c='btn',ic='',more='')=>`<button class="${c}" data-act="${a}" ${m
 const fold=(title,body,open=false,cl='')=>`<details class="${cl}" ${open?'open':''}><summary>${title}</summary><div>${body}</div></details>`
 const panel=(body,cl='')=>`<section class="panel ${cl}">${body}</section>`
 const callout=(s,c='')=>`<div class="notice ${c}">${s}</div>`
+const isLight=()=>typeof document!=='undefined'&&document.documentElement?.dataset?.theme==='light'
+const plural=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return n+' '+(m>10&&m<20?c:k>1&&k<5?b:k===1?a:c)}
+const mascot=(id,cls='',alt='')=>A.chiks?.[id]?`<img class="mascot ${cls}" src="data:image/svg+xml;base64,${A.chiks[id]}" alt="${esc(alt)}" decoding="async">`:''
 const lead=(title,desc='',cap='')=>`<div class="head">${cap?'<div class="eyebrow">'+cap+'</div>':''}<h1>${title}</h1>${desc?'<p>'+desc+'</p>':''}</div>`
 const lines=t=>t.trim().split('\n').filter(Boolean).map(l=>l.split('|').map(v=>v.replaceAll('\\n','\n')))
 const ids=t=>t.split(',').map(Number),pad=i=>String(i).padStart(2,'0')

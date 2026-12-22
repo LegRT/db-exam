@@ -81,7 +81,7 @@ function newDrill(n){
 }
 function playCards(){
  const d=drill,c=d.queue[0]
- if(!c)return panel('<h2>Круг завершён</h2><p>Ответов — '+d.seen+'. Повторных попыток — '+d.again+'. Проверь сложные места в журнале.</p><div class="wrap">'+btn('againcards','Новый круг','btn primary','RefreshCw')+link('errors','Журнал ошибок')+'</div>')
+ if(!c)return isLight()?panel('<h2>Круг завершён</h2><p>Ответов — '+d.seen+'. Повторных попыток — '+d.again+'. Проверь сложные места в журнале.</p><div class="wrap">'+btn('againcards','Новый круг','btn primary','RefreshCw')+link('errors','Журнал ошибок')+'</div>'):panel(`<div class="result-head">${mascot('815','chick-md','')}<div><div class="eyebrow">Круг завершён</div><div class="neon-num neon-score">${d.seen}</div><p class="desc">ответов · повторных попыток: ${d.again}</p></div></div><div class="wrap">${btn('againcards','Новый круг','btn primary','RefreshCw')+link('errors','Журнал ошибок')}</div>`,'neon-stat-panel')
  return `<div class="stack">${panel(`<div class="split">${tag('Тема '+pad(c.t)+' · '+topic[c.t-1].short)}<b class="sm">Осталось ${d.queue.length} из ${d.all}</b></div><div class="mt">${indicator(d.all-d.queue.length,d.all)}</div>
  <h2 class="question">${esc(c.name)}</h2>
  ${d.shown?`<div class="gloss">${flashPanel(c,true)}</div><p class="desc">Когда повторить эту карточку?</p><div class="wrap">${btn('grade:0','Снова в этом круге','btn')+btn('grade:1','Завтра','btn')+btn('grade:3','Через 3 дня','btn positive')}</div>`:
@@ -105,9 +105,9 @@ function updateTimer(){let badge=$('#timer');if(!badge||!exam?.deadline)return;c
 function examCard(){
  const e=exam,q=e.qs[e.i]
  if(!q){
- const score=e.scores.reduce((a,b)=>a+b,0), max=e.qs.length*2
- const msg=score>=Math.ceil(max*.8)&&!e.scores.includes(0)?'Цель достигнута. Повтори ответы с одним баллом.':'Разбери нули, затем ответы с одним баллом.'
- return panel(`<div class="eyebrow">Итог самопроверки</div><h2 class="question">${score} из ${max} баллов</h2>${indicator(score,max)}<p>${msg}</p>${e.qs.map((q,i)=>`<div class="source split">${link(bankLink(q),esc(q.q),'textlink')}${tag(e.scores[i]+' / 2',e.scores[i]===2?'mint':'warm')}</div>`).join('')}<div class="actions">${(e.question?link(bankLink(e.question),'К разбору'):btn('ticket:'+e.mode,'Ещё вариант','btn primary','Shuffle'))+link('errors','Журнал')}</div>`)
+ const score=e.scores.reduce((a,b)=>a+b,0), max=e.qs.length*2, ok=score>=Math.ceil(max*.8)&&!e.scores.includes(0)
+ const msg=ok?'Цель достигнута. Повтори ответы с одним баллом.':'Разбери нули, затем ответы с одним баллом.'
+ return isLight()?panel(`<div class="eyebrow">Итог самопроверки</div><h2 class="question">${score} из ${max} баллов</h2>${indicator(score,max)}<p>${msg}</p>${e.qs.map((q,i)=>`<div class="source split">${link(bankLink(q),esc(q.q),'textlink')}${tag(e.scores[i]+' / 2',e.scores[i]===2?'mint':'warm')}</div>`).join('')}<div class="actions">${(e.question?link(bankLink(e.question),'К разбору'):btn('ticket:'+e.mode,'Ещё вариант','btn primary','Shuffle'))+link('errors','Журнал')}</div>`):panel(`<div class="result-head">${mascot(ok?'1658':'1643','chick-md','')}<div><div class="eyebrow">Итог самопроверки</div><div class="neon-num neon-score">${score}/${max}</div></div></div>${indicator(score,max)}<p>${msg}</p>${e.qs.map((q,i)=>`<div class="source split">${link(bankLink(q),esc(q.q),'textlink')}${tag(e.scores[i]+' / 2',e.scores[i]===2?'mint':'warm')}</div>`).join('')}<div class="actions">${(e.question?link(bankLink(e.question),'К разбору'):btn('ticket:'+e.mode,'Ещё вариант','btn primary','Shuffle'))+link('errors','Журнал')}</div>`,'neon-stat-panel')
  }
  if(e.phase===0)return examIntro(e)
  return panel(`<div class="split">${tag('Вопрос '+(e.i+1)+' / '+e.qs.length)}${tag('Тема '+pad(q.t)+' · '+kind(q),'gray')}<span id="timer" class="tag gray">${e.phase===3?'Самооценка':''}</span></div><h2 class="question">${esc(q.q)}</h2>${e.phase>=2?callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>','warn'):''}<textarea id="draft" placeholder="Можно ответить устно или записать тезисы здесь" aria-label="Тезисы ответа">${esc(e.written)}</textarea>
