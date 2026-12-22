@@ -22,7 +22,7 @@ const check=String.raw`
  assert.match(home(1),/Резервная копия/)
  assert.match(home(1),/data-act="export"/)
  assert.match(home(1),/data-act="import"/)
- assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,150,134,38,62,11,36')
+ assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,156,134,38,62,11,36')
  assert.equal(briefs.length,11)
  for(let row of briefs)assert.equal(row.length,5)
  assert.equal(new Set(allLessons.map(l=>l.url)).size,38)
@@ -36,7 +36,7 @@ const check=String.raw`
   }
  }
  assert.equal(notes.length,1134)
- assert.equal(practiceCards.length,131)
+ assert.equal(practiceCards.length,137)
  assert(practiceCards.every(c=>!flashPanel(c,true).includes('Маятин')))
  assert(practiceCards.includes(cards[6]))
  assert(!flashPanel(cards[6],true).includes('Сильная сущность'))
@@ -101,7 +101,7 @@ const check=String.raw`
  for(const g of guides)for(const url of g.refs)assert(guideName(url)&&routeViews[url.split('/')[0]],url)
  for(const row of checkQuestions)assert(pages[+noteUrl(row.row).split('/')[1]-1].includes(esc(row.ans)),row.q)
  for(const t of topic){
-  assert.equal(excerpts[t.id-1].length,t.concepts.filter(c=>!c.sourceOnly).length)
+  assert.equal(excerpts[t.id-1].length,t.concepts.filter(c=>!c.sourceOnly&&!c.extra).length)
   checkLinks(topicView(t.id))
   assert(t.concepts.every(c=>c.source&&(c.sourceOnly?excerptPanel(c):c.ex&&c.strict&&c.plain)))
   assert(t.questions.every(q=>q.q&&q.ans&&q.follow&&q.more))
