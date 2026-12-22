@@ -298,8 +298,8 @@ details[open]>summary:after{transform:rotate(225deg)}summary:hover{color:#FFFFFF
 
 /* Code & Tables */
 pre,code,textarea.sql{font:13px/1.62 var(--mono);tab-size:2}
-pre{padding:14px 16px;color:#E4E4E7;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--inset);border:1px solid var(--stroke);border-radius:8px;overflow:auto;margin:12px 0}
-code{background:var(--surface-2);border:1px solid var(--stroke);color:#E4E4E7;border-radius:4px;padding:1px 5px}
+pre{padding:14px 16px;color:#E4E4E7;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--inset);border:1px solid var(--stroke);border-left:2px solid rgba(255,46,241,.42);border-radius:8px;overflow:auto;margin:14px 0}
+code{background:rgba(255,46,241,.08);border:1px solid rgba(255,46,241,.2);color:#F5D0FE;border-radius:5px;padding:1px 6px;font-size:.9em}
 pre code{padding:0;color:inherit;background:transparent;border:0}
 pre .kw{color:var(--accent-soft);font-weight:650}pre .literal{color:#93C5FD}
 .scroll{border:1px solid var(--stroke);overflow-x:auto;border-radius:8px;margin:12px 0;max-height:420px;background:var(--inset)}
@@ -369,8 +369,13 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 @media(max-width:565px){#root,#bar{padding-left:14px;padding-right:14px}.head p{font-size:14px}.hero{padding:20px;min-height:0;flex-direction:column;align-items:flex-start}.hero .art{width:96px;min-height:96px;position:absolute;right:12px;top:14px}.hero .copy{width:100%}.hero h1{max-width:70%;font-size:23px}.hero-day{font-size:36px}.hero .eyebrow{font-size:10px;letter-spacing:.05em}.hero p{font-size:13px;margin-top:12px}.hero .actions{gap:6px;margin-top:14px}.hero .btn{font-size:12px;padding:8px 12px}.days{margin-bottom:14px}.day{padding:7px 2px 9px;align-items:center;gap:1px}.day span{font-size:10.5px;justify-content:center;gap:3px}.day b{font-size:15px}.day svg{display:none}.panel{padding:16px;border-radius:12px}h2,.plan h2{font-size:18px}.task{gap:10px;position:relative;padding:14px 0}.task .duration{position:absolute;bottom:16px;right:0;font-size:11px}.task h3{font-size:14px}.task .textlink{max-width:calc(100% - 65px)}.task .check{width:20px;height:20px}.btn{padding:8px 11px;font-size:12px}.chip{font-size:12px}.columns .secondary{grid-template-columns:1fr}.split{gap:8px;flex-wrap:wrap}.stack{gap:12px}.flow{display:grid;grid-template-columns:1fr}.flow>.i{transform:rotate(90deg);justify-self:center;height:14px}.step{min-height:48px;padding:8px}.gloss p{font-size:14px}.notice{padding:12px 14px}#bar{gap:7px}.label{font-size:10px}.compact{padding:12px}.row{gap:8px}pre,textarea.sql{font-size:12.5px}.figure{margin:9px 0}.question{font-size:20px}.tag{font-size:11px}.neon-pct{font-size:46px}}
 @media print{#side,#bar,.actions,.btn,.chip,.art,.mascot,.stick,#toast,dialog{display:none!important}#shell{margin:0}body,:root{background:white;color:black;color-scheme:light}#root{padding:0;width:100%}.columns,.grid,.labgrid{display:block}.panel,.hero,.neon-stat-panel{box-shadow:none;background:white;color:black;padding:10px;border:0}h1,h2,h3,h4,p,.neon-num,.topic-neon{color:black!important;text-shadow:none!important}details>div{display:block}details{break-inside:avoid}pre{white-space:pre-wrap;background:white;color:black;border:1px solid #aaa}.reading img{background:none;border:0;padding:0}}
 
-/* Reading & Slides */
-.reading{line-height:1.72;min-width:0}.reading h2,.reading h3{margin:1.5em 0 .7em;line-height:1.35;color:var(--ink)}.reading h2:first-child,.reading h3:first-child{margin-top:0}.reading li{margin:.35em 0;color:var(--text-2)}.reading ul,.reading ol{padding-left:1.45em;margin:.7em 0}.reading li::marker{color:var(--dim);font-weight:700}.reading .nested{margin-left:1.3em;list-style:circle}.reading .scroll{margin:.9em 0}.reading td,.reading th{min-width:115px;vertical-align:top;overflow-wrap:normal}
+/* Reading & Slides — comfortable measure, clear section rhythm */
+.reading{line-height:1.76;min-width:0}
+.reading>p,.reading>ul,.reading>ol,.gloss p{max-width:72ch}
+.reading h2{margin:2.1em 0 .7em;padding-top:1.05em;border-top:1px solid rgba(255,255,255,.08);line-height:1.32;color:#FFFFFF;font-size:21px;letter-spacing:-.02em}
+.reading h3{margin:1.5em 0 .55em;line-height:1.35;color:#F4F4FA;font-size:17px}
+.reading h2:first-child,.reading h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.reading li{margin:.42em 0;color:var(--text-2)}.reading ul,.reading ol{padding-left:1.45em;margin:.75em 0}.reading li::marker{color:rgba(255,46,241,.65);font-weight:700}.reading .nested{margin-left:1.3em;list-style:circle}.reading .scroll{margin:1em 0}.reading td,.reading th{min-width:115px;vertical-align:top;overflow-wrap:normal}
 .reading .located,.reading tr.located>*{background:rgba(255,46,241,.12);box-shadow:0 0 0 1px var(--neon-soft);color:var(--ink)}
 .reading img{max-width:100%;height:auto;background:#FAFAFA;padding:10px;border-radius:8px;border:1px solid var(--stroke)}.reading code{overflow-wrap:anywhere}.excerpt{margin:.25em 0 1em}.excerpt label{margin-bottom:8px}.excerpt .wrap{margin:10px 0}.reading .textlink{font-weight:650}.reading>p{margin:.7em 0}.reading a:not(.btn,.chip,.textlink){text-decoration:underline;text-underline-offset:3px}
 
@@ -391,6 +396,14 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .skill-arrow span::after{content:"";position:absolute;bottom:0;left:-3.5px;width:8px;height:8px;border-right:1.5px solid rgba(255,255,255,.35);border-bottom:1.5px solid rgba(255,255,255,.35);transform:rotate(45deg)}
 @media(max-width:970px){.skill-row,.skill-row.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}
 @media(max-width:600px){.skill-row,.skill-row.cols-2{grid-template-columns:minmax(0,1fr)}}
+
+/* SQL Detective Modal */
+#modal.det-dlg{width:min(580px,95vw);padding:22px 24px}
+.det-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.det-opts .btn{min-height:44px}
+.det-opts .det-wrong{border-color:var(--rose);background:rgba(248,113,113,.14);color:#FECACA}
+.det-sql{margin:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+@media(max-width:520px){.det-opts{grid-template-columns:1fr}}
 
 /* Match Game Modal ("Найди пару") */
 #modal.match-dlg{width:min(680px,95vw);padding:22px 24px}
