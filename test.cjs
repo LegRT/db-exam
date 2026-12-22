@@ -22,7 +22,7 @@ const check=String.raw`
  assert.match(home(1),/Резервная копия/)
  assert.match(home(1),/data-act="export"/)
  assert.match(home(1),/data-act="import"/)
- assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,156,134,38,63,11,36')
+ assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,158,134,38,64,11,36')
  assert.equal(briefs.length,11)
  for(let row of briefs)assert.equal(row.length,5)
  assert.equal(new Set(allLessons.map(l=>l.url)).size,38)
@@ -36,7 +36,7 @@ const check=String.raw`
   }
  }
  assert.equal(notes.length,1134)
- assert.equal(practiceCards.length,137)
+ assert.equal(practiceCards.length,139)
  assert(practiceCards.every(c=>!flashPanel(c,true).includes('Маятин')))
  assert(practiceCards.includes(cards[6]))
  assert(!flashPanel(cards[6],true).includes('Сильная сущность'))
@@ -209,13 +209,13 @@ async function main(){
   for(const l of scenarios){
    const {test,result}=await ask({sql:l.answer,ref:l.demo?null:l.answer})
    if(!l.demo)assert(test,l.name)
-   if(l.id===55)assert.deepEqual(result[0].rows[0].filter((x,i)=>i%2===1),['jsonb','text'])
-   if(l.id===57)assert.deepEqual(result[0].rows,[[false,true]])
-   if(l.id===58)assert.deepEqual(result[0].rows,[[11,'app',true],[13,'app',true]])
-   if(l.id===59)assert.deepEqual(result[0].rows,[[11,false,true,'string','app'],[14,false,true,'null',null],[16,false,false,null,null],[99,true,null,null,null]])
-   if(l.id===60)assert.equal(result[0].rows.length,3)
-   if(l.id===61)assert.deepEqual(result.at(-1).rows,[['2']])
-   if(l.id===63)assert.equal(result[0].rows.filter(row=>!row[1]).length,1)
+   if(l.id===56)assert.deepEqual(result[0].rows[0].filter((x,i)=>i%2===1),['jsonb','text'])
+   if(l.id===58)assert.deepEqual(result[0].rows,[[false,true]])
+   if(l.id===59)assert.deepEqual(result[0].rows,[[11,'app',true],[13,'app',true]])
+   if(l.id===60)assert.deepEqual(result[0].rows,[[11,false,true,'string','app'],[14,false,true,'null',null],[16,false,false,null,null],[99,true,null,null,null]])
+   if(l.id===61)assert.equal(result[0].rows.length,3)
+   if(l.id===62)assert.deepEqual(result.at(-1).rows,[['2']])
+   if(l.id===64)assert.equal(result[0].rows.filter(row=>!row[1]).length,1)
    if(l.id===2)assert.deepEqual(result[0].rows,[[11,'app'],[13,'app']])
   }
   const ref='select * from clients order by id'
