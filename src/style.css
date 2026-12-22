@@ -64,6 +64,8 @@ body.focus-mode .stick,body.focus-mode .columns>.secondary{display:none}
 .focus-time{font-size:38px;line-height:1}
 .focus-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;color:var(--ink)}
 .focus-row:last-child{border-bottom:0}.focus-row:hover{background:rgba(255,255,255,.03)}
+.focus-row>span:first-child{min-width:0}
+.focus-row .tag{flex-shrink:0;white-space:nowrap}
 .focus-row b{display:block;font-size:14px}.focus-row small{display:block;font-size:12px;margin-top:2px;font-weight:400}
 @media(max-width:1190px){#readBar{left:210px}}
 @media(max-width:970px){#readBar{left:0}}
