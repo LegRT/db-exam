@@ -49,9 +49,25 @@ small,.sm{font-size:13px}.muted{color:var(--muted)}.good{color:var(--mint)}.bad{
 /* Scroll reading progress hairline along bottom of sticky topbar */
 #readBar{position:fixed;top:0;left:236px;right:0;height:2px;z-index:6;pointer-events:none;background:transparent}
 #readBar>b{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--neon),#FFFFFF);box-shadow:0 0 8px rgba(255,46,241,.65);transition:width .08s linear}
+body.focus-mode #side{transform:translateX(-100%);pointer-events:none;transition:transform .22s ease}
+body.focus-mode #shell{margin-left:0;transition:margin-left .22s ease}
+body.focus-mode #readBar{left:0}
+body.focus-mode #root{max-width:780px}
+body.focus-mode .columns{grid-template-columns:minmax(0,1fr)}
+body.focus-mode .stick,body.focus-mode .columns>.secondary{display:none}
+#readRuler{position:fixed;left:0;right:0;height:44px;pointer-events:none;z-index:2;background:rgba(255,255,255,.045);border-top:1px solid rgba(255,46,241,.22);border-bottom:1px solid rgba(255,46,241,.22);display:none}
+.bio{font-weight:800;color:#FFFFFF}
+.focus-btn.on{border-color:rgba(255,46,241,.5);color:#FFFFFF;background:rgba(255,46,241,.14)}
+#modal.focus-dlg{width:min(440px,95vw);padding:20px 22px}
+.focus-sec{padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.focus-sec:first-of-type{border-top:0;padding-top:4px}
+.focus-time{font-size:38px;line-height:1}
+.focus-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;color:var(--ink)}
+.focus-row:last-child{border-bottom:0}.focus-row:hover{background:rgba(255,255,255,.03)}
+.focus-row b{display:block;font-size:14px}.focus-row small{display:block;font-size:12px;margin-top:2px;font-weight:400}
 @media(max-width:1190px){#readBar{left:210px}}
 @media(max-width:970px){#readBar{left:0}}
-@media(prefers-reduced-motion:reduce){#readBar{display:none}}
+@media(prefers-reduced-motion:reduce){#readBar,#readRuler{display:none!important}}
 
 /* Tiny dopamine spark burst on completing a task */
 .spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:20;animation:sparkFly .58s cubic-bezier(.16,.84,.44,1) forwards}
@@ -1211,7 +1227,8 @@ function shell(){
  updateErrorCount();updateSaveStatus()
  const bar=$('#bar'),title=current?.[1]||'Мой план'
  if(!bar.innerHTML.includes('class="crumb"')){
-  bar.innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}<span id="crumbTitle">${title}</span></div><div class="bar-actions">${btn('theme',themeBtnInner(),'theme-btn','','aria-label="Переключить тему"')}${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}</div>`
+  const focusBtn=isLight()?'':btn('focus',icon('Timer')+'<span>Фокус</span>','theme-btn focus-btn','','aria-label="Инструменты фокуса"')
+  bar.innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}<span id="crumbTitle">${title}</span></div><div class="bar-actions">${focusBtn}${btn('theme',themeBtnInner(),'theme-btn','','aria-label="Переключить тему"')}${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}</div>`
  }else if($('#crumbTitle'))$('#crumbTitle').textContent=title
 }
 const examMorning=()=>callout('<b>28 декабря · утро экзамена</b><p>25 минут. За 8 минут восстанови ключи, формы и различия RC/RR. За 7 минут объясни JOIN с NULL и один план. За 5 минут проговори CAP, RLS и порядок триггеров. Последние 5 минут — три свои ошибки. Новых тем не открывай.</p>','teal')
@@ -1501,6 +1518,126 @@ function openFlappy(){
  flappyRaf=requestAnimationFrame(step)
 }
 
+// Lightweight ADHD-friendly study tools (Pomodoro, Focus mode, Reading ruler, Bionic text).
+// Completely inactive in light mode so the original site stays untouched.
+let pomoTimer=0,pomoLeft=25*60,pomoRun=false,pomoPreset=25
+let focusMode=false,rulerOn=false,bionicOn=false
+const pomoFmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+function stopPomo(){if(pomoTimer){clearInterval(pomoTimer);pomoTimer=0}pomoRun=false}
+function togglePomo(){
+ if(pomoRun){stopPomo();syncFocusUI();return}
+ pomoRun=true
+ pomoTimer=setInterval(()=>{
+  pomoLeft--
+  if(pomoLeft<=0){
+   stopPomo()
+   pomoLeft=(pomoPreset===5?25:5)*60
+   if(typeof toast==='function')toast(pomoPreset===5?'Перерыв окончен — возвращаемся':'Таймер вышел — сделай паузу 5 мин')
+  }
+  syncFocusUI()
+ },1000)
+ syncFocusUI()
+}
+function setPomo(mins){stopPomo();pomoPreset=mins;pomoLeft=mins*60;syncFocusUI()}
+function toggleFocusMode(){
+ focusMode=!focusMode
+ document.body?.classList?.toggle?.('focus-mode',focusMode)
+ syncFocusUI()
+}
+function toggleRuler(){
+ rulerOn=!rulerOn
+ let el=document.getElementById?.('readRuler')
+ if(rulerOn&&!el&&document.body?.appendChild){
+  el=document.createElement('div');el.id='readRuler';document.body.appendChild(el)
+ }
+ if(el)el.style.display=rulerOn?'block':'none'
+ syncFocusUI()
+}
+function applyBionic(){
+ if(typeof $$!=='function'||typeof document.createTreeWalker!=='function')return
+ for(const p of $$('#root .reading p, #root .reading li, #root .gloss p')){
+  if(bionicOn){
+   if(p.dataset.origHtml!=null)continue
+   p.dataset.origHtml=p.innerHTML
+   const walker=document.createTreeWalker(p,4)
+   const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n)
+   for(const t of nodes){
+    if(t.parentElement?.closest('code,pre,a,b,strong,summary'))continue
+    if(!/[а-яёa-z]{3,}/i.test(t.nodeValue))continue
+    const span=document.createElement('span')
+    span.innerHTML=esc(t.nodeValue).replace(/([а-яёa-zA-ZА-ЯЁ]{3,})/g,w=>{
+     const k=Math.max(1,Math.ceil(w.length*0.42))
+     return '<b class="bio">'+w.slice(0,k)+'</b>'+w.slice(k)
+    })
+    t.replaceWith(...span.childNodes)
+   }
+  }else if(p.dataset.origHtml!=null){
+   p.innerHTML=p.dataset.origHtml
+   delete p.dataset.origHtml
+  }
+ }
+}
+function toggleBionic(){bionicOn=!bionicOn;applyBionic();syncFocusUI()}
+function openFocusPanel(){
+ const dlg=$('#modal')
+ if(!dlg)return
+ dlg.classList.add('focus-dlg')
+ dlg.innerHTML=`<div class="split mb"><div class="row" style="gap:10px"><span class="eyebrow" style="color:#F5A6F0">Режим фокуса</span></div>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
+ <div class="focus-sec">
+  <div class="split mb"><span class="sm muted">Таймер</span><span class="neon-num focus-time" id="pomoReadout">${pomoFmt(pomoLeft)}</span></div>
+  <div class="wrap">
+   <button class="btn ${pomoRun?'':'primary'}" data-focus="pomo-toggle" id="pomoToggle">${pomoRun?'Пауза':'Старт'}</button>
+   <button class="chip ${pomoPreset===15?'sel':''}" data-focus="pomo:15">15 мин</button>
+   <button class="chip ${pomoPreset===25?'sel':''}" data-focus="pomo:25">25 мин</button>
+   <button class="chip ${pomoPreset===5?'sel':''}" data-focus="pomo:5">5 мин пауза</button>
+  </div>
+ </div>
+ <div class="focus-sec">
+  <button class="focus-row" data-focus="mode"><span><b>Без сайдбара</b><small class="muted">Скрывает меню и сужает колонку чтения (клавиша F)</small></span><span class="tag ${focusMode?'mint':''}" id="stMode">${focusMode?'Вкл':'Выкл'}</span></button>
+  <button class="focus-row" data-focus="ruler"><span><b>Линейка фокуса</b><small class="muted">Подсвечивает строку под курсором на длинных конспектах</small></span><span class="tag ${rulerOn?'mint':''}" id="stRuler">${rulerOn?'Вкл':'Выкл'}</span></button>
+  <button class="focus-row" data-focus="bionic"><span><b>Bionic Reading</b><small class="muted">Выделяет начало каждого слова для быстрого сканирования</small></span><span class="tag ${bionicOn?'mint':''}" id="stBionic">${bionicOn?'Вкл':'Выкл'}</span></button>
+ </div>`
+ dlg.onclose=()=>{dlg.classList.remove('focus-dlg');dlg.onclose=null}
+ dlg.showModal()
+}
+function syncFocusUI(){
+ const pill=$('[data-act="focus"]')
+ if(pill){
+  const active=pomoRun||focusMode||rulerOn||bionicOn
+  pill.classList.toggle('on',active)
+  const sp=pill.querySelector('span')
+  if(sp)sp.textContent=pomoRun?pomoFmt(pomoLeft):'Фокус'
+ }
+ const r=$('#pomoReadout');if(r)r.textContent=pomoFmt(pomoLeft)
+ const t=$('#pomoToggle');if(t){t.textContent=pomoRun?'Пауза':'Старт';t.className='btn '+(pomoRun?'':'primary')}
+ const m=$('#stMode');if(m){m.textContent=focusMode?'Вкл':'Выкл';m.className='tag '+(focusMode?'mint':'')}
+ const rl=$('#stRuler');if(rl){rl.textContent=rulerOn?'Вкл':'Выкл';rl.className='tag '+(rulerOn?'mint':'')}
+ const b=$('#stBionic');if(b){b.textContent=bionicOn?'Вкл':'Выкл';b.className='tag '+(bionicOn?'mint':'')}
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+ document.addEventListener('pointermove',e=>{
+  if(!rulerOn||isLight())return
+  const el=document.getElementById?.('readRuler')
+  if(el)el.style.top=(e.clientY-22)+'px'
+ },{passive:true})
+ document.addEventListener('click',e=>{
+  const fb=e.target?.closest?.('[data-focus]')
+  if(!fb)return
+  const [act,arg]=fb.dataset.focus.split(':')
+  if(act==='pomo-toggle')togglePomo()
+  else if(act==='pomo'){setPomo(+arg);openFocusPanel()}
+  else if(act==='mode')toggleFocusMode()
+  else if(act==='ruler')toggleRuler()
+  else if(act==='bionic')toggleBionic()
+ })
+ document.addEventListener('keydown',e=>{
+  if(isLight()||e.ctrlKey||e.metaKey||e.altKey)return
+  const tag=e.target?.tagName
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return
+  if(e.key?.toLowerCase()==='f'){e.preventDefault();toggleFocusMode()}
+ })
+}
+
 const currentTheme=()=>document.documentElement?.dataset?.theme==='light'?'light':'dark'
 const sunSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>'
 const moonSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
@@ -1512,7 +1649,7 @@ function toggleTheme(){
  if(d)d.media=next==='dark'?'all':'not all'
  if(l)l.media=next==='light'?'all':'not all'
  try{localStorage.setItem('db-prep-theme',next)}catch{}
- if(next==='light')document.getElementById?.('readBar')?.remove?.()
+ if(next==='light'){document.getElementById?.('readBar')?.remove?.();document.getElementById?.('readRuler')?.style&&(document.getElementById('readRuler').style.display='none');document.body?.classList?.remove?.('focus-mode')}
  $('#side').innerHTML='';$('#bar').innerHTML=''
  refreshKeep()
 }
@@ -1600,6 +1737,7 @@ function render(keep=false){
  const paint=()=>{
   shell();$('#root').innerHTML=routeViews[route](id);if(route==='lab')startDb()
   if(!keep)window.scrollTo(0,0)
+  if(typeof applyBionic==='function'&&bionicOn&&!isLight())applyBionic()
   if(typeof setTimeout==='function')setTimeout(updateReadBar,20)
   if(anchor&&!keep){
    const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
@@ -1673,6 +1811,7 @@ document.addEventListener('click',e=>{
  const [action,param]=b.dataset.act.split(':')
  switch(action){
  case 'theme':toggleTheme();break
+ case 'focus':openFocusPanel();break
  case 'flappy':openFlappy();break
  case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
  case 'zoom':zoomSlide();break
