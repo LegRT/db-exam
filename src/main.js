@@ -172,6 +172,7 @@ document.addEventListener('click',e=>{
  switch(action){
  case 'theme':toggleTheme();break
  case 'focus':openFocusPanel();break
+ case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
  case 'flappy':openFlappy();break
  case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
  case 'zoom':zoomSlide();break

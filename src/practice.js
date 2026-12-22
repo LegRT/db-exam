@@ -89,7 +89,7 @@ function playCards(){
 }
 function cardView(n){
  newDrill(n)
- return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}${practiceBar('cards',n)}<div id="round">${playCards()}</div>${link('method','Как устроены повторения','textlink','Clock3')}</div>`
+ return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}<div class="wrap">${practiceBar('cards',n)}${isLight()?'':btn('sprint:start','Разминка · 5 вопросов','btn','Zap')}</div><div id="round">${playCards()}</div>${link('method','Как устроены повторения','textlink','Clock3')}</div>`
 }
 function rateCard(n){
  const d=drill,c=d.queue.shift()
@@ -115,7 +115,7 @@ function examCard(){
 }
 function examView(n){
  newExam(n)
- return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}${practiceBar('exam',n)}<div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
+ return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}<div class="wrap">${practiceBar('exam',n)}${isLight()?'':btn('sprint:start','Разминка · 5 вопросов','btn','Zap')}</div><div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
 }
 function redrawExam(){ $('#round').innerHTML=examCard();updateTimer();$('#round').scrollIntoView({block:'start'}) }
 function rateExam(n){
