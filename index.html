@@ -392,6 +392,17 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 @media(max-width:970px){.skill-row,.skill-row.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}
 @media(max-width:600px){.skill-row,.skill-row.cols-2{grid-template-columns:minmax(0,1fr)}}
 
+/* One-screen Exam Cheatsheet Modal (key S) */
+#modal.cheat-dlg{width:min(780px,95vw);padding:22px 24px}
+.cheat-kbd{font:10.5px var(--mono);border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:1px 6px;color:var(--text-2);background:rgba(255,255,255,.06)}
+.cheat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:66vh;overflow:auto;padding-right:2px}
+.cheat-item{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
+.cheat-item:hover{text-decoration:none;border-color:rgba(255,46,241,.42);background:rgba(255,46,241,.07)}
+.cheat-num{font-family:var(--hand);font-size:24px;line-height:.95;color:var(--neon);flex-shrink:0;width:28px;text-align:center}
+.cheat-item b{display:block;font-size:13px;color:#FFFFFF;margin-bottom:2px}
+.cheat-item p{margin:0;font-size:12px;line-height:1.45;color:var(--muted)}
+@media(max-width:640px){.cheat-grid{grid-template-columns:1fr}}
+
 /* Quick Sprint Blitz Modal */
 #modal.sprint-modal{width:min(520px,95vw);padding:22px 24px}
 .sprint-q{font-size:18px;line-height:1.48;margin:14px 0 18px;color:#FFFFFF}
@@ -1256,7 +1267,7 @@ function shell(){
  updateErrorCount();updateSaveStatus()
  const bar=$('#bar'),title=current?.[1]||'Мой план'
  if(!bar.innerHTML.includes('class="crumb"')){
-  const focusBtn=isLight()?'':btn('focus',icon('Timer')+'<span>Фокус</span>','theme-btn focus-btn','','aria-label="Инструменты фокуса"')
+  const focusBtn=isLight()?'':btn('cheat',icon('Sparkles')+'<span>Шпаргалка</span>','theme-btn','','aria-label="Шпаргалка (S)"')+btn('focus',icon('Timer')+'<span>Фокус</span>','theme-btn focus-btn','','aria-label="Инструменты фокуса"')
   bar.innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}<span id="crumbTitle">${title}</span></div><div class="bar-actions">${focusBtn}${btn('theme',themeBtnInner(),'theme-btn','','aria-label="Переключить тему"')}${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}</div>`
  }else if($('#crumbTitle'))$('#crumbTitle').textContent=title
 }
@@ -1730,6 +1741,39 @@ function answerSprint(val){
  renderSprint()
 }
 
+// One-screen ultra-dense exam cheatsheet ("Шпаргалка", shortcut: S).
+const cheatRows=[
+ [1,'DIKW и модели','Данные → Информация → Знание → Мудрость · 3 уровня: внешняя, концептуальная, внутренняя'],
+ [2,'Модели и файлы','Реляционная (OLTP, JOIN), документная (Mongo, 16 МБ), графовая (рёбра), колоночная (OLAP) · BLOB → Object Storage'],
+ [3,'SQL и JOIN','FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT · фильтр правой таблицы в ON, не в WHERE'],
+ [4,'6 норм. форм','1НФ атомарно · 2НФ полная · 3НФ нет транзитив. · НФБК детерминант = СК · 4НФ без ↠ · 5НФ без ложных тройных JOIN'],
+ [5,'Индексы и LSM','B-tree (=, диапазоны) · Hash (=) · GIN (JSONB/массив/FTS) · GiST (гео/k-NN) · BRIN (логи) · LSM + Bloom (быстрая запись)'],
+ [6,'Транзакции PG','Нет грязного чтения даже в RU · RC: новый снимок на SELECT · RR: нет фантомов, есть write skew · SER (SSI): ловит всё'],
+ [7,'Планы запросов','EXPLAIN ANALYZE запускает запрос · читай снизу вверх · cost ≠ мс · следи за rows estimate vs actual и loops'],
+ [8,'Безопасность','CONNECT → USAGE → SELECT → RLS USING · владелец обходит RLS без FORCE · TDE диск, E2E клиент'],
+ [9,'Распределённые','CAP при разрыве: CP vs AP · кворум R+W>N + версии · 2PC блокируется при падении координатора после PREPARE'],
+ [10,'Базы знаний','Факт + правило (вывод) vs RAG (поиск похожих фрагментов) · RDF триплеты, OWL онтологии, SPARQL'],
+ [11,'VIEW и триггеры','VIEW пересчитывается всегда · MATERIALIZED VIEW — снимок до REFRESH · STATEMENT сработает даже на 0 строк']
+]
+function openCheat(){
+ const dlg=$('#modal')
+ if(!dlg)return
+ dlg.classList.add('cheat-dlg')
+ dlg.innerHTML=`<div class="split mb"><div class="row" style="gap:10px"><span class="eyebrow" style="color:#F5A6F0">Шпаргалка · все 11 тем</span><kbd class="cheat-kbd">S</kbd></div>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
+ <div class="cheat-grid">${cheatRows.map(([id,title,text])=>`<a class="cheat-item" href="#topic/${id}"><span class="cheat-num">${pad(id)}</span><div><b>${title}</b><p>${text}</p></div></a>`).join('')}</div>
+ <div class="split mt"><span class="sm muted">Клик по теме сразу открывает разбор и схемы</span>${btn('sprint:start','Разминка · 5 вопросов','btn','Zap')}</div>`
+ dlg.onclose=()=>{dlg.classList.remove('cheat-dlg');dlg.onclose=null}
+ dlg.showModal()
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+ document.addEventListener('keydown',e=>{
+  if(isLight()||e.ctrlKey||e.metaKey||e.altKey)return
+  const tag=e.target?.tagName
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return
+  if(e.key?.toLowerCase()==='s'){e.preventDefault();const dlg=$('#modal');if(dlg?.open&&dlg.classList.contains('cheat-dlg'))dlg.close();else openCheat()}
+ })
+}
+
 const currentTheme=()=>document.documentElement?.dataset?.theme==='light'?'light':'dark'
 const sunSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>'
 const moonSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
@@ -1904,6 +1948,7 @@ document.addEventListener('click',e=>{
  switch(action){
  case 'theme':toggleTheme();break
  case 'focus':openFocusPanel();break
+ case 'cheat':openCheat();break
  case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
  case 'flappy':openFlappy();break
  case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
