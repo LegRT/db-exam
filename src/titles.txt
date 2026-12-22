@@ -154,3 +154,5 @@ TIMESTAMP vs TIMESTAMPTZ (хранение времени и часовых по
 Latches vs Locks (защёлки и блокировки)
 TDE vs End-to-End Encryption (прозрачное и сквозное шифрование)
 Homogeneous vs Heterogeneous DDBMS (типы распределённых БД)
+TCSEC / Orange Book (уровни защищённости D–A)
+Date's 12 Rules for DDBMS (12 правил распределённых БД)
