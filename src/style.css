@@ -446,10 +446,28 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .sprint-res.bad{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35);color:#FECACA}
 .sprint-res p{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:inherit}
 
-/* Flappy Chick Easter Egg */
-#modal.flappy-modal{width:min(426px,95vw);padding:18px 20px 20px}
+/* Arcade Hub & Unlockable Skins */
+#modal.flappy-modal{width:min(448px,95vw);padding:18px 20px 20px}
+.arcade-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.skin-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.skin-item{width:38px;height:38px;border-radius:10px;border:1px solid var(--stroke);background:rgba(255,255,255,.03);display:grid;place-items:center;padding:3px;flex-shrink:0;transition:border-color .14s ease,transform .14s ease}
+.skin-item img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.skin-item.sel{border-color:var(--neon);background:rgba(255,46,241,.14);box-shadow:0 0 12px rgba(255,46,241,.28)}
+.skin-item.locked{opacity:.42;cursor:not-allowed}.skin-item.locked img{filter:grayscale(1) brightness(.35)}
+.g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;border-radius:12px;background:#07070B;border:1px solid var(--stroke);max-width:340px;margin:auto}
+.c2048{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font:800 20px var(--mono);background:rgba(255,255,255,.04);color:#FFFFFF;border:1px solid rgba(255,255,255,.06)}
+.c2048.v2{background:rgba(255,255,255,.09)}.c2048.v4{background:rgba(255,255,255,.15)}
+.c2048.v8{background:rgba(255,46,241,.18);border-color:rgba(255,46,241,.35)}
+.c2048.v16{background:rgba(255,46,241,.28);border-color:rgba(255,46,241,.5)}
+.c2048.v32{background:rgba(255,46,241,.4);border-color:var(--neon)}
+.c2048.v64,.c2048.v128,.c2048.v256,.c2048.v512,.c2048.v1024,.c2048.v2048{background:linear-gradient(135deg,#FF2EF1,#9333EA);border-color:#FFFFFF;color:#FFFFFF}
+.mine-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:320px;margin:auto}
+.mine-cell{aspect-ratio:1;border-radius:6px;border:1px solid var(--stroke-2);background:rgba(255,255,255,.06);color:#FFFFFF;font:700 13px var(--mono);display:grid;place-items:center;cursor:pointer}
+.mine-cell:hover:not(.open){background:rgba(255,255,255,.12)}
+.mine-cell.open{background:#09090D;border-color:var(--stroke);color:var(--accent-soft);cursor:default}
+.mine-cell.boom{background:rgba(248,113,113,.25);border-color:var(--rose);color:#FECACA}
 .flappy-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,46,241,.32);background:#07070B;touch-action:none}
-#flappyCanvas{display:block;width:100%;height:auto;cursor:pointer}
+#flappyCanvas,#snCanvas,#dinoCanvas{display:block;width:100%;height:auto;cursor:pointer}
 .flappy-hud{position:absolute;top:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;gap:2px}
 .flappy-score{font-size:44px;line-height:1}
 .flappy-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(7,7,11,.56);backdrop-filter:blur(4px);padding:20px;text-align:center;transition:opacity .18s ease}
