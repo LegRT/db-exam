@@ -732,8 +732,32 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide.cs-styled.cs-lec1 li::before,.clean-slide.cs-styled.cs-lec2 li::before{background:#FF2EF1;box-shadow:0 0 0.7cqi rgba(255,46,241,.5)}
 .clean-slide.cs-styled.cs-l11-nested ul ul li::before{background:none;box-shadow:none;color:#F5A6F0}
 .clean-slide.cs-styled .cs-inner code{background:rgba(255,46,241,.08);border-color:rgba(255,46,241,.28);color:#FDE7FB}
-.clean-slide.cs-styled .cs-tbl thead th{background:rgba(255,46,241,.11);color:#FFFFFF;border-color:rgba(255,255,255,.14)}
-.clean-slide.cs-styled .cs-tbl tbody td{background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.09)}
+.clean-slide.cs-styled .cs-tbl{background:#12111B;border-color:rgba(255,255,255,.12)}
+.clean-slide.cs-styled .cs-tbl th,.clean-slide.cs-styled .cs-tbl td{background:#15141F;color:#ECECF4;border-color:rgba(255,255,255,.12)}
+.clean-slide.cs-styled .cs-tbl thead th{background:#231B36;color:#FFFFFF;border-color:rgba(255,255,255,.16)}
+.clean-slide.cs-styled .cs-tbl tbody tr:hover td{background:#1D1B2B;color:#FFFFFF}
+.clean-slide.cs-styled .cs-tbl tbody tr:last-child td{border-bottom-color:rgba(255,255,255,.12)}
+.clean-slide.cs-styled .cs-tbl tr.row-green td{background:rgba(52,211,153,.22);color:#ECFDF5}
+.clean-slide.cs-styled .cs-tbl tr.row-red td{background:rgba(248,113,113,.22);color:#FEF2F2}
+.clean-slide.cs-styled .cs-tbl td.cell-blue{background:rgba(139,92,246,.30);color:#F5F3FF}
+.clean-slide.cs-styled .cs-tcap{color:#B8BCD0}
+.clean-slide.cs-styled .cs-l5-foot{color:#DCDCE8}
+.clean-slide.cs-styled .cs-l5-warn{color:#E4E4EE}
+.clean-slide.cs-styled .cs-l5-3 .cs-tbl.xs{font-size:0.84cqi}
+.clean-slide.cs-styled.cs-lec2 .cs-body{top:29.5%;bottom:4.5%}
+.clean-slide.cs-styled.cs-lec2 ul{gap:1.55cqi}
+.clean-slide.cs-styled.cs-lec2 li{font-size:2.12cqi;line-height:1.2}
+.clean-slide.cs-styled.cs-l5-tight .cs-body{top:27%;bottom:4%}
+.clean-slide.cs-styled.cs-l5-tight li{font-size:1.82cqi;line-height:1.2}
+.clean-slide.cs-styled.cs-l4-diag .cs-body{top:28%;bottom:4.5%}
+.clean-slide.cs-styled.cs-l4-diag li{font-size:1.9cqi;line-height:1.2}
+.clean-slide.cs-styled .cs-l4-div-grid{grid-template-columns:1.22fr 0.9fr 1.58fr;gap:1.1cqi;align-items:center}
+.clean-slide.cs-styled .cs-l4-stack{align-items:stretch;gap:0.7cqi;min-width:0}
+.clean-slide.cs-styled .cs-l4-stack .cs-l4-math{text-align:center}
+.clean-slide.cs-styled .cs-l4-sql-sm{font-size:0.74cqi;line-height:1.38;padding:0.7cqi 0.85cqi;background:#09090D;border:0.1cqi solid rgba(255,46,241,.22);border-radius:0.5cqi;color:#E4E4EE;white-space:pre;overflow:hidden}
+.clean-slide.cs-styled .cs-l11-2card{grid-template-columns:1.18fr 0.82fr;gap:1.8cqi;align-items:stretch}
+.clean-slide.cs-styled .cs-l11-2card .cs-l11-card.tight{padding:1.25cqi 1.5cqi;font-size:0.92cqi;line-height:1.32}
+.clean-slide.cs-styled .cs-l11-2card .cs-l11-card.side{padding:1.25cqi 1.5cqi;font-size:0.88cqi;line-height:1.34;display:flex;flex-direction:column;justify-content:center}
 .clean-slide.cs-styled .cs-iso-tbl{background:#12111A;border:0.1cqi solid rgba(255,255,255,.12)}
 .clean-slide.cs-styled .cs-iso-tbl th{background:rgba(255,46,241,.13);color:#FFFFFF}
 .clean-slide.cs-styled .cs-iso-tbl td{border-bottom-color:rgba(255,255,255,.08)}
