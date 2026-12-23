@@ -517,6 +517,19 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
  content:'';position:absolute;left:0;top:0.46em;width:0.52cqi;height:0.52cqi;
  border-radius:50%;background:#141414
 }
+.clean-slide.cs-lec3-code .cs-body{top:28.5%;left:5.5%;right:4.5%}
+.clean-slide .cs-pre{
+ margin:0;padding:0;border:0;background:transparent;color:#141414;
+ font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+ font-size:1.58cqi;line-height:1.42;white-space:pre;overflow:visible
+}
+.clean-slide .cs-pre i{font-style:italic;color:#222222}
+.clean-slide.cs-lec3-from .cs-body{top:31.5%;left:5.6%;right:5.0%;display:flex;flex-direction:column;gap:5.4cqi}
+.clean-slide .cs-sql{
+ white-space:pre-line;font-size:2.45cqi;line-height:1.25;color:#141414;font-weight:400
+}
+.clean-slide.cs-lec3-join .cs-body{top:23.5%;left:3.2%;right:3.2%;bottom:2%}
+.clean-slide .cs-join-svg{width:100%;height:100%;display:block}
 .slide-foot{align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .slide-mode{display:flex;gap:6px;flex-wrap:wrap}
 .slide-mode .chip:disabled{opacity:.38;cursor:not-allowed}
@@ -1006,18 +1019,76 @@ function diagram(n,choice=0){
 
 // Crisp 1:1 HTML/CSS recreations of original lecture slides (16:9, container-scaled with cqi).
 // Keys use "<lectureNumber>:<slideNumber>", matching A.slides[n-1][page-1].
+const lec1=(t,items)=>({cls:'cs-lec1',title:t,body:'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'})
 const lec2=(t,sub,items)=>({cls:'cs-lec2',title:t,sub,body:'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'})
+function vennSvg(mode,x,y){
+ // mode: 'left','inner','right','leftOnly','rightOnly','full','fullOuter'
+ const cxA=x+42,cxB=x+88,cy=y+42,r=36
+ const id='v'+mode
+ const green='#8CC13F',stroke='#4A4A4A'
+ const fillA=(mode==='left'||mode==='leftOnly'||mode==='full'||mode==='fullOuter')?green:'none'
+ const fillB=(mode==='right'||mode==='rightOnly'||mode==='full'||mode==='fullOuter')?green:'none'
+ const fillI=(mode==='inner'||mode==='left'||mode==='right'||mode==='full')?green:'#FFFFFF'
+ return `<defs>
+  <clipPath id="${id}A"><circle cx="${cxA}" cy="${cy}" r="${r}"/></clipPath>
+  <clipPath id="${id}B"><circle cx="${cxB}" cy="${cy}" r="${r}"/></clipPath>
+ </defs>
+ <circle cx="${cxA}" cy="${cy}" r="${r}" fill="${fillA}"/>
+ <circle cx="${cxB}" cy="${cy}" r="${r}" fill="${fillB}"/>
+ <circle cx="${cxB}" cy="${cy}" r="${r}" fill="${fillI}" clip-path="url(#${id}A)"/>
+ <circle cx="${cxA}" cy="${cy}" r="${r}" fill="none" stroke="${stroke}" stroke-width="2.6"/>
+ <circle cx="${cxB}" cy="${cy}" r="${r}" fill="none" stroke="${stroke}" stroke-width="2.6"/>
+ <text x="${cxA-14}" y="${cy+7}" font-size="21" font-weight="700" text-anchor="middle" fill="${fillA===green?'#FFFFFF':stroke}">A</text>
+ <text x="${cxB+14}" y="${cy+7}" font-size="21" font-weight="700" text-anchor="middle" fill="${fillB===green?'#FFFFFF':stroke}">B</text>`
+}
+const LEC3_JOIN_SVG=`<svg viewBox="0 0 960 410" xmlns="http://www.w3.org/2000/svg" class="cs-join-svg" aria-label="SQL JOIN diagram">
+ <text x="480" y="34" font-size="24" font-weight="800" text-anchor="middle" fill="#1F1F1F" font-family="inherit">SQL JOIN</text>
+ <g transform="translate(88,16)">${vennSvg('left',0,0)}</g>
+ <text x="98" y="122" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A</text>
+ <text x="98" y="135" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">LEFT JOIN TableB B</text>
+ <text x="98" y="148" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">ON A.key = B.key;</text>
+
+ <g transform="translate(415,82)">${vennSvg('inner',0,0)}</g>
+ <text x="480" y="188" font-size="10.2" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A INNER JOIN TableB B ON A.key = B.key;</text>
+
+ <g transform="translate(742,16)">${vennSvg('right',0,0)}</g>
+ <text x="752" y="122" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A</text>
+ <text x="752" y="135" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">RIGHT JOIN TableB B</text>
+ <text x="752" y="148" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">ON A.key = B.key;</text>
+
+ <g transform="translate(88,176)">${vennSvg('leftOnly',0,0)}</g>
+ <text x="98" y="282" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A</text>
+ <text x="98" y="295" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">LEFT JOIN TableB B</text>
+ <text x="98" y="308" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">ON A.key = B.key</text>
+ <text x="98" y="321" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">WHERE B.key IS NULL;</text>
+
+ <g transform="translate(742,176)">${vennSvg('rightOnly',0,0)}</g>
+ <text x="752" y="282" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A</text>
+ <text x="752" y="295" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">RIGHT JOIN TableB B</text>
+ <text x="752" y="308" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">ON A.key = B.key</text>
+ <text x="752" y="321" font-size="10.2" fill="#222" font-family="ui-monospace,monospace">WHERE A.key IS NULL;</text>
+
+ <g transform="translate(260,248)">${vennSvg('full',0,0)}</g>
+ <text x="325" y="354" font-size="10" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A LEFT JOIN TableB B</text>
+ <text x="325" y="367" font-size="10" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">UNION</text>
+ <text x="325" y="380" font-size="10" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A RIGHT JOIN TableB B</text>
+
+ <g transform="translate(570,248)">${vennSvg('fullOuter',0,0)}</g>
+ <text x="635" y="354" font-size="10" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A LEFT JOIN TableB B</text>
+ <text x="635" y="367" font-size="10" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">UNION</text>
+ <text x="635" y="380" font-size="10" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">SELECT * FROM TableA A RIGHT JOIN TableB B</text>
+ <text x="635" y="393" font-size="10" text-anchor="middle" fill="#222" font-family="ui-monospace,monospace">WHERE A.key IS NULL OR B.key IS NULL</text>
+</svg>`
 const CLEAN_SLIDES={
- '1:1':{
-  cls:'cs-lec1',
-  title:'Логический уровень',
-  body:'<ul><li>Для реляционной модели: «Сущность Пользователь превращается в таблицу users с полями: id (число), email (текст), password_hash (текст)».</li><li>Проектируется структура, но ещё без привязки к производительности и конкретной СУБД.</li></ul>'
- },
- '1:2':{
-  cls:'cs-lec1',
-  title:'Физический уровень',
-  body:'<ul><li>На какие диски будут положены данные?</li><li>Какие индексы создать для ускорения поиска?</li><li>Как партиционировать данные?</li></ul>'
- },
+ '1:1':lec1('Логический уровень',[
+  'Для реляционной модели: «Сущность Пользователь превращается в таблицу users с полями: id (число), email (текст), password_hash (текст)».',
+  'Проектируется структура, но ещё без привязки к производительности и конкретной СУБД.'
+ ]),
+ '1:2':lec1('Физический уровень',[
+  'На какие диски будут положены данные?',
+  'Какие индексы создать для ускорения поиска?',
+  'Как партиционировать данные?'
+ ]),
  '2:1':lec2('Модели данных','Выбор',[
   'Это решение определяет, насколько система будет производительной, масштабируемой, гибкой и в конечном итоге — успешной.',
   'Неверный выбор модели данных подобен выбору неправильного фундамента для здания'
@@ -1168,7 +1239,89 @@ const CLEAN_SLIDES={
  '2:31':lec2('Хранилище данных','Реализации',[
   'Amazon S3',
   'MinIO'
- ])
+ ]),
+ '3:1':lec2('Реляционная модель','Атрибут',[
+  'У каждого атрибута должно быть уникальное имя в пределах своей таблицы',
+  'В каждом кортеже содержится значение атрибута, которое принадлежит домену атрибута.'
+ ]),
+ '3:2':lec2('Реляционная модель','Виды атрибутов',[
+  'Простой',
+  'Составной',
+  'Однозначный',
+  'Многозначный',
+  'Производный'
+ ]),
+ '3:3':lec2('Реляционная модель','Типы данных',[
+  'Целочисленные типы (smallint, int, bigint)',
+  'С плавающей точкой (real, double)',
+  'Строки (varchar, char, text)',
+  'Дата и время (date, time, timestamp, interval)',
+  'Логический (bool)',
+  'Геометрические типы (point, path, line)',
+  'json'
+ ]),
+ '3:4':lec2('Реляционная модель','Null',[
+  'SELECT 1 = NULL вернет NULL',
+  '1 &lt;&gt; NULL вернет NULL',
+  'SELECT 1 IS NULL вернет 0',
+  'NULL is NULL вернет 1'
+ ]),
+ '3:5':lec2('Реляционная модель','Числовые типы',[
+  'Фиксированные(SMALLINT, INT, BIGINT)',
+  'DECIMAL(M, D)',
+  'Плавающая точка (REAL, DOUBLE)',
+  'Денежный',
+  'Автоинкрементные(SMALLSERIAL, SERIAL, BIGSERIAL)'
+ ]),
+ '3:6':lec2('DML','',[
+  'SELECT - выборка данных',
+  'INSERT - вставка новых данных',
+  'UPDATE - обновление данных',
+  'DELETE - удаление данных',
+  'MERGE - слияние данных'
+ ]),
+ '3:7':lec2('DDL','',[
+  'CREATE TABLE',
+  'ALTER TABLE',
+  'DROP',
+  'TRUNCATE'
+ ]),
+ '3:8':{
+  cls:'cs-lec2 cs-lec3-code',
+  title:'SELECT',
+  sub:'Кусочек документации PostgreSQL 16',
+  body:`<pre class="cs-pre">[ WITH [ RECURSIVE ] <i>with_query</i> [, ...] ]
+SELECT [ ALL | DISTINCT [ ON ( <i>expression</i> [, ...] ) ] ]
+    [ * | <i>expression</i> [ [ AS ] <i>output_name</i> ] [, ...] ]
+    [ FROM <i>from_item</i> [, ...] ]
+    [ WHERE <i>condition</i> ]
+    [ GROUP BY [ ALL | DISTINCT ] <i>grouping_element</i> [, ...] ]
+    [ HAVING <i>condition</i> ]
+    [ WINDOW <i>window_name</i> AS ( <i>window_definition</i> ) [, ...] ]
+    [ { UNION | INTERSECT | EXCEPT } [ ALL | DISTINCT ] <i>select</i> ]
+    [ ORDER BY <i>expression</i> [ ASC | DESC | USING <i>operator</i> ] [ NULLS { FIRST | LAST } ] [, ...] ]
+    [ LIMIT { <i>count</i> | ALL } ]
+    [ OFFSET <i>start</i> [ ROW | ROWS ] ]
+    [ FETCH { FIRST | NEXT } [ <i>count</i> ] { ROW | ROWS } { ONLY | WITH TIES } ]
+    [ FOR { UPDATE | NO KEY UPDATE | SHARE | KEY SHARE }
+      [ OF <i>table_name</i> [, ...] ] [ NOWAIT | SKIP LOCKED ] [...] ]</pre>`
+ },
+ '3:9':{
+  cls:'cs-lec2 cs-lec3-from',
+  title:'FROM',
+  sub:'Выбор таблицы',
+  body:`<div class="cs-sql">SELECT *
+FROM SCHEMA.TABLE</div>
+<div class="cs-sql">SELECT {a1, a2}
+FROM SCHEMA.TABLE</div>
+<div class="cs-sql">SELECT * FROM (SELECT id, name FROM employees) AS emp_sub;</div>`
+ },
+ '3:10':{
+  cls:'cs-lec2 cs-lec3-join',
+  title:'JOIN',
+  sub:'Объединение',
+  body:LEC3_JOIN_SVG
+ }
 }
 function getCleanSlide(n,page){
  return CLEAN_SLIDES[n+':'+page]||null
