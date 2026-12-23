@@ -862,6 +862,9 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .conf-card[data-conf="weak"]{border-color:rgba(248,113,113,.38)}
 .conf-card[data-conf="mid"]{border-color:rgba(251,191,36,.35)}
 .conf-card[data-conf="good"]{border-color:rgba(52,211,153,.38)}
+.conf-card[data-conf="weak"] .topic-neon{color:#FEF2F2;text-shadow:0 0 6px #FFFFFF,0 0 14px #F87171,0 0 28px rgba(248,113,113,.75)}
+.conf-card[data-conf="mid"] .topic-neon{color:#FFFBEB;text-shadow:0 0 6px #FFFFFF,0 0 14px #FBBF24,0 0 28px rgba(251,191,36,.72)}
+.conf-card[data-conf="good"] .topic-neon{color:#ECFDF5;text-shadow:0 0 6px #FFFFFF,0 0 14px #34D399,0 0 28px rgba(52,211,153,.75)}
 .tl-i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .tl-i.weak{background:#F87171}.tl-i.mid{background:#FBBF24}.tl-i.good{background:#34D399}
 .conf-chip.weak.sel{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.15);color:#FECACA}

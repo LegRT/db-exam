@@ -373,6 +373,9 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 .conf-card[data-conf="weak"]{border-color:#f0aaaa}
 .conf-card[data-conf="mid"]{border-color:#f2d282}
 .conf-card[data-conf="good"]{border-color:#8ed4b3}
+.conf-card[data-conf="weak"] .icon{background:#fef2f2;color:#dc2626}
+.conf-card[data-conf="mid"] .icon{background:#fffbeb;color:#d97706}
+.conf-card[data-conf="good"] .icon{background:#ecfdf5;color:#059669}
 .tl-i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .tl-i.weak{background:#dc2626}.tl-i.mid{background:#d97706}.tl-i.good{background:#059669}
 .conf-chip.weak.sel{border-color:#dc2626;background:#fef2f2;color:#991b1b}
