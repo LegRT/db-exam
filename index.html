@@ -470,6 +470,33 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .flappy-overlay.hidden{opacity:0;pointer-events:none}
 .flappy-overlay p{margin:0;color:#FFFFFF;font-size:15px;font-weight:700}
 
+.photo.clean-frame{cursor:text;padding:0;overflow:hidden;border-radius:10px;border:1px solid var(--stroke-2);background:#FFFFFF}
+.clean-slide{
+ container-type:inline-size;
+ aspect-ratio:16/9;width:100%;background:#FFFFFF;color:#141414;
+ font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Inter',Arial,sans-serif;
+ position:relative;overflow:hidden;text-align:left;user-select:text;box-sizing:border-box
+}
+.clean-slide.cs-lec1{padding:9.5cqi 5.5cqi 6cqi}
+.clean-slide.cs-lec1 .cs-title{
+ font-size:4.4cqi;font-weight:700;line-height:1.12;letter-spacing:-0.015em;
+ color:#232323;-webkit-text-stroke:0.06cqi #111111;margin:0 0 6.8cqi
+}
+.clean-slide.cs-lec1 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.85cqi}
+.clean-slide.cs-lec1 li{
+ position:relative;padding-left:2.4cqi;font-size:2.45cqi;line-height:1.34;
+ font-weight:400;color:#181818;max-width:88cqi
+}
+.clean-slide.cs-lec1 li::before{
+ content:'';position:absolute;left:0.25cqi;top:0.56em;width:0.52cqi;height:0.52cqi;
+ border-radius:50%;background:#181818
+}
+.slide-foot{align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.slide-mode{display:flex;gap:6px;flex-wrap:wrap}
+.slide-mode .chip:disabled{opacity:.38;cursor:not-allowed}
+#modal.zoomed-clean{width:min(1180px,94vw);padding:16px}
+.clean-zoom .clean-slide{border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+
 /* Guides, Glossary & Tickets */
 .stack,.task .copy,.ticketChoice,.columns>*,.word>*,.guide>div,details,summary,.solution{min-width:0}
 .task .copy{flex:1}
@@ -951,6 +978,31 @@ function diagram(n,choice=0){
  return cap('Изменение заказа и два отчёта','Исходная выручка 3000. Заказ подорожал на 10. Переключай момент наблюдения.',toggleV(['До UPDATE','После COMMIT','После REFRESH'])+tab(['Источник','Значение'],[['Таблица · заказ 11',choice?910:900],['Новых записей аудита',choice?1:0],['VIEW',choice?3010:3000],['MATERIALIZED VIEW',choice===2?3010:3000]])+hint(['В начале суммы совпадают.','В новом снимке VIEW отражает изменение, сохранённый результат ещё старый.','Материализованный отчёт снова актуален на момент пересчёта.'][choice]))
 }
 
+// Crisp 1:1 HTML/CSS recreations of original lecture slides (16:9, container-scaled with cqi).
+// Keys use "<lectureNumber>:<slideNumber>", matching A.slides[n-1][page-1].
+const CLEAN_SLIDES={
+ '1:1':{
+  cls:'cs-lec1',
+  title:'Логический уровень',
+  body:'<ul><li>Для реляционной модели: «Сущность Пользователь превращается в таблицу users с полями: id (число), email (текст), password_hash (текст)».</li><li>Проектируется структура, но ещё без привязки к производительности и конкретной СУБД.</li></ul>'
+ },
+ '1:2':{
+  cls:'cs-lec1',
+  title:'Физический уровень',
+  body:'<ul><li>На какие диски будут положены данные?</li><li>Какие индексы создать для ускорения поиска?</li><li>Как партиционировать данные?</li></ul>'
+ }
+}
+function getCleanSlide(n,page){
+ return CLEAN_SLIDES[n+':'+page]||null
+}
+function renderCleanSlide(s,n,page){
+ if(s.html)return '<div class="clean-slide '+(s.cls||'')+'" aria-label="Чистый слайд '+n+'.'+page+'">'+s.html+'</div>'
+ return '<div class="clean-slide '+(s.cls||'')+'" aria-label="Чистый слайд '+n+'.'+page+'">'+
+  (s.title?'<div class="cs-title">'+s.title+'</div>':'')+
+  (s.body?'<div class="cs-body">'+s.body+'</div>':'')+
+ '</div>'
+}
+
 // Source line numbers stay stable so links, excerpts and search point to the same text.
 const notes=RAW.notes.split('\n')
 const noteStarts=[1,140,280,414,503,612,718,821,932,1075]
@@ -1092,13 +1144,29 @@ const chapterNames=noteStarts.map((start,i)=>plainText(notes[i?start-1:15]).repl
 const bookNames=[...chapterNames,...lectures.map(l=>l[0])]
 const chapterUrl=n=>'theory/'+(10+lectureStarts.filter(k=>k<=n).length)+'/g'+n
 const slideText=JSON.parse(RAW.slideindex)
+let slideMode='photo'
+try{slideMode=localStorage.getItem('db-prep-slide-mode')||'photo'}catch{}
+function setSlideMode(mode,page){
+ slideMode=mode==='clean'?'clean':'photo'
+ try{localStorage.setItem('db-prep-slide-mode',slideMode)}catch{}
+ showSlide(page)
+}
 function slidePanel(n,page){
  const deck=A.slides[n-1]
  if(!deck[page-1])page=1
+ const clean=getCleanSlide(n,page)
+ const useClean=!!(clean&&slideMode==='clean')
  const prev=btn('slide:'+(page-1),icon('ArrowLeft'),'btn','','aria-label="Предыдущий слайд" '+(page===1?'disabled':''))
  const next=btn('slide:'+(page+1),icon('ArrowRight'),'btn','','aria-label="Следующий слайд" '+(page===deck.length?'disabled':''))
  const pick='<select id="slidepick" aria-label="Номер слайда">'+deck.map((_,j)=>'<option value="'+(j+1)+'" '+(j+1===page?'selected':'')+'>Слайд '+(j+1)+' из '+deck.length+'</option>').join('')+'</select>'
- return '<div class="slidebar">'+prev+pick+next+'</div><button data-act="zoom" class="photo" aria-label="Увеличить слайд"><img alt="Лекция '+n+', слайд '+page+'" src="data:image/webp;base64,'+deck[page-1]+'"></button><div class="split">'+btn('zoom','Увеличить','textlink','Search')+ext(ghPdf(n),'Оригинал PDF')+'</div>'
+ const toggle=isLight()?'':'<div class="slide-mode" role="group" aria-label="Вид слайда">'+
+  btn('slidemode:photo:'+page,'Фото с лекции','chip'+(useClean?'':' sel'),'','')+
+  btn('slidemode:clean:'+page,'Чистый слайд','chip'+(useClean?' sel':''),'',clean?'':'disabled title="Для этого слайда чистая версия ещё не готова"')+
+ '</div>'
+ const body=useClean
+  ?'<div class="photo clean-frame">'+renderCleanSlide(clean,n,page)+'</div>'
+  :'<button data-act="zoom" class="photo" aria-label="Увеличить слайд"><img alt="Лекция '+n+', слайд '+page+'" src="data:image/webp;base64,'+deck[page-1]+'"></button>'
+ return '<div class="slidebar">'+prev+pick+next+'</div>'+body+'<div class="split slide-foot">'+toggle+'<div class="row" style="gap:14px">'+btn('zoom','Увеличить','textlink','Search')+ext(ghPdf(n),'Оригинал PDF')+'</div></div>'
 }
 function showSlide(page){
  const box=$('#deck')
@@ -1110,9 +1178,15 @@ function showSlide(page){
 }
 function zoomSlide(){
  const el=$('#modal')
+ const cleanEl=$('#deck .clean-slide')
  el.classList.add('zoomed')
- el.innerHTML=btn('close',icon('X'),'close','','aria-label="Закрыть"')+'<img alt="Слайд крупным планом" src="'+$('#deck img').src+'">'
- el.onclose=()=>{el.classList.remove('zoomed');el.onclose=null}
+ if(cleanEl){
+  el.classList.add('zoomed-clean')
+  el.innerHTML=btn('close',icon('X'),'close','','aria-label="Закрыть"')+'<div class="clean-zoom">'+cleanEl.outerHTML+'</div>'
+ }else{
+  el.innerHTML=btn('close',icon('X'),'close','','aria-label="Закрыть"')+'<img alt="Слайд крупным планом" src="'+$('#deck img').src+'">'
+ }
+ el.onclose=()=>{el.classList.remove('zoomed','zoomed-clean');el.onclose=null}
  el.showModal()
 }
 function theoryView(n){
@@ -2347,7 +2421,8 @@ document.addEventListener('click',e=>{
   break
  }
  case 'flappy':openFlappy();break
- case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
+ case 'slide':showSlide(+param);pulseSwap($('#deck img, #deck .clean-slide')?.parentElement);break
+ case 'slidemode':{const [,m,p]=b.dataset.act.split(':');setSlideMode(m,+p);break}
  case 'zoom':zoomSlide();break
  case 'menu':$('#side').classList.toggle('open');break
  case 'search':searchModal();break
