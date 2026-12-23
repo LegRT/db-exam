@@ -16,9 +16,8 @@ function getCleanSlide(n,page){
  return CLEAN_SLIDES[n+':'+page]||null
 }
 function renderCleanSlide(s,n,page){
- if(s.html)return '<div class="clean-slide '+(s.cls||'')+'" aria-label="Чистый слайд '+n+'.'+page+'">'+s.html+'</div>'
- return '<div class="clean-slide '+(s.cls||'')+'" aria-label="Чистый слайд '+n+'.'+page+'">'+
-  (s.title?'<div class="cs-title">'+s.title+'</div>':'')+
-  (s.body?'<div class="cs-body">'+s.body+'</div>':'')+
- '</div>'
+ const inner=s.html
+  ?s.html
+  :(s.title?'<div class="cs-title">'+s.title+'</div>':'')+(s.body?'<div class="cs-body">'+s.body+'</div>':'')
+ return '<div class="clean-slide '+(s.cls||'')+'" aria-label="Чистый слайд '+n+'.'+page+'"><div class="cs-inner">'+inner+'</div></div>'
 }
