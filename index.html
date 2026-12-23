@@ -1065,7 +1065,10 @@ body.focus-mode #root{max-width:780px;margin:0 auto}
 .bio{font-weight:750;color:#1d2238}
 .kbd-hint kbd{font:11px var(--mono);border:1px solid #d5d9eb;border-radius:5px;padding:1px 6px;background:#f5f6fc;color:#4a5270}
 .result-head{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.neon-num{font-weight:800;line-height:1;color:#4f3ec8;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .neon-score{font-size:44px;font-weight:800;line-height:1;color:#5846ca;font-variant-numeric:tabular-nums}
+tbody tr:has(>td:last-child[data-bad]) td,tbody tr.bad-row td{background:#fef2f2;color:#8f2424}
+tbody tr.bad-row td:first-child{box-shadow:inset 3px 0 0 #e06a6a}
 .cheat-dlg{width:min(880px,94vw)}
 .cheat-kbd{font:10.5px var(--mono);border:1px solid #d5d9eb;border-radius:5px;padding:1px 6px;color:#4a5270;background:#f5f6fc}
 .cheat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:66vh;overflow:auto;padding-right:2px}
