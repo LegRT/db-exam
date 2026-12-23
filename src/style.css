@@ -748,6 +748,58 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide.cs-styled .cs-l11-card p,.clean-slide.cs-styled .cs-l11-card li,.clean-slide.cs-styled .cs-l11-card i,.clean-slide.cs-styled .cs-l11-card em,.clean-slide.cs-styled .cs-l11-card b,.clean-slide.cs-styled .cs-l11-card strong{color:#ECECF4!important}
 .clean-slide.cs-styled .cs-l11-card .cs-l11-cap{color:#F5A6F0!important;font-weight:700}
 .clean-slide.cs-styled .cs-l9-exp mark{background:rgba(255,46,241,.22);color:#FFFFFF}
+/* Slide 4:8 overlap fix (styled mode only) */
+.clean-slide.cs-styled .cs-l4-join-head{top:-28%;right:0;align-items:center;gap:1.1cqi}
+.clean-slide.cs-styled .cs-l4-join-mini{width:20.5cqi;max-height:8.6cqi}
+.clean-slide.cs-styled.cs-l4-compact .cs-body{top:31.5%}
+.clean-slide.cs-styled.cs-l4-compact li{font-size:1.68cqi;line-height:1.22}
+.clean-slide.cs-styled .cs-l4-sql-br{font-size:1.04cqi;padding:0.75cqi 1.1cqi;background:#09090D;border:0.1cqi solid rgba(255,46,241,.22);border-radius:0.5cqi;color:#E4E4EE}
+/* Cohesive dark-obsidian SVG palette (styled mode only — replaces blind invert filter) */
+.clean-slide.cs-styled svg{filter:none!important}
+.clean-slide.cs-styled svg text{fill:#ECECF4}
+.clean-slide.cs-styled svg text[fill="#FFFFFF"],.clean-slide.cs-styled svg text[fill="#fff"]{fill:#FFFFFF}
+.clean-slide.cs-styled svg rect[fill="#fff"],.clean-slide.cs-styled svg rect[fill="#FFFFFF"],
+.clean-slide.cs-styled svg rect[fill="#F8F8F8"],.clean-slide.cs-styled svg rect[fill="#F6F6F6"],
+.clean-slide.cs-styled svg rect[fill="#F3F4F6"],.clean-slide.cs-styled svg rect[fill="#F2F2F2"],
+.clean-slide.cs-styled svg rect[fill="#ECECEC"],.clean-slide.cs-styled svg rect[fill="#E5E7EB"],
+.clean-slide.cs-styled svg circle[fill="#fff"],.clean-slide.cs-styled svg circle[fill="#FFFFFF"]{fill:#171624}
+.clean-slide.cs-styled svg rect[stroke="#222"],.clean-slide.cs-styled svg rect[stroke="#333"],
+.clean-slide.cs-styled svg rect[stroke="#444"],.clean-slide.cs-styled svg rect[stroke="#555"],
+.clean-slide.cs-styled svg rect[stroke="#666"],.clean-slide.cs-styled svg rect[stroke="#7A7A7A"],
+.clean-slide.cs-styled svg rect[stroke="#888"],.clean-slide.cs-styled svg rect[stroke="#999"],
+.clean-slide.cs-styled svg rect[stroke="#1F2937"],.clean-slide.cs-styled svg rect[stroke="#4B5563"],
+.clean-slide.cs-styled svg rect[stroke="#6B7280"],
+.clean-slide.cs-styled svg circle[stroke="#222"],.clean-slide.cs-styled svg circle[stroke="#333"],
+.clean-slide.cs-styled svg circle[stroke="#444"],.clean-slide.cs-styled svg circle[stroke="#666"],
+.clean-slide.cs-styled svg path[stroke="#222"],.clean-slide.cs-styled svg path[stroke="#333"],
+.clean-slide.cs-styled svg path[stroke="#444"],.clean-slide.cs-styled svg path[stroke="#666"],
+.clean-slide.cs-styled svg path[stroke="#7A7A7A"],.clean-slide.cs-styled svg path[stroke="#888"],
+.clean-slide.cs-styled svg path[stroke="#111"],
+.clean-slide.cs-styled svg line[stroke="#222"],.clean-slide.cs-styled svg line[stroke="#333"],
+.clean-slide.cs-styled svg line[stroke="#444"],.clean-slide.cs-styled svg line[stroke="#555"],
+.clean-slide.cs-styled svg line[stroke="#666"],.clean-slide.cs-styled svg line[stroke="#888"],
+.clean-slide.cs-styled svg line[stroke="#999"],.clean-slide.cs-styled svg line[stroke="#111"]{stroke:#7D849E}
+.clean-slide.cs-styled svg marker path[fill="#222"],.clean-slide.cs-styled svg marker path[fill="#333"]{fill:#9CA3BC}
+.clean-slide.cs-styled svg marker path[stroke="#222"],.clean-slide.cs-styled svg marker path[stroke="#333"]{stroke:#9CA3BC}
+.clean-slide.cs-styled svg g[stroke="#B8D4C8"] line,.clean-slide.cs-styled svg line[stroke="#B8D4C8"]{stroke:rgba(148,163,184,.16)}
+/* Primary accent (B-tree / k-NN / R-tree highlight: orange -> deep violet + soft lavender stroke) */
+.clean-slide.cs-styled svg rect[fill="#F97316"],.clean-slide.cs-styled svg rect[fill="#EA580C"],.clean-slide.cs-styled svg rect[fill="#D97706"]{fill:#5B21B6;stroke:#A78BFA}
+.clean-slide.cs-styled svg circle[fill="#F97316"],.clean-slide.cs-styled svg circle[fill="#EA580C"]{fill:#A78BFA;stroke:#DDD6FE}
+.clean-slide.cs-styled svg path[stroke="#F97316"],.clean-slide.cs-styled svg line[stroke="#F97316"],.clean-slide.cs-styled svg rect[stroke="#F97316"],.clean-slide.cs-styled svg path[stroke="#D97706"],.clean-slide.cs-styled svg line[stroke="#D97706"]{stroke:#A78BFA}
+.clean-slide.cs-styled svg marker path[stroke="#F97316"],.clean-slide.cs-styled svg marker path[fill="#F97316"]{stroke:#A78BFA;fill:#A78BFA}
+/* Secondary accent (k-NN match / GIN pending list: harsh red -> cohesive deep rose) */
+.clean-slide.cs-styled svg rect[fill="#FF1E1E"],.clean-slide.cs-styled svg rect[fill="#DC2626"],.clean-slide.cs-styled svg rect[fill="#E39B9B"]{fill:#4C1D2E;stroke:#FB7185}
+.clean-slide.cs-styled svg circle[fill="#DC2626"],.clean-slide.cs-styled svg circle[fill="#FF1E1E"]{fill:#FB7185;stroke:#FFE4E6}
+.clean-slide.cs-styled svg path[stroke="#DC2626"],.clean-slide.cs-styled svg line[stroke="#DC2626"],.clean-slide.cs-styled svg rect[stroke="#8C5959"]{stroke:#FB7185}
+/* Tertiary accent (GIN entry/posting trees: harsh neon lime -> deep emerald mint) */
+.clean-slide.cs-styled svg rect[fill="#39FF14"],.clean-slide.cs-styled svg rect[fill="#9BCB58"]{fill:#0E3B2E;stroke:#34D399}
+.clean-slide.cs-styled svg rect[stroke="#5E7342"]{stroke:#34D399}
+/* Relational algebra & blue plot accents -> soft indigo slate */
+.clean-slide.cs-styled svg rect[fill="#929CE2"],.clean-slide.cs-styled svg rect[fill="#9FA8C7"],
+.clean-slide.cs-styled svg polygon[fill="#9FA8C7"],.clean-slide.cs-styled svg path[fill="#929CE2"]{fill:#27254D;stroke:#818CF8}
+.clean-slide.cs-styled svg path[stroke="#5E688A"],.clean-slide.cs-styled svg polygon[stroke="#5E688A"],
+.clean-slide.cs-styled svg path[stroke="#3B82F6"],.clean-slide.cs-styled svg line[stroke="#3B82F6"]{stroke:#818CF8}
+.clean-slide.cs-styled svg rect[fill="#D1D5DB"]{fill:#2A293B}
 
 /* Guides, Glossary & Tickets */
 .stack,.task .copy,.ticketChoice,.columns>*,.word>*,.guide>div,details,summary,.solution{min-width:0}
