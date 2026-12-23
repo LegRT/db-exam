@@ -441,21 +441,26 @@ WHERE "Персонажи" IS NULL</pre>
   <div class="cs-l4-div-grid">
    <div class="cs-l4-div-note">
     <b>Реляционное деление</b>
-    <p>Определить производителей, которые выпускают модели всех типов (схема «Компьютерная фирма»): и PC, и Laptop, и Printer.</p>
-    <code>Product(maker, type) DIVIDE BY Product(type)</code>
+    <div class="cs-l4-div-lead">Рассмотрим следующую задачу.</div>
+    <div class="cs-l4-div-quote">Определить производителей, которые выпускают модели всех типов (схема "Компьютерная фирма").</div>
+    <p>Ключевым словом здесь является "всех", т.е. производитель в таблице Product должен иметь модели каждого типа, т.е. и PC, и Laptop, и Printer.</p>
+    <p>Как раз для решения подобных задач в реляционную алгебру Коддом была введена специальная операция реляционного деления (DIVIDE BY).</p>
+    <p>С помощью этой операции наша задача решается очень просто [1]:</p>
+    <code>1.  Product[maker, type] DIVIDE BY Product[type]</code>
    </div>
-   <svg viewBox="0 0 210 130" class="cs-l4-svg" aria-label="Схема деления">
+   <svg viewBox="0 0 210 144" class="cs-l4-svg" aria-label="Схема деления">
     <rect x="10" y="8" width="26" height="106" fill="#F6F6F6" stroke="#7A7A7A" stroke-width="1.6"/>
     <rect x="36" y="8" width="26" height="106" fill="#F6F6F6" stroke="#7A7A7A" stroke-width="1.6"/>
     <g font-size="11.5" text-anchor="middle" fill="#222">
-     <text x="23" y="25">A</text><text x="23" y="42">A</text><text x="23" y="59">A</text><text x="23" y="76">B</text><text x="23" y="93">B</text><text x="23" y="108">B</text>
+     <text x="23" y="25">А</text><text x="23" y="42">А</text><text x="23" y="59">А</text><text x="23" y="76">Б</text><text x="23" y="93">В</text><text x="23" y="108">В</text>
      <text x="49" y="25">Г</text><text x="49" y="42">Д</text><text x="49" y="59">Е</text><text x="49" y="76">Д</text><text x="49" y="93">Е</text><text x="49" y="108">Д</text>
     </g>
-    <rect x="88" y="34" width="26" height="48" fill="#F6F6F6" stroke="#7A7A7A" stroke-width="1.6"/>
+    <rect x="88" y="30" width="26" height="58" fill="#F6F6F6" stroke="#7A7A7A" stroke-width="1.6"/>
     <text x="101" y="54" font-size="11.5" text-anchor="middle" fill="#222">Г</text><text x="101" y="72" font-size="11.5" text-anchor="middle" fill="#222">Д</text>
-    <polygon points="124,52 146,52 146,44 162,58 146,72 146,64 124,64" fill="#9FA8C7" stroke="#5E688A" stroke-width="1"/>
-    <rect x="170" y="42" width="26" height="32" fill="#F6F6F6" stroke="#7A7A7A" stroke-width="1.6"/>
-    <text x="183" y="63" font-size="12" font-weight="700" text-anchor="middle" fill="#222">A</text>
+    <path d="M49,114 L49,130 L101,130 L101,88" fill="none" stroke="#7A7A7A" stroke-width="1.4"/>
+    <polygon points="124,53 146,53 146,45 162,59 146,73 146,65 124,65" fill="#9FA8C7" stroke="#5E688A" stroke-width="1"/>
+    <rect x="170" y="43" width="26" height="32" fill="#F6F6F6" stroke="#7A7A7A" stroke-width="1.6"/>
+    <text x="183" y="64" font-size="12" font-weight="700" text-anchor="middle" fill="#222">А</text>
    </svg>
    <div class="cs-l4-stack">
     <span class="cs-l4-math">Мультфильмы÷Каналы</span>

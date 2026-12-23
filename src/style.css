@@ -546,11 +546,13 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide .cs-l4-sql{margin:0;padding:0;border:0;background:transparent;color:#222;font:600 1.25cqi/1.38 var(--mono);white-space:pre}
 .clean-slide .cs-l4-sql-sm{font-size:0.95cqi;line-height:1.35}
 .clean-slide .cs-l4-sql-br{align-self:flex-end;margin-top:0.5cqi;font-size:1.12cqi}
-.clean-slide .cs-l4-div-grid{display:grid;grid-template-columns:1.15fr 1.2fr 1.55fr;align-items:center;gap:1.6cqi}
-.clean-slide .cs-l4-div-note{border:0.12cqi solid #D4D4D4;border-radius:0.5cqi;padding:1cqi;font-size:1.02cqi;line-height:1.3;color:#333;background:#FAFAFA}
-.clean-slide .cs-l4-div-note b{display:block;font-size:1.2cqi;margin-bottom:0.4cqi;color:#111}
-.clean-slide .cs-l4-div-note p{margin:0 0 0.5cqi}
-.clean-slide .cs-l4-div-note code{font-size:0.9cqi;background:#EFEFEF;padding:0.2cqi 0.4cqi;border-radius:0.3cqi;color:#111;display:block}
+.clean-slide .cs-l4-div-grid{display:grid;grid-template-columns:1.38fr 1.1fr 1.4fr;align-items:center;gap:1.3cqi}
+.clean-slide .cs-l4-div-note{font-size:0.74cqi;line-height:1.28;color:#333;padding:0.2cqi 0}
+.clean-slide .cs-l4-div-note b{display:block;font-size:1.38cqi;font-weight:700;color:#444;font-family:Georgia,serif;border-bottom:0.1cqi solid #B8B8B8;padding-bottom:0.25cqi;margin-bottom:0.45cqi}
+.clean-slide .cs-l4-div-lead{font-style:italic;margin-bottom:0.35cqi;color:#444}
+.clean-slide .cs-l4-div-quote{font-weight:700;font-style:italic;background:#F1F4F5;padding:0.45cqi 0.65cqi;margin-bottom:0.45cqi;color:#222;line-height:1.25}
+.clean-slide .cs-l4-div-note p{margin:0 0 0.35cqi}
+.clean-slide .cs-l4-div-note code{font:0.68cqi var(--mono);border:0.1cqi solid #C8C8C8;padding:0.3cqi 0.5cqi;color:#222;display:block;background:#FFFFFF;margin-top:0.3cqi}
 .clean-slide .cs-l4-join-head{position:absolute;top:-18%;right:0;display:flex;align-items:flex-end;gap:1.6cqi}
 .clean-slide .cs-l4-join-mini{width:24cqi;max-height:11cqi}
 .slide-foot{align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
