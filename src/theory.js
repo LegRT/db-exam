@@ -18,6 +18,13 @@ for(const [num,name,source] of lines(RAW.recall)){
  topic[card.t-1].concepts.push(card)
  cards.push(card)
 }
+if(RAW['extra-cards']){
+ for(const [num,name,plain,strict,ex,source] of lines(RAW['extra-cards'])){
+  const card={t:+num,id:cards.length,name,plain,strict,ex,source,extra:true}
+  topic[card.t-1].concepts.push(card)
+  cards.push(card)
+ }
+}
 // Keep all original IDs for notes, bookmarks and saved progress.
 const mayatinRanges=[[538,544],[596,602],[701,709],[902,910],[966,971],[1045,1065],[1075,1127]]
 function practiceLine(line,n){

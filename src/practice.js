@@ -3,6 +3,7 @@ function labPanel(n){
  const l=labs[n-1]
  const choices=t=>labs.filter(v=>v.jsn?t===3:v.from?t===2:v.demo===t).map(v=>`<option value="${v.id}" ${v.id===n?'selected':''}>${pad(v.id)} · ${esc(v.name)}${done('lab-'+v.id)?' ✓':''}</option>`).join('')
  return lead('SQL-практика','Настоящий PostgreSQL 19 в памяти вкладки. Данные учебные, запросы выполняются локально.')+
+ (isLight()?'':`<div class="wrap mb">${btn('detective:start','SQL-детектив · 3 улики','btn','Search')}${btn('match:start','Найди пару','btn','Sparkles')}</div>`)+
  `<div class="labgrid"><div class="stack">${panel(`<select aria-label="Задача" id="labpick">${[false,true,2,3].map(t=>'<optgroup label="'+(t===3?'JSONB с нуля':t===2?'Запросы из уроков':t?'Эксперименты':'Задачи с проверкой')+'">'+choices(t)+'</optgroup>').join('')}</select>
  <div class="split mt">${tag(l.from?'Пример из урока':l.demo?'Эксперимент':'Задача '+n+' из 16')}<span id="labgrade">${l.from?link(l.from,'К уроку','textlink','BookOpen'):done('lab-'+n)?tag(l.demo?'Выполнено':'Решено','mint'):link('topic/'+l.t,'Тема '+l.t,'textlink')}</span></div>
  <h2 class="mt">${esc(l.name)}</h2><p>${esc(l.task)}</p>
@@ -89,7 +90,7 @@ function playCards(){
 }
 function cardView(n){
  newDrill(n)
- return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}${practiceBar('cards',n)}<div id="round">${playCards()}</div>${link('method','Как устроены повторения','textlink','Clock3')}</div>`
+ return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}<div class="wrap">${practiceBar('cards',n)}${isLight()?'':btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${playCards()}</div><div class="split">${link('method','Как устроены повторения','textlink','Clock3')}${isLight()?'':'<span class="sm muted kbd-hint"><kbd>Space</kbd> ответ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> оценка</span>'}</div></div>`
 }
 function rateCard(n){
  const d=drill,c=d.queue.shift()
@@ -115,7 +116,7 @@ function examCard(){
 }
 function examView(n){
  newExam(n)
- return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}${practiceBar('exam',n)}<div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
+ return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}<div class="wrap">${practiceBar('exam',n)}${isLight()?'':btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
 }
 function redrawExam(){ $('#round').innerHTML=examCard();updateTimer();$('#round').scrollIntoView({block:'start'}) }
 function rateExam(n){
