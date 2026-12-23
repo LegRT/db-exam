@@ -497,6 +497,26 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
  content:'';position:absolute;left:0;top:0.46em;width:0.56cqi;height:0.56cqi;
  border-radius:50%;background:#181818
 }
+.clean-slide.cs-lec2 .cs-title{
+ position:absolute;top:10.3%;left:5.5%;right:5.0%;margin:0;
+ font-size:4.35cqi;font-weight:800;line-height:1.08;letter-spacing:-0.02em;color:#0E0E0E
+}
+.clean-slide.cs-lec2 .cs-sub{
+ position:absolute;top:19.1%;left:5.5%;right:5.0%;margin:0;
+ font-size:2.38cqi;font-weight:700;line-height:1.15;color:#111111
+}
+.clean-slide.cs-lec2 .cs-body{
+ position:absolute;top:32.6%;left:5.6%;right:5.0%
+}
+.clean-slide.cs-lec2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.15cqi}
+.clean-slide.cs-lec2 li{
+ position:relative;padding-left:2.3cqi;font-size:2.45cqi;line-height:1.15;
+ font-weight:400;color:#141414;letter-spacing:-0.005em
+}
+.clean-slide.cs-lec2 li::before{
+ content:'';position:absolute;left:0;top:0.46em;width:0.52cqi;height:0.52cqi;
+ border-radius:50%;background:#141414
+}
 .slide-foot{align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .slide-mode{display:flex;gap:6px;flex-wrap:wrap}
 .slide-mode .chip:disabled{opacity:.38;cursor:not-allowed}
