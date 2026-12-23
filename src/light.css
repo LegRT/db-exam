@@ -302,8 +302,9 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 .clean-slide.cs-styled .cs-iso-tbl{background:#FFFFFF;border:0.1cqi solid #D8DCEF}
 .clean-slide.cs-styled .cs-iso-tbl th{background:#5846CA;color:#FFFFFF}
 .clean-slide.cs-styled .cs-iso-tbl td{color:#1F2540;border-bottom-color:#E4E7F4}
-.clean-slide.cs-styled .cs-carbon-bg{background:#EEF0FB;border:0.1cqi solid #D8DCEF;border-radius:0.8cqi}
-.clean-slide.cs-styled .cs-carbon{background:#1D2238;box-shadow:0 1.2cqi 2.8cqi rgba(30,36,68,.22)}
+.clean-slide.cs-styled .cs-carbon-bg{background:#EEF0FB;border:0.1cqi solid #D8DCEF;border-radius:0.8cqi;padding:2.2cqi}
+.clean-slide.cs-styled .cs-carbon{background:#1D2238;box-shadow:0 1.2cqi 2.8cqi rgba(30,36,68,.22);max-width:85cqi;padding:1.5cqi 2.0cqi 1.9cqi}
+.clean-slide.cs-styled .cs-carbon pre{font-size:1.08cqi;line-height:1.48;overflow:visible}
 .clean-slide.cs-styled .cs-del-box{background:#1D2238;border-radius:0.6cqi;color:#F8FAFC!important}
 .clean-slide.cs-styled .cs-l4-div-quote{background:#F3F1FF;border-left:0.25cqi solid #5846CA}
 .clean-slide.cs-styled.cs-l11-title .cs-l11-h1{color:#181F38;letter-spacing:-0.03em}

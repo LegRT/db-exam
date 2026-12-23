@@ -777,8 +777,9 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide.cs-styled .cs-iso-tbl{background:#12111A;border:0.1cqi solid rgba(255,255,255,.12)}
 .clean-slide.cs-styled .cs-iso-tbl th{background:rgba(255,46,241,.13);color:#FFFFFF}
 .clean-slide.cs-styled .cs-iso-tbl td{border-bottom-color:rgba(255,255,255,.08)}
-.clean-slide.cs-styled .cs-carbon-bg{background:radial-gradient(60% 60% at 50% 0%,rgba(255,46,241,.14),transparent 70%),#0E0D15;border:0.1cqi solid rgba(255,255,255,.08);border-radius:0.8cqi}
-.clean-slide.cs-styled .cs-carbon{background:#09090D;border:0.1cqi solid rgba(255,255,255,.12);box-shadow:0 1.4cqi 3.2cqi rgba(0,0,0,.6)}
+.clean-slide.cs-styled .cs-carbon-bg{background:radial-gradient(60% 60% at 50% 0%,rgba(255,46,241,.14),transparent 70%),#0E0D15;border:0.1cqi solid rgba(255,255,255,.08);border-radius:0.8cqi;padding:2.2cqi}
+.clean-slide.cs-styled .cs-carbon{background:#09090D;border:0.1cqi solid rgba(255,255,255,.12);box-shadow:0 1.4cqi 3.2cqi rgba(0,0,0,.6);max-width:85cqi;padding:1.5cqi 2.0cqi 1.9cqi}
+.clean-slide.cs-styled .cs-carbon pre{font-size:1.08cqi;line-height:1.48;overflow:visible}
 .clean-slide.cs-styled .cs-del-box{background:#09090D;border:0.1cqi solid rgba(255,46,241,.24);border-radius:0.6cqi;color:#F4F4F8!important}
 .clean-slide.cs-styled .cs-l4-div-quote{background:rgba(255,46,241,.08);border-left:0.25cqi solid #FF2EF1}
 .clean-slide.cs-styled.cs-l11-title .cs-l11-h1{color:#FFFFFF;letter-spacing:-0.03em}
@@ -840,6 +841,11 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide.cs-styled svg path[stroke="#5E688A"],.clean-slide.cs-styled svg polygon[stroke="#5E688A"],
 .clean-slide.cs-styled svg path[stroke="#3B82F6"],.clean-slide.cs-styled svg line[stroke="#3B82F6"]{stroke:#818CF8}
 .clean-slide.cs-styled svg rect[fill="#D1D5DB"]{fill:#2A293B}
+/* 9:25 / 9:31 plot & text-halo fixes (styled mode only) */
+.clean-slide.cs-styled svg path[fill="#E5E7EB"],.clean-slide.cs-styled svg path[fill="#D1D5DB"],.clean-slide.cs-styled svg path[fill="#ECECEC"]{fill:#25223D;stroke:#818CF8}
+.clean-slide.cs-styled svg line[stroke="#1F2937"],.clean-slide.cs-styled svg path[stroke="#1F2937"],.clean-slide.cs-styled svg path[stroke="#4B5563"],.clean-slide.cs-styled svg line[stroke="#4B5563"]{stroke:#9CA3BC}
+.clean-slide.cs-styled svg text[style*="paint-order"]{stroke:#0F0E15!important;stroke-width:3px!important;fill:#FFFFFF!important}
+.clean-slide.cs-styled svg pattern line{stroke:rgba(148,163,184,.34)!important}
 
 /* Guides, Glossary & Tickets */
 .stack,.task .copy,.ticketChoice,.columns>*,.word>*,.guide>div,details,summary,.solution{min-width:0}
