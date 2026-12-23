@@ -360,16 +360,21 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 
 /* Traffic light readiness on Карта тем + mobile single-row slide toggle */
 .conf-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-.conf-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.conf-card{position:relative;display:flex;flex-direction:column}
 .conf-card-link{display:flex;flex-direction:column;gap:8px;color:inherit;text-decoration:none;flex:1}
 .conf-card-link:hover{text-decoration:none}
-.conf-card-foot{display:flex;justify-content:flex-start;padding-top:6px;border-top:1px solid #e7eaf4}
-.conf-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;border:1px solid #d5d9eb;background:#f7f8fc;font-size:12px;font-weight:650;color:#55607d;transition:border-color .15s ease,background-color .15s ease}
-.conf-pill i{width:8px;height:8px;border-radius:50%;background:#b3bacf;display:block;flex-shrink:0}
-.conf-pill.weak{border-color:#f0aaaa;background:#fef2f2;color:#991b1b}.conf-pill.weak i{background:#dc2626}
-.conf-pill.mid{border-color:#f2d282;background:#fffbeb;color:#92400e}.conf-pill.mid i{background:#d97706}
-.conf-pill.good{border-color:#8ed4b3;background:#ecfdf5;color:#065f46}.conf-pill.good i{background:#059669}
-.conf-pill:hover{border-color:#8b7ce8}
+.tl-spacer{width:54px;height:18px;flex-shrink:0}
+.tl{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;padding:4px 7px;border-radius:999px;background:#f4f5fb;border:1px solid #dfe2ef}
+.tl-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid #b5bdd4;background:transparent;padding:0;transition:transform .14s ease,background-color .14s ease,border-color .14s ease}
+.tl-dot:hover{transform:scale(1.22);border-color:#687294}
+.tl-dot.weak.on{background:#dc2626;border-color:#dc2626}
+.tl-dot.mid.on{background:#d97706;border-color:#d97706}
+.tl-dot.good.on{background:#059669;border-color:#059669}
+.conf-card[data-conf="weak"]{border-color:#f0aaaa}
+.conf-card[data-conf="mid"]{border-color:#f2d282}
+.conf-card[data-conf="good"]{border-color:#8ed4b3}
+.tl-i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tl-i.weak{background:#dc2626}.tl-i.mid{background:#d97706}.tl-i.good{background:#059669}
 .conf-chip.weak.sel{border-color:#dc2626;background:#fef2f2;color:#991b1b}
 .conf-chip.mid.sel{border-color:#d97706;background:#fffbeb;color:#92400e}
 .conf-chip.good.sel{border-color:#059669;background:#ecfdf5;color:#065f46}
