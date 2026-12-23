@@ -643,6 +643,26 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide .cs-dots i:nth-child(3){background:#27C93F}
 .clean-slide .cs-carbon pre{margin:0;padding:0;border:0;background:transparent;color:#FFFFFF!important;font:500 1.28cqi/1.48 'SF Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre}
 .clean-slide .cs-carbon .ln{display:inline-block;width:2.6cqi;color:rgba(255,255,255,.55);user-select:none}
+/* Lecture 11: Distributed DB, 2PC, BASE, CAP, PACELC */
+.clean-slide.cs-l11-title .cs-l11-h1{position:absolute;left:5.6%;top:35%;font:700 5.4cqi/1.1 var(--sans);color:#5A4B47;letter-spacing:-0.015em}
+.clean-slide.cs-l11-title .cs-l11-h2{position:absolute;left:5.6%;top:49%;font:400 2.6cqi/1.2 var(--sans);color:#6B5B57}
+.clean-slide.cs-l11-title .cs-l11-author{position:absolute;left:5.6%;bottom:6.5%;font:400 1.9cqi/1.2 var(--sans);color:#6B5B57}
+.clean-slide.cs-l11-story .cs-body{top:20%;left:5.5%;right:5.5%;bottom:6%;display:flex;align-items:center}
+.clean-slide.cs-l11-story.no-title .cs-body{top:8%}
+.clean-slide .cs-l11-card{width:100%;background:#8E6B68;color:#FFFFFF;padding:2.3cqi 2.8cqi;font:400 1.38cqi/1.44 var(--sans);box-sizing:border-box}
+.clean-slide .cs-l11-card.compact{padding:1.8cqi 2.4cqi;font-size:1.28cqi;line-height:1.38}
+.clean-slide .cs-l11-card.tight{padding:1.6cqi 2.2cqi;font-size:1.2cqi;line-height:1.34}
+.clean-slide .cs-l11-card p,.clean-slide .cs-l11-card li,.clean-slide .cs-l11-card i,.clean-slide .cs-l11-card em,.clean-slide .cs-l11-card b,.clean-slide .cs-l11-card strong{color:#FFFFFF!important;margin:0;padding:0;font-size:inherit;line-height:inherit}
+.clean-slide .cs-l11-card p+p{margin-top:0.85cqi}
+.clean-slide .cs-l11-card ul,.clean-slide .cs-l11-card ol{margin:0.55cqi 0 0.75cqi;padding-left:2.0cqi;display:flex;flex-direction:column;gap:0.42cqi}
+.clean-slide .cs-l11-card li{position:relative;padding-left:0}
+.clean-slide .cs-l11-card li::before{content:none}
+.clean-slide .cs-l11-card ul li{list-style:disc}
+.clean-slide .cs-l11-card ol li{list-style:decimal}
+.clean-slide .cs-l11-card .cs-l11-cap{font-size:1.18cqi;opacity:.92;margin-bottom:0.8cqi}
+.clean-slide .cs-l11-card .cs-l11-note{font-style:italic;margin:0.75cqi 0 0.5cqi;opacity:.96}
+.clean-slide.cs-l11-nested ul ul{margin-top:0.6cqi;gap:0.5cqi;padding-left:2.4cqi}
+.clean-slide.cs-l11-nested ul ul li::before{content:'—';left:0;font-weight:400}
 .clean-slide .cs-l9-plans .cs-body{top:38%;left:4.5%;right:4.5%}
 .clean-slide .cs-l9-2col{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqi;align-items:start}
 .clean-slide .cs-l9-exp{font-size:0.95cqi;line-height:1.48;color:#181818}
