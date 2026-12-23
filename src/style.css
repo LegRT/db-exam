@@ -749,12 +749,16 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide.cs-styled.cs-lec2:not(.cs-l11-story) li{font-size:2.12cqi;line-height:1.2}
 .clean-slide.cs-styled.cs-l5-tight .cs-body{top:27%;bottom:4%}
 .clean-slide.cs-styled.cs-l5-tight li{font-size:1.82cqi;line-height:1.2}
-.clean-slide.cs-styled.cs-l4-diag .cs-body{top:28%;bottom:4.5%}
-.clean-slide.cs-styled.cs-l4-diag li{font-size:1.9cqi;line-height:1.2}
-.clean-slide.cs-styled .cs-l4-div-grid{grid-template-columns:1.22fr 0.9fr 1.58fr;gap:1.1cqi;align-items:center}
-.clean-slide.cs-styled .cs-l4-stack{align-items:stretch;gap:0.7cqi;min-width:0}
-.clean-slide.cs-styled .cs-l4-stack .cs-l4-math{text-align:center}
-.clean-slide.cs-styled .cs-l4-sql-sm{font-size:0.74cqi;line-height:1.38;padding:0.7cqi 0.85cqi;background:#09090D;border:0.1cqi solid rgba(255,46,241,.22);border-radius:0.5cqi;color:#E4E4EE;white-space:pre;overflow:hidden}
+.clean-slide.cs-styled.cs-l4-diag .cs-body{top:26.5%;bottom:4%;gap:1.5cqi;justify-content:flex-start}
+.clean-slide.cs-styled.cs-l4-diag li{font-size:1.72cqi;line-height:1.22}
+.clean-slide.cs-styled .cs-l4-div-grid{grid-template-columns:1.38fr 0.78fr 1.54fr;gap:1.25cqi;align-items:center}
+.clean-slide.cs-styled .cs-l4-div-note{font-size:0.92cqi;line-height:1.34;color:#DCDCE8}
+.clean-slide.cs-styled .cs-l4-div-note b{font-size:1.42cqi;margin-bottom:0.5cqi}
+.clean-slide.cs-styled .cs-l4-div-note code{font-size:0.8cqi;padding:0.42cqi 0.65cqi;line-height:1.35}
+.clean-slide.cs-styled .cs-l4-div-quote{padding:0.55cqi 0.75cqi;margin-bottom:0.5cqi;font-size:0.94cqi}
+.clean-slide.cs-styled .cs-l4-stack{align-items:stretch;gap:0.75cqi;min-width:0}
+.clean-slide.cs-styled .cs-l4-stack .cs-l4-math{text-align:center;font-size:1.5cqi}
+.clean-slide.cs-styled .cs-l4-sql-sm{font-size:0.78cqi;line-height:1.44;padding:0.85cqi 1.0cqi;background:#09090D;border:0.1cqi solid rgba(255,46,241,.22);border-radius:0.5cqi;color:#E4E4EE;white-space:pre;overflow:visible}
 .clean-slide.cs-styled .cs-l11-2card{grid-template-columns:1.18fr 0.82fr;gap:1.8cqi;align-items:stretch}
 .clean-slide.cs-styled .cs-l11-2card .cs-l11-card.tight{padding:1.25cqi 1.5cqi;font-size:0.92cqi;line-height:1.32}
 .clean-slide.cs-styled .cs-l11-2card .cs-l11-card.side{padding:1.25cqi 1.5cqi;font-size:0.88cqi;line-height:1.34;display:flex;flex-direction:column;justify-content:center}
