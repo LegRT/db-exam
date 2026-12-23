@@ -290,6 +290,30 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 #modal.zoomed-clean{width:min(1180px,94vw);padding:16px}
 .clean-zoom .clean-slide{border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 
+/* Site-styled mode (.cs-styled) — crisp paper + indigo site palette */
+.clean-slide.cs-styled{background:radial-gradient(62% 72% at 6% 4%,rgba(88,70,202,.08),transparent 62%),linear-gradient(180deg,#FFFFFF 0%,#F8F9FE 100%)}
+.clean-slide.cs-styled .cs-title{color:#181F38;letter-spacing:-0.025em}
+.clean-slide.cs-styled .cs-sub{color:#5846CA}
+.clean-slide.cs-styled.cs-lec1 li::before,.clean-slide.cs-styled.cs-lec2 li::before{background:#5846CA}
+.clean-slide.cs-styled.cs-l11-nested ul ul li::before{background:none;color:#5846CA}
+.clean-slide.cs-styled .cs-inner code{background:#F2F1FF;border-color:#CFC9F8;color:#3A2EA0}
+.clean-slide.cs-styled .cs-tbl thead th{background:#EFEDFF;color:#231B6B;border-color:#D4D0F5}
+.clean-slide.cs-styled .cs-tbl tbody td{border-color:#E4E7F4}
+.clean-slide.cs-styled .cs-iso-tbl{background:#FFFFFF;border:0.1cqi solid #D8DCEF}
+.clean-slide.cs-styled .cs-iso-tbl th{background:#5846CA;color:#FFFFFF}
+.clean-slide.cs-styled .cs-iso-tbl td{color:#1F2540;border-bottom-color:#E4E7F4}
+.clean-slide.cs-styled .cs-carbon-bg{background:#EEF0FB;border:0.1cqi solid #D8DCEF;border-radius:0.8cqi}
+.clean-slide.cs-styled .cs-carbon{background:#1D2238;box-shadow:0 1.2cqi 2.8cqi rgba(30,36,68,.22)}
+.clean-slide.cs-styled .cs-del-box{background:#1D2238;border-radius:0.6cqi;color:#F8FAFC!important}
+.clean-slide.cs-styled .cs-l4-div-quote{background:#F3F1FF;border-left:0.25cqi solid #5846CA}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-h1{color:#181F38;letter-spacing:-0.03em}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-h2{color:#5846CA}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-author{color:#64748B}
+.clean-slide.cs-styled .cs-l11-card{background:#F7F6FF;border:0.1cqi solid #DCD8F8;border-left:0.28cqi solid #5846CA;border-radius:0.5cqi;color:#232842}
+.clean-slide.cs-styled .cs-l11-card p,.clean-slide.cs-styled .cs-l11-card li,.clean-slide.cs-styled .cs-l11-card i,.clean-slide.cs-styled .cs-l11-card em,.clean-slide.cs-styled .cs-l11-card b,.clean-slide.cs-styled .cs-l11-card strong{color:#232842!important}
+.clean-slide.cs-styled .cs-l11-card .cs-l11-cap{color:#4A3AC0!important;font-weight:700}
+.clean-slide.cs-styled .cs-l9-exp mark{background:#E8E5FF;color:#231B6B}
+
 /* Light-theme styles for Focus, Cheatsheet, Sprint, Match, Detective & shortcuts */
 .focus-btn.on{border-color:#8b7ce8;color:#4a3bc4;background:#efecff}
 .focus-sec{padding:14px 0;border-top:1px solid #e4e7f2}
