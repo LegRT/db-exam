@@ -22,7 +22,7 @@ function shell(){
  updateErrorCount();updateSaveStatus()
  const bar=$('#bar'),title=current?.[1]||'Мой план'
  if(!bar.innerHTML.includes('class="crumb"')){
-  const focusBtn=isLight()?'':btn('cheat',icon('Sparkles')+'<span>Шпаргалка</span>','theme-btn','','aria-label="Шпаргалка (S)"')+btn('focus',icon('Timer')+'<span>Фокус</span>','theme-btn focus-btn','','aria-label="Инструменты фокуса"')
+  const focusBtn=btn('cheat',icon('Sparkles')+'<span>Шпаргалка</span>','theme-btn','','aria-label="Шпаргалка (S)"')+btn('focus',icon('Timer')+'<span>Фокус</span>','theme-btn focus-btn','','aria-label="Инструменты фокуса"')
   bar.innerHTML=`<div class="crumb">${btn('menu',icon('Menu'),'mobile close','','aria-label="Меню"')}<span class="muted">Подготовка</span>${icon('ChevronRight')}<span id="crumbTitle">${title}</span></div><div class="bar-actions">${focusBtn}${btn('theme',themeBtnInner(),'theme-btn','','aria-label="Переключить тему"')}${btn('search','Поиск по материалам <kbd>Ctrl K</kbd>','search','Search','aria-label="Поиск по материалам"')}</div>`
  }else if($('#crumbTitle'))$('#crumbTitle').textContent=title
 }

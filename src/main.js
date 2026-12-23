@@ -9,7 +9,6 @@ function toggleTheme(){
  if(d)d.media=next==='dark'?'all':'not all'
  if(l)l.media=next==='light'?'all':'not all'
  try{localStorage.setItem('db-prep-theme',next)}catch{}
- if(next==='light'){document.getElementById?.('readBar')?.remove?.();document.getElementById?.('readRuler')?.style&&(document.getElementById('readRuler').style.display='none');document.body?.classList?.remove?.('focus-mode')}
  $('#side').innerHTML='';$('#bar').innerHTML=''
  refreshKeep()
 }
@@ -97,7 +96,7 @@ function render(keep=false){
  const paint=()=>{
   shell();$('#root').innerHTML=routeViews[route](id);if(route==='lab')startDb()
   if(!keep)window.scrollTo(0,0)
-  if(typeof applyBionic==='function'&&bionicOn&&!isLight())applyBionic()
+  if(typeof applyBionic==='function'&&bionicOn)applyBionic()
   if(typeof setTimeout==='function')setTimeout(updateReadBar,20)
   if(anchor&&!keep){
    const target=document.getElementById(route==='theory'&&anchor.startsWith('s')?'deck':anchor)
@@ -162,7 +161,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('#modal').open)searchModal()}
  if(e.ctrlKey&&e.key==='Enter'&&route==='lab'&&!$('#modal').open){e.preventDefault();query('run')}
  if(e.key==='Escape')$('#side').classList.remove('open')
- if(route==='cards'&&!$('#modal').open&&!isLight()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&drill?.queue?.length){
+ if(route==='cards'&&!$('#modal').open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&drill?.queue?.length){
   const tag=e.target?.tagName
   if(tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'){
    if(e.code==='Space'&&!drill.shown){e.preventDefault();drill.shown=true;$('#round').innerHTML=playCards();pulseSwap($('#round'))}
@@ -196,7 +195,8 @@ document.addEventListener('click',e=>{
   break
  }
  case 'flappy':openFlappy();break
- case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
+ case 'slide':showSlide(+param);pulseSwap($('#deck img, #deck .clean-slide')?.parentElement);break
+ case 'slidemode':{const [,m,p]=b.dataset.act.split(':');setSlideMode(m,+p);break}
  case 'zoom':zoomSlide();break
  case 'menu':$('#side').classList.toggle('open');break
  case 'search':searchModal();break

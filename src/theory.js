@@ -139,13 +139,29 @@ const chapterNames=noteStarts.map((start,i)=>plainText(notes[i?start-1:15]).repl
 const bookNames=[...chapterNames,...lectures.map(l=>l[0])]
 const chapterUrl=n=>'theory/'+(10+lectureStarts.filter(k=>k<=n).length)+'/g'+n
 const slideText=JSON.parse(RAW.slideindex)
+let slideMode='photo'
+try{slideMode=localStorage.getItem('db-prep-slide-mode')||'photo'}catch{}
+function setSlideMode(mode,page){
+ slideMode=mode==='clean'?'clean':'photo'
+ try{localStorage.setItem('db-prep-slide-mode',slideMode)}catch{}
+ showSlide(page)
+}
 function slidePanel(n,page){
  const deck=A.slides[n-1]
  if(!deck[page-1])page=1
+ const clean=getCleanSlide(n,page)
+ const useClean=!!(clean&&slideMode==='clean')
  const prev=btn('slide:'+(page-1),icon('ArrowLeft'),'btn','','aria-label="Предыдущий слайд" '+(page===1?'disabled':''))
  const next=btn('slide:'+(page+1),icon('ArrowRight'),'btn','','aria-label="Следующий слайд" '+(page===deck.length?'disabled':''))
  const pick='<select id="slidepick" aria-label="Номер слайда">'+deck.map((_,j)=>'<option value="'+(j+1)+'" '+(j+1===page?'selected':'')+'>Слайд '+(j+1)+' из '+deck.length+'</option>').join('')+'</select>'
- return '<div class="slidebar">'+prev+pick+next+'</div><button data-act="zoom" class="photo" aria-label="Увеличить слайд"><img alt="Лекция '+n+', слайд '+page+'" src="data:image/webp;base64,'+deck[page-1]+'"></button><div class="split">'+btn('zoom','Увеличить','textlink','Search')+ext(ghPdf(n),'Оригинал PDF')+'</div>'
+ const toggle='<div class="slide-mode" role="group" aria-label="Вид слайда">'+
+  btn('slidemode:photo:'+page,'Фото с лекции','chip'+(useClean?'':' sel'),'','')+
+  btn('slidemode:clean:'+page,'Чистый слайд','chip'+(useClean?' sel':''),'',clean?'':'disabled title="Для этого слайда чистая версия ещё не готова"')+
+ '</div>'
+ const body=useClean
+  ?'<div class="photo clean-frame">'+renderCleanSlide(clean,n,page)+'</div>'
+  :'<button data-act="zoom" class="photo" aria-label="Увеличить слайд"><img alt="Лекция '+n+', слайд '+page+'" src="data:image/webp;base64,'+deck[page-1]+'"></button>'
+ return '<div class="slidebar">'+prev+pick+next+'</div>'+body+'<div class="split slide-foot">'+toggle+'<div class="row" style="gap:14px">'+btn('zoom','Увеличить','textlink','Search')+ext(ghPdf(n),'Оригинал PDF')+'</div></div>'
 }
 function showSlide(page){
  const box=$('#deck')
@@ -157,9 +173,15 @@ function showSlide(page){
 }
 function zoomSlide(){
  const el=$('#modal')
+ const cleanEl=$('#deck .clean-slide')
  el.classList.add('zoomed')
- el.innerHTML=btn('close',icon('X'),'close','','aria-label="Закрыть"')+'<img alt="Слайд крупным планом" src="'+$('#deck img').src+'">'
- el.onclose=()=>{el.classList.remove('zoomed');el.onclose=null}
+ if(cleanEl){
+  el.classList.add('zoomed-clean')
+  el.innerHTML=btn('close',icon('X'),'close','','aria-label="Закрыть"')+'<div class="clean-zoom">'+cleanEl.outerHTML+'</div>'
+ }else{
+  el.innerHTML=btn('close',icon('X'),'close','','aria-label="Закрыть"')+'<img alt="Слайд крупным планом" src="'+$('#deck img').src+'">'
+ }
+ el.onclose=()=>{el.classList.remove('zoomed','zoomed-clean');el.onclose=null}
  el.showModal()
 }
 function theoryView(n){
