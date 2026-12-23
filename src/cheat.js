@@ -24,7 +24,7 @@ function openCheat(){
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
  document.addEventListener('keydown',e=>{
-  if(isLight()||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.ctrlKey||e.metaKey||e.altKey)return
   const tag=e.target?.tagName
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return
   if(e.key?.toLowerCase()==='s'){if($('#modal')?.open&&$('#modal').classList.contains('arcade-modal'))return;e.preventDefault();const dlg=$('#modal');if(dlg?.open&&dlg.classList.contains('cheat-dlg'))dlg.close();else openCheat()}

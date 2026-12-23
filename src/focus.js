@@ -96,7 +96,7 @@ function syncFocusUI(){
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
  document.addEventListener('pointermove',e=>{
-  if(!rulerOn||isLight())return
+  if(!rulerOn)return
   const el=document.getElementById?.('readRuler')
   if(el)el.style.top=(e.clientY-22)+'px'
  },{passive:true})
@@ -111,7 +111,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   else if(act==='bionic')toggleBionic()
  })
  document.addEventListener('keydown',e=>{
-  if(isLight()||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.ctrlKey||e.metaKey||e.altKey)return
   const tag=e.target?.tagName
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return
   if(e.key?.toLowerCase()==='f'){e.preventDefault();toggleFocusMode()}
