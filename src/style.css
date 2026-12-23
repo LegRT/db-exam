@@ -517,6 +517,19 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
  content:'';position:absolute;left:0;top:0.46em;width:0.52cqi;height:0.52cqi;
  border-radius:50%;background:#141414
 }
+.clean-slide.cs-lec3-code .cs-body{top:28.5%;left:5.5%;right:4.5%}
+.clean-slide .cs-pre{
+ margin:0;padding:0;border:0;background:transparent;color:#141414;
+ font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+ font-size:1.58cqi;line-height:1.42;white-space:pre;overflow:visible
+}
+.clean-slide .cs-pre i{font-style:italic;color:#222222}
+.clean-slide.cs-lec3-from .cs-body{top:31.5%;left:5.6%;right:5.0%;display:flex;flex-direction:column;gap:5.4cqi}
+.clean-slide .cs-sql{
+ white-space:pre-line;font-size:2.45cqi;line-height:1.25;color:#141414;font-weight:400
+}
+.clean-slide.cs-lec3-join .cs-body{top:23.5%;left:3.2%;right:3.2%;bottom:2%}
+.clean-slide .cs-join-svg{width:100%;height:100%;display:block}
 .slide-foot{align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .slide-mode{display:flex;gap:6px;flex-wrap:wrap}
 .slide-mode .chip:disabled{opacity:.38;cursor:not-allowed}
