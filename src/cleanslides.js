@@ -244,6 +244,43 @@ const seqPagesSvg=`<svg viewBox="0 0 280 86" class="cs-l9-pages" aria-label="С�
  <text x="36" y="70" font-size="8" text-anchor="middle" fill="#333">табличная</text><text x="36" y="80" font-size="8" text-anchor="middle" fill="#333">страница</text>
  <text x="217" y="70" font-size="7.5" text-anchor="middle" fill="#333">версия строки, не</text><text x="217" y="80" font-size="7.5" text-anchor="middle" fill="#333">удовлетворяющая условиям</text>
 </svg>`
+const carbon=(code,nums=false)=>{
+ const lines=code.split('\n').map((l,i)=>nums?`<span class="ln">${i+1}</span>${l}`:l).join('\n')
+ return `<div class="cs-carbon-bg"><div class="cs-carbon"><div class="cs-dots"><i></i><i></i><i></i></div><pre>${lines}</pre></div></div>`
+}
+const macSvg=`<svg viewBox="0 0 600 280" class="cs-l6-svg" aria-label="Мандатный доступ (Bell-LaPadula)">
+ <defs><marker id="ma10" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="none" stroke="#333" stroke-width="1.3"/></marker></defs>
+ <rect x="52" y="28" width="166" height="62" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.2"/>
+ <text x="135" y="54" font-size="13" text-anchor="middle" fill="#111">Субъект с высоким</text>
+ <text x="135" y="72" font-size="13" text-anchor="middle" fill="#111">уровнем доступа</text>
+ <rect x="382" y="28" width="166" height="62" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/>
+ <text x="465" y="54" font-size="13" text-anchor="middle" fill="#111">Объект с высоким</text>
+ <text x="465" y="72" font-size="13" text-anchor="middle" fill="#111">уровнем секретности</text>
+ <rect x="52" y="190" width="166" height="62" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/>
+ <text x="135" y="216" font-size="13" text-anchor="middle" fill="#111">Объект с низким</text>
+ <text x="135" y="234" font-size="13" text-anchor="middle" fill="#111">уровнем секретности</text>
+ <rect x="382" y="190" width="166" height="62" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.2"/>
+ <text x="465" y="216" font-size="13" text-anchor="middle" fill="#111">Субъект с низким</text>
+ <text x="465" y="234" font-size="13" text-anchor="middle" fill="#111">уровнем доступа</text>
+ <line x1="218" y1="48" x2="382" y2="48" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="300" y="42" font-size="12" text-anchor="middle" fill="#111">запись</text>
+ <line x1="382" y1="70" x2="218" y2="70" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="300" y="86" font-size="12" text-anchor="middle" fill="#111">чтение</text>
+ <line x1="218" y1="210" x2="382" y2="210" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="300" y="204" font-size="12" text-anchor="middle" fill="#111">запись</text>
+ <line x1="382" y1="232" x2="218" y2="232" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="300" y="248" font-size="12" text-anchor="middle" fill="#111">чтение</text>
+ <line x1="100" y1="90" x2="100" y2="190" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="90" y="140" font-size="12" text-anchor="middle" fill="#111" transform="rotate(-90 90 140)">запись</text>
+ <path d="M92,162 L108,178 M108,162 L92,178" stroke="#111" stroke-width="2.2"/>
+ <line x1="168" y1="190" x2="168" y2="90" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="180" y="140" font-size="12" text-anchor="middle" fill="#111" transform="rotate(-90 180 140)">чтение</text>
+ <line x1="430" y1="190" x2="430" y2="90" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="418" y="140" font-size="12" text-anchor="middle" fill="#111" transform="rotate(-90 418 140)">запись</text>
+ <line x1="498" y1="90" x2="498" y2="190" stroke="#333" stroke-width="1.3" marker-end="url(#ma10)"/>
+ <text x="510" y="140" font-size="12" text-anchor="middle" fill="#111" transform="rotate(-90 510 140)">чтение</text>
+ <path d="M490,162 L506,178 M506,162 L490,178" stroke="#111" stroke-width="2.2"/>
+</svg>`
 const lec1=(t,items)=>({cls:'cs-lec1',title:t,body:'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'})
 const lec2=(t,sub,items)=>({cls:'cs-lec2',title:t,sub,body:'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'})
 const tbl=(head,rows,cls='',cap='')=>(cap?'<div class="cs-tcap">'+cap+'</div>':'')+'<table class="cs-tbl '+cls+'"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>{const rc=r._c?' class="'+r._c+'"':'';const cells=r._c?r.cells:r;return '<tr'+rc+'>'+cells.map(c=>typeof c==='object'?'<td class="'+c.c+'">'+c.t+'</td>':'<td>'+c+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>'
@@ -1601,7 +1638,306 @@ for i = 0 ... n
   'Фактическое время выполнения. Время, затраченное на выполнение каждой операции.',
   'Фактическое количество строк. Сколько строк реально обработано на каждом этапе.',
   'Число циклов/итераций'
- ])
+ ]),
+ '10:1':{
+  cls:'cs-lec2 cs-l10-hero',
+  title:'Что такое безопасная система?',
+  sub:'Безопасная система — это система, которая защищена от несанкционированного доступа, использования, раскрытия, нарушения, модификации или уничтожения, тем самым обеспечивая конфиденциальность, целостность и доступность данных и функций.',
+  body:''
+ },
+ '10:2':lec2('CIA Triad','',[
+  'Конфиденциальность (Confidentiality)',
+  'Целостность (Integrity)',
+  'Доступность (Availability)'
+ ]),
+ '10:3':lec2('Определение пользователя','',[
+  'Идентификация – процесс, когда информационная система определяет, существует конкретный пользователь или нет. Делает она это с помощью идентификатора. Идентификатором может быть логин, электронная почта, номер телефона или другой признак, который есть только у одного пользователя.',
+  'Аутентификация – процесс, когда пользователь вводит ключ, например пароль или пин-код, подтверждая своё право на доступ к той или иной учётной записи и хранящейся в ней информации',
+  'Авторизация – процесс определения того, какие действия позволено совершать аутентифицированному пользователю.'
+ ]),
+ '10:4':lec2('Идентификация','',[
+  'То, что субъект знает',
+  'То, что субъекту принадлежит',
+  'То, что является неотъемлемой характеристикой субъекта'
+ ]),
+ '10:5':lec2('Многофакторная идентификация','',[
+  'Если для входа требуются пароль и, например, ответ на секретный вопрос (который тоже является "знанием"), то это не многофакторная аутентификация, а всего лишь двухэтапная проверка в рамках одного фактора.'
+ ]),
+ '10:6':{
+  cls:'cs-lec2 cs-l10-acl',
+  title:'Авторизация',
+  sub:'',
+  body:'<div class="cs-l10-right">'+tbl(['','User 1','User 2','User 3'],[
+   ['<b>Object 1</b>','READ','',''],
+   ['<b>Object 2</b>','','READ, ADD',''],
+   ['<b>Object 3</b>','','UPDATE,<br>READ',''],
+   ['<b>Object 4</b>','READ','','']
+  ],'cs-acl-tbl')+'</div>'
+ },
+ '10:7':lec2('Дискретный уровень доступа','',[
+  'Каждый объект имеет владельца',
+  'Владелец полностью контролирует доступ к своему объекту',
+  'Права доступа определяются на основе списков контроля доступа (ACL)'
+ ]),
+ '10:8':{
+  cls:'cs-lec2 cs-l5',
+  title:'',
+  sub:'',
+  body:`<ul><li>SELECT *</li><li>FROM pg_class</li></ul>
+  <pre class="cs-del-box" style="width:32%;margin:2cqi auto 0;font-size:1.1cqi;padding:1cqi">[null]
+[null]
+robin155=arwdDxt/robin155
+robin155=arwdDxt/robin155,=r/robin155
+[null]
+[null]</pre>`
+ },
+ '10:9':lec2('','',[
+  'SYSTEM PRIVILEGES',
+  'DATABASE PRIVILEGES',
+  'SCHEMA PRIVILEGES',
+  'TABLE PRIVILEGES',
+  'COLUMN PRIVILEGES',
+  'ROW-LEVEL PRIVILEGES'
+ ]),
+ '10:10':lec2('Модель доступа','Владелец объекта',[
+  'В PostgreSQL каждый объект базы данных имеет владельца, который создаёт этот объект. Этот владелец обладает полным контролем над объектом.',
+  'По умолчанию владелец объекта может передавать свои права другим ролям, позволяя им выполнять определённые действия с объектом.'
+ ]),
+ '10:11':lec2('Модель доступа','Пользователи и группы',[
+  'Реализована через концепцию ролей, которая служит для управления доступом и правами пользователей к объектам базы данных. В этой системе каждая роль может выступать как в роли пользователя, так и в роли группы пользователей.'
+ ]),
+ '10:12':lec2('Модель доступа','Роли',[
+  'В PostgreSQL понятие “пользователь” является частным случаем роли. Каждая роль может иметь или не иметь возможность входа в систему (login privilege). Если у роли установлено свойство LOGIN, она может использоваться как учетная запись пользователя.',
+  'Роли могут быть членами других ролей. Это позволяет организовать группы пользователей — например, создать роль developers, которой будут принадлежать все разработчики, и назначить этой роли общие привилегии.'
+ ]),
+ '10:13':lec2('Модель доступа','Роли',[
+  'Создание CREATE ROLE {Name} {attr1, attr2, ...}',
+  "Изменение ALTER ROLE developer WITH PASSWORD 'newsecret';",
+  'LOGIN',
+  'SUPERUSER',
+  'CREATEDB',
+  'CREATEROLE',
+  "PASSWORD 'secret'"
+ ]),
+ '10:14':lec2('Модель доступа','Наследование привилегий',[
+  'роль, являющаяся членом другой роли, по умолчанию автоматически наследует все привилегии (права доступа) этой родительской роли.',
+  'GRANT role1 to role2',
+  'REVOKE role1 FROM role2'
+ ]),
+ '10:15':lec2('Модель доступа','Смена владельца',[
+  'ALTER {obj} OWNER TO {role1}',
+  'Владеет роли и роли включающиеся в нее'
+ ]),
+ '10:16':lec2('Модель доступа','Привилегии таблиц',[
+  'SELECT','INSERT','UPDATE','REFERENCES','DELETE','TRUNCATE','TRIGGER'
+ ]),
+ '10:17':lec2('Оффтоп','Truncate',[
+  'TRUNCATE не проверяет каждую строку для удаления, а просто освобождает данные, удаляя содержимое таблицы целиком.',
+  'Вместо того, чтобы логировать каждое удаление строки, TRUNCATE записывает в журнал меньший объем информации.',
+  'При использовании TRUNCATE не вызываются триггеры, определенные для операций удаления.',
+  'Если TRUNCATE выполняется в транзакционном блоке, то операция может быть отменена командой ROLLBACK до фиксации транзакции.'
+ ]),
+ '10:18':lec2('Модель доступа','Привилегии БД',[
+  'CREATE','CONNECT','TEMPORARY'
+ ]),
+ '10:19':lec2('Модель доступа','Привилегии схем',[
+  'CREATE',
+  'USAGE',
+  'Права доступа к схеме влияют на возможность создания новых объектов, но сами по себе не контролируют доступ к уже существующим объектам. Для этого необходимо назначать соответствующие привилегии непосредственно на уровне объектов.'
+ ]),
+ '10:20':lec2('Оффтоп','Схема public',[
+  'Создаётся по умолчанию при создании новой базы данных.',
+  'Объекты, в ней, доступны всем пользователям, если не настроены отдельные ограничения.',
+  'При создании объектов не указана какая-либо другая схема, они автоматически создаются в public.'
+ ]),
+ '10:21':lec2('Оффтоп','Стандартные БД',[
+  'Когда создаётся новая база данных без явного указания шаблона, используется база данных template1.',
+  'Template0 — это «чистая» база данных, которая не изменялась после установки PostgreSQL. Она содержит минимальное количество объектов и служит эталоном.'
+ ]),
+ '10:22':{cls:'cs-lec2 cs-l6-diag',title:'Мандатный доступ',sub:'',body:macSvg},
+ '10:23':lec2('','',[
+  'Мандатный уровень доступа (Mandatory Access Control - MAC) используется в системах, где требуется высший уровень безопасности и централизованный контроль. В отличие от дискреционной модели, где владелец решает, кому предоставить доступ, в MAC доступ определяется системными политиками.'
+ ]),
+ '10:24':lec2('','',[
+  '"Нет права давать права"',
+  'Протоколирование ВСЕХ действий',
+  'Защита от копирования'
+ ]),
+ '10:25':lec2('Шифрование БД','',[
+  'Прозрачное шифрование',
+  'На уровне столбцов',
+  'На уровне приложения'
+ ]),
+ '10:26':lec2('УГРОЗА ДЕЙСТВИЙ ПРИВИЛЕГИРОВАННЫХ ПОЛЬЗОВАТЕЛЕЙ','',[
+  'Принцип разделения обязанностей',
+  'Принцип наименьших привилегий'
+ ]),
+ '10:27':lec2('Плюсы','',[
+  'Инкапсулирование функциональности',
+  'Изоляция пользователей от таблиц.',
+  'В некоторых случаях ускорение выполнения (Предкомпиляция)'
+ ]),
+ '10:28':{
+  cls:'cs-lec2 cs-l5',
+  title:'В чем отличие?',
+  sub:'',
+  body:`<div class="cs-l10-2col">
+   <ul>
+    <li>Функция имеет возвращаемый тип и возвращает значение</li>
+    <li>Использование DML запросов внутри функции невозможно. В функциях разрешены только SELECT-запросы</li>
+    <li>Вызов хранимой процедуры из функции невозможно</li>
+    <li>Вызов функции внутри SELECT запросов возможен</li>
+   </ul>
+   <ul>
+    <li>Может не возвращать значение или возвращать через OUTPUT параметры</li>
+    <li>Использование DML-запросов возможно в хранимой процедуре.</li>
+    <li>Использование или же управление транзакциями возможно в хранимой процедуре</li>
+    <li>Вызов хранимой процедуры из SELECT запросов невозможно</li>
+   </ul>
+  </div>`
+ },
+ '10:29':{cls:'cs-lec2 cs-l10-code',title:'Создание функции',body:carbon(`CREATE OR REPLACE FUNCTION get_table_count()
+RETURNS BIGINT
+AS $$
+    SELECT COUNT(*) FROM your_table_name;
+$$ LANGUAGE SQL;`,true)},
+ '10:30':{cls:'cs-lec2 cs-l10-code',title:'Создание функции',body:carbon(`CREATE OR REPLACE FUNCTION get_student_id(_group_id integer)
+RETURNS TABLE(student_id integer)
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT id FROM student
+    WHERE group_id = _group_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Вызов функции
+SELECT * FROM get_student_id(2);`,true)},
+ '10:31':lec2('Функции','',[
+  'Функции могут состоять из нескольких операторов SQL.',
+  'Возвращается значение из RETURN',
+  'Нельзя использовать операторы управления транзакции (BEGIN, COMMIT, ROLLBACK)',
+  'Нельзя использовать служебные команды (CREATE INDEX)'
+ ]),
+ '10:32':{cls:'cs-lec2 cs-l10-code',title:'Создание функции',body:carbon(`CREATE FUNCTION add(int, int, int) RETURNS int AS $$
+BEGIN
+    RETURN $1 + $2 + $3;
+END;
+$$ LANGUAGE plpgsql;`,true)},
+ '10:33':lec2('Типы переменных','',[
+  'IN','OUT','INOUT','RETURN'
+ ]),
+ '10:34':lec2('Привелегии доступа','',[
+  'Definer — Создателя',
+  'Invoker — Вызывающего'
+ ]),
+ '10:35':{cls:'cs-lec2 cs-l10-code',title:'Перегрузка операторов',body:carbon(`CREATE FUNCTION add(IN a int, IN b int, IN c int DEFAULT 0) RETURNS int AS $$
+    SELECT a + b + c;
+$$ LANGUAGE sql;
+
+CREATE FUNCTION add(IN a float, IN b int) RETURNS float AS $$
+    SELECT a + b;
+$$ LANGUAGE sql;
+
+CREATE FUNCTION add(IN a float, IN b float) RETURNS float AS $$
+    SELECT a + b;
+$$ LANGUAGE sql;`,true)},
+ '10:36':{cls:'cs-lec2 cs-l10-code',title:'Полиморфизм',body:carbon(`CREATE FUNCTION add(IN a anyelement, IN b anyelement, IN c anyelement) RETURNS anyelement
+as $$
+SELECT a + b + c;
+$$ LANGUAGE sql;`)},
+ '10:37':lec2('Категории изменчивости','',[
+  'Volatile — возвращаемое значение может быть произвольно менять на одних и тех же входных.',
+  'Stable — Значение не меняется в рамках одного оператора, функция не может менять таблицы (Оптимизатор может <b>кэшировать</b> результаты в пределах команды)',
+  'Immutable — значение не меняется, функция детерминирована, функция не может менять таблицы (Можно вызывать на этапе <b>планирования запроса</b>)'
+ ]),
+ '10:38':{cls:'cs-lec2 cs-l10-code',title:'Создание процедуры с возвращаемым значением',body:carbon(`CREATE PROCEDURE pay_in() RETURN int
+AS $$
+    UPDATE student SET grant = grant + 200;
+    SELECT max(grant) FROM student
+$$ LANGUAGE sql;
+
+CALL pay_in();`)},
+ '10:39':lec2('PL/pgSQL','это загружаемый процедурный язык для системы управления базами данных.',[
+  'может быть использован для создания функций, процедур и триггеров',
+  'добавляет структуры управления к языку SQL',
+  'наследует все пользовательские типы, функции, процедуры и операторы',
+  'прост в использовании'
+ ]),
+ '10:40':{cls:'cs-lec2 cs-l10-code',title:'Форма блока',body:carbon(`-- Метка
+DECLARE
+    -- Описание переменных
+BEGIN
+    -- Тело
+EXCEPTION
+    -- Обработка ошибок
+END`)},
+ '10:41':{cls:'cs-lec2 cs-l10-code',title:'STRICT',body:carbon(`BEGIN
+    SELECT * INTO STRICT var FROM student WHERE student_name = my_name;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE EXCEPTION 'Студент % не найден', my_name;
+    WHEN TOO_MANY_ROWS THEN
+        RAISE EXCEPTION 'Студентов больше одного';
+END;`)},
+ '10:42':{cls:'cs-lec2 cs-l10-code',title:'DIAGNOSTICS',body:carbon(`DECLARE
+    r record;
+    count int;
+BEGIN
+    SELECT id, code INTO r FROM table;
+
+    GET DIAGNOSTICS count = row_count;
+    RAISE NOTICE 'rowcount = %', count;
+END`)},
+ '10:43':{cls:'cs-lec2 cs-l10-code',title:'',body:carbon(`&lt;&lt;outer_block&gt;&gt;
+DECLARE
+    a := 10;
+BEGIN
+    &lt;&lt;inner_block&gt;&gt;
+    DECLARE
+        a := 2
+        RAISE NOTICE '%', outer_block.a + inner_block.a;
+    END inner_block;
+END outer_block`)},
+ '10:44':{cls:'cs-lec2 cs-l10-code',title:'Подпрограммы PL/pgSQL',body:carbon(`CREATE FUNCTION add(IN a int, IN b int) RETURNS int
+AS $$
+BEGIN
+    RETURN a + b;
+END;
+$$ LANGUAGE plsql IMMUTABLE;`)},
+ '10:45':{cls:'cs-lec2 cs-l10-code',title:'FOR',body:carbon(`FOR i IN 1..10 LOOP
+    -- операции
+END LOOP;
+
+FOR i REVERSE 10..1 LOOP
+    -- операции
+END LOOP;`)},
+ '10:46':{cls:'cs-lec2 cs-l10-code',title:'Триггеры',sub:'Используется, когда мы хотим действия в момент изменения данных.',body:carbon(`CREATE [ OR REPLACE ] [ CONSTRAINT ] TRIGGER имя { BEFORE | AFTER | INSTEAD OF } { событие [ OR ... ] }
+    ON имя_таблицы
+    [ FROM ссылающаяся_таблица ]
+    [ NOT DEFERRABLE | DEFERRABLE ] [ INITIALLY IMMEDIATE | INITIALLY DEFERRED ]
+    [ REFERENCING { { OLD | NEW } TABLE [ AS ] имя_переходного_отношения } [ ... ] ]
+    [ FOR [ EACH ] { ROW | STATEMENT } ]
+    [ WHEN ( условие ) ]
+    EXECUTE { FUNCTION | PROCEDURE } имя_функции ( аргументы )`)},
+ '10:47':lec2('Триггер','',[
+  'BEFORE/AFTER - Выполняется перед действием или после. Если используем перед, то мы можем менять данные.',
+  'FROM - на какую то таблицу',
+  'FOR ROW/STATEMENT - На весь запрос целиком или на каждую строчку. У стейтмент триггера нет информации об измененных данных',
+  'WHEN - содержит условие, определяющее будет ли вызываться функция или нет.'
+ ]),
+ '10:48':lec2('Переменные триггера','',[
+  'NEW - Содержит новую строку',
+  'OLD - Содержит старую строку',
+  'TG_NAME - Содержит название триггера',
+  'TG_OP - Содержит название операции',
+  'TG_TABLE_NAME - Содержит название таблицы'
+ ]),
+ '10:49':{cls:'cs-lec2 cs-l10-code',title:'Пример триггера',body:carbon(`CREATE TRIGGER check_update
+    BEFORE UPDATE ON accounts
+    FOR EACH ROW
+    WHEN (OLD.balance IS DISTINCT FROM NEW.balance)
+    EXECUTE FUNCTION check_account_update();`)}
 }
 function getCleanSlide(n,page){
  return CLEAN_SLIDES[n+':'+page]||null

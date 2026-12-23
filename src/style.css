@@ -622,6 +622,23 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide.cs-l9-seq .cs-body{top:34%}
 .clean-slide .cs-l9-pages-wrap{position:absolute;top:-34%;right:-0.5%;width:27%}
 .clean-slide .cs-l9-pages{width:100%;height:auto;display:block}
+/* Lecture 10: Security, MAC, Carbon code cards */
+.clean-slide.cs-l10-hero .cs-sub{top:20%;font-size:2.95cqi;line-height:1.25;font-weight:700;color:#222}
+.clean-slide.cs-l10-acl .cs-body{top:28%;left:5.5%;right:5.5%;display:flex;justify-content:flex-end}
+.clean-slide .cs-l10-right{width:54%}
+.clean-slide .cs-acl-tbl th,.clean-slide .cs-acl-tbl td{padding:1.65cqi 1.4cqi;font-size:1.5cqi;border-color:#9CA3AF}
+.clean-slide .cs-l10-2col{display:grid;grid-template-columns:1fr 1fr;gap:3.2cqi}
+.clean-slide .cs-l10-2col li{font-size:1.95cqi;line-height:1.25}
+.clean-slide.cs-l10-code .cs-body{top:27%;left:5.5%;right:5.5%;bottom:6%;display:flex;align-items:center;justify-content:center}
+.clean-slide .cs-carbon-bg{width:100%;height:100%;background:#C9D6E5;display:flex;align-items:center;justify-content:center;padding:3cqi;box-sizing:border-box}
+.clean-slide .cs-carbon{width:100%;max-width:74cqi;background:#7B716B;border-radius:0.8cqi;padding:1.6cqi 2.2cqi 2cqi;box-shadow:0 1.4cqi 3.2cqi rgba(0,0,0,.22)}
+.clean-slide .cs-dots{display:flex;gap:0.75cqi;margin-bottom:1.2cqi}
+.clean-slide .cs-dots i{width:1.15cqi;height:1.15cqi;border-radius:50%;display:block}
+.clean-slide .cs-dots i:nth-child(1){background:#FF5F56}
+.clean-slide .cs-dots i:nth-child(2){background:#FFBD2E}
+.clean-slide .cs-dots i:nth-child(3){background:#27C93F}
+.clean-slide .cs-carbon pre{margin:0;padding:0;border:0;background:transparent;color:#FFFFFF!important;font:500 1.28cqi/1.48 'SF Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.clean-slide .cs-carbon .ln{display:inline-block;width:2.6cqi;color:rgba(255,255,255,.55);user-select:none}
 .clean-slide .cs-l9-plans .cs-body{top:38%;left:4.5%;right:4.5%}
 .clean-slide .cs-l9-2col{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqi;align-items:start}
 .clean-slide .cs-l9-exp{font-size:0.95cqi;line-height:1.48;color:#181818}
