@@ -560,7 +560,7 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide .cs-l4-join-mini{width:24cqi;max-height:11cqi}
 /* Lecture 5: Normalization tables & DELETE syntax */
 .clean-slide.cs-l5 .cs-body{top:29.5%;left:5.2%;right:5.0%;bottom:4%;display:flex;flex-direction:column;gap:1.8cqi}
-.clean-slide.cs-l5-tight .cs-body{top:27.5%;gap:1.3cqi}
+.clean-slide.cs-l5-tight .cs-body{top:27.5%;left:3.6%;right:3.6%;gap:1.3cqi}
 .clean-slide.cs-l5-tight li{font-size:1.95cqi;line-height:1.18}
 .clean-slide.cs-l5-side .cs-body{top:31%;gap:0}
 .clean-slide.cs-l5-side li{font-size:1.95cqi;line-height:1.22}
@@ -568,16 +568,18 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide .cs-l5-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqi;margin:auto 0}
 .clean-slide .cs-l5-subtbl{align-self:center;margin-top:0.2cqi}
 .clean-slide .cs-l5-2{display:grid;grid-template-columns:1.35fr 1fr;gap:2.2cqi;align-items:center;margin:auto 0}
-.clean-slide .cs-l5-pair{grid-template-columns:1.3fr 1fr;margin:auto 0}
+.clean-slide .cs-l5-pair{display:flex;justify-content:center;align-items:center;gap:2.6cqi;margin:auto 0}
 .clean-slide .cs-l5-stack{display:flex;flex-direction:column;gap:1.6cqi;align-items:center}
-.clean-slide .cs-l5-3{display:grid;grid-template-columns:1.05fr 1.05fr 0.9fr;gap:1.3cqi;align-items:start}
+.clean-slide .cs-l5-3{display:flex;justify-content:center;align-items:flex-start;gap:1.1cqi;width:100%}
 .clean-slide .cs-tcap{font-size:1.05cqi;color:#444;text-align:center;margin-bottom:0.35cqi}
 .clean-slide .cs-tbl{border-collapse:collapse;width:100%;font-size:1.32cqi;color:#181818;background:#FFFFFF}
 .clean-slide .cs-tbl th,.clean-slide .cs-tbl td{border:0.1cqi solid #7A7A7A;padding:0.36cqi 0.52cqi;text-align:center;line-height:1.15;color:#181818}
-.clean-slide .cs-tbl th{font-weight:700;background:#F3F4F6}
+.clean-slide .cs-tbl th{font-weight:700;background:#F3F4F6;white-space:nowrap}
 .clean-slide .cs-tbl.sm{font-size:1.08cqi}
-.clean-slide .cs-tbl.xs{font-size:0.88cqi}
-.clean-slide .cs-tbl.xs th,.clean-slide .cs-tbl.xs td{padding:0.28cqi 0.36cqi}
+.clean-slide .cs-tbl.xs{font-size:0.82cqi;width:auto;margin:0 auto}
+.clean-slide .cs-tbl.xs th,.clean-slide .cs-tbl.xs td{padding:0.3cqi 0.4cqi}
+.clean-slide .cs-l5-3 .cs-tbl.xs{font-size:0.86cqi}
+.clean-slide .cs-l5-3 .cs-tbl.xs td{white-space:nowrap}
 .clean-slide .cs-tbl tr.row-green td{background:#A3DC6B}
 .clean-slide .cs-tbl tr.row-red td{background:#E8A5A5}
 .clean-slide .cs-tbl td.cell-blue{background:#B2A5F0}
