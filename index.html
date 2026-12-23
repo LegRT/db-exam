@@ -724,6 +724,31 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide .cs-l9-exp mark{background:#2A2A38;color:#FFFFFF}
 .clean-slide svg{filter:invert(.89) hue-rotate(180deg)}
 
+/* Site-styled mode (.cs-styled) — dark obsidian + subtle neon-violet accent */
+.clean-slide.cs-styled{background:radial-gradient(62% 72% at 6% 4%,rgba(255,46,241,.1),transparent 62%),linear-gradient(180deg,#0F0E15 0%,#09090D 100%)}
+.clean-slide.cs-styled .cs-inner{font-family:Manrope,'Segoe UI',-apple-system,sans-serif}
+.clean-slide.cs-styled .cs-title{color:#FFFFFF;-webkit-text-stroke:0;letter-spacing:-0.025em}
+.clean-slide.cs-styled .cs-sub{color:#F5A6F0;letter-spacing:-0.005em}
+.clean-slide.cs-styled.cs-lec1 li::before,.clean-slide.cs-styled.cs-lec2 li::before{background:#FF2EF1;box-shadow:0 0 0.7cqi rgba(255,46,241,.5)}
+.clean-slide.cs-styled.cs-l11-nested ul ul li::before{background:none;box-shadow:none;color:#F5A6F0}
+.clean-slide.cs-styled .cs-inner code{background:rgba(255,46,241,.08);border-color:rgba(255,46,241,.28);color:#FDE7FB}
+.clean-slide.cs-styled .cs-tbl thead th{background:rgba(255,46,241,.11);color:#FFFFFF;border-color:rgba(255,255,255,.14)}
+.clean-slide.cs-styled .cs-tbl tbody td{background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.09)}
+.clean-slide.cs-styled .cs-iso-tbl{background:#12111A;border:0.1cqi solid rgba(255,255,255,.12)}
+.clean-slide.cs-styled .cs-iso-tbl th{background:rgba(255,46,241,.13);color:#FFFFFF}
+.clean-slide.cs-styled .cs-iso-tbl td{border-bottom-color:rgba(255,255,255,.08)}
+.clean-slide.cs-styled .cs-carbon-bg{background:radial-gradient(60% 60% at 50% 0%,rgba(255,46,241,.14),transparent 70%),#0E0D15;border:0.1cqi solid rgba(255,255,255,.08);border-radius:0.8cqi}
+.clean-slide.cs-styled .cs-carbon{background:#09090D;border:0.1cqi solid rgba(255,255,255,.12);box-shadow:0 1.4cqi 3.2cqi rgba(0,0,0,.6)}
+.clean-slide.cs-styled .cs-del-box{background:#09090D;border:0.1cqi solid rgba(255,46,241,.24);border-radius:0.6cqi;color:#F4F4F8!important}
+.clean-slide.cs-styled .cs-l4-div-quote{background:rgba(255,46,241,.08);border-left:0.25cqi solid #FF2EF1}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-h1{color:#FFFFFF;letter-spacing:-0.03em}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-h2{color:#F5A6F0;text-shadow:0 0 1.4cqi rgba(255,46,241,.35)}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-author{color:#9CA3AF}
+.clean-slide.cs-styled .cs-l11-card{background:rgba(255,255,255,.04);border:0.1cqi solid rgba(255,255,255,.1);border-left:0.28cqi solid #FF2EF1;border-radius:0.5cqi;color:#ECECF4}
+.clean-slide.cs-styled .cs-l11-card p,.clean-slide.cs-styled .cs-l11-card li,.clean-slide.cs-styled .cs-l11-card i,.clean-slide.cs-styled .cs-l11-card em,.clean-slide.cs-styled .cs-l11-card b,.clean-slide.cs-styled .cs-l11-card strong{color:#ECECF4!important}
+.clean-slide.cs-styled .cs-l11-card .cs-l11-cap{color:#F5A6F0!important;font-weight:700}
+.clean-slide.cs-styled .cs-l9-exp mark{background:rgba(255,46,241,.22);color:#FFFFFF}
+
 /* Guides, Glossary & Tickets */
 .stack,.task .copy,.ticketChoice,.columns>*,.word>*,.guide>div,details,summary,.solution{min-width:0}
 .task .copy{flex:1}
@@ -1046,6 +1071,30 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 .slide-mode .chip:disabled{opacity:.38;cursor:not-allowed}
 #modal.zoomed-clean{width:min(1180px,94vw);padding:16px}
 .clean-zoom .clean-slide{border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+
+/* Site-styled mode (.cs-styled) — crisp paper + indigo site palette */
+.clean-slide.cs-styled{background:radial-gradient(62% 72% at 6% 4%,rgba(88,70,202,.08),transparent 62%),linear-gradient(180deg,#FFFFFF 0%,#F8F9FE 100%)}
+.clean-slide.cs-styled .cs-title{color:#181F38;letter-spacing:-0.025em}
+.clean-slide.cs-styled .cs-sub{color:#5846CA}
+.clean-slide.cs-styled.cs-lec1 li::before,.clean-slide.cs-styled.cs-lec2 li::before{background:#5846CA}
+.clean-slide.cs-styled.cs-l11-nested ul ul li::before{background:none;color:#5846CA}
+.clean-slide.cs-styled .cs-inner code{background:#F2F1FF;border-color:#CFC9F8;color:#3A2EA0}
+.clean-slide.cs-styled .cs-tbl thead th{background:#EFEDFF;color:#231B6B;border-color:#D4D0F5}
+.clean-slide.cs-styled .cs-tbl tbody td{border-color:#E4E7F4}
+.clean-slide.cs-styled .cs-iso-tbl{background:#FFFFFF;border:0.1cqi solid #D8DCEF}
+.clean-slide.cs-styled .cs-iso-tbl th{background:#5846CA;color:#FFFFFF}
+.clean-slide.cs-styled .cs-iso-tbl td{color:#1F2540;border-bottom-color:#E4E7F4}
+.clean-slide.cs-styled .cs-carbon-bg{background:#EEF0FB;border:0.1cqi solid #D8DCEF;border-radius:0.8cqi}
+.clean-slide.cs-styled .cs-carbon{background:#1D2238;box-shadow:0 1.2cqi 2.8cqi rgba(30,36,68,.22)}
+.clean-slide.cs-styled .cs-del-box{background:#1D2238;border-radius:0.6cqi;color:#F8FAFC!important}
+.clean-slide.cs-styled .cs-l4-div-quote{background:#F3F1FF;border-left:0.25cqi solid #5846CA}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-h1{color:#181F38;letter-spacing:-0.03em}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-h2{color:#5846CA}
+.clean-slide.cs-styled.cs-l11-title .cs-l11-author{color:#64748B}
+.clean-slide.cs-styled .cs-l11-card{background:#F7F6FF;border:0.1cqi solid #DCD8F8;border-left:0.28cqi solid #5846CA;border-radius:0.5cqi;color:#232842}
+.clean-slide.cs-styled .cs-l11-card p,.clean-slide.cs-styled .cs-l11-card li,.clean-slide.cs-styled .cs-l11-card i,.clean-slide.cs-styled .cs-l11-card em,.clean-slide.cs-styled .cs-l11-card b,.clean-slide.cs-styled .cs-l11-card strong{color:#232842!important}
+.clean-slide.cs-styled .cs-l11-card .cs-l11-cap{color:#4A3AC0!important;font-weight:700}
+.clean-slide.cs-styled .cs-l9-exp mark{background:#E8E5FF;color:#231B6B}
 
 /* Light-theme styles for Focus, Cheatsheet, Sprint, Match, Detective & shortcuts */
 .focus-btn.on{border-color:#8b7ce8;color:#4a3bc4;background:#efecff}
@@ -3625,11 +3674,12 @@ END LOOP;`)},
 function getCleanSlide(n,page){
  return CLEAN_SLIDES[n+':'+page]||null
 }
-function renderCleanSlide(s,n,page){
+function renderCleanSlide(s,n,page,styled){
  const inner=s.html
   ?s.html
   :(s.title?'<div class="cs-title">'+s.title+'</div>':'')+(s.sub?'<div class="cs-sub">'+s.sub+'</div>':'')+(s.body?'<div class="cs-body">'+s.body+'</div>':'')
- return '<div class="clean-slide '+(s.cls||'')+'" aria-label="Чистый слайд '+n+'.'+page+'"><div class="cs-inner">'+inner+'</div></div>'
+ const extra=styled?' cs-styled':''
+ return '<div class="clean-slide '+(s.cls||'')+extra+'" aria-label="'+(styled?'Слайд в стиле сайта ':'Чистый слайд ')+n+'.'+page+'"><div class="cs-inner">'+inner+'</div></div>'
 }
 
 // Source line numbers stay stable so links, excerpts and search point to the same text.
@@ -3776,7 +3826,7 @@ const slideText=JSON.parse(RAW.slideindex)
 let slideMode='photo'
 try{slideMode=localStorage.getItem('db-prep-slide-mode')||'photo'}catch{}
 function setSlideMode(mode,page){
- slideMode=mode==='clean'?'clean':'photo'
+ slideMode=mode==='styled'?'styled':mode==='clean'?'clean':'photo'
  try{localStorage.setItem('db-prep-slide-mode',slideMode)}catch{}
  showSlide(page)
 }
@@ -3784,16 +3834,18 @@ function slidePanel(n,page){
  const deck=A.slides[n-1]
  if(!deck[page-1])page=1
  const clean=getCleanSlide(n,page)
- const useClean=!!(clean&&slideMode==='clean')
+ const useClean=!!(clean&&(slideMode==='clean'||slideMode==='styled'))
+ const useStyled=!!(clean&&slideMode==='styled')
  const prev=btn('slide:'+(page-1),icon('ArrowLeft'),'btn','','aria-label="Предыдущий слайд" '+(page===1?'disabled':''))
  const next=btn('slide:'+(page+1),icon('ArrowRight'),'btn','','aria-label="Следующий слайд" '+(page===deck.length?'disabled':''))
  const pick='<select id="slidepick" aria-label="Номер слайда">'+deck.map((_,j)=>'<option value="'+(j+1)+'" '+(j+1===page?'selected':'')+'>Слайд '+(j+1)+' из '+deck.length+'</option>').join('')+'</select>'
  const toggle='<div class="slide-mode" role="group" aria-label="Вид слайда">'+
   btn('slidemode:photo:'+page,'Фото с лекции','chip'+(useClean?'':' sel'),'','')+
-  btn('slidemode:clean:'+page,'Чистый слайд','chip'+(useClean?' sel':''),'',clean?'':'disabled title="Для этого слайда чистая версия ещё не готова"')+
+  btn('slidemode:clean:'+page,'Чистый слайд','chip'+(useClean&&!useStyled?' sel':''),'',clean?'':'disabled title="Для этого слайда чистая версия ещё не готова"')+
+  btn('slidemode:styled:'+page,'Стиль сайта','chip'+(useStyled?' sel':''),'',clean?'':'disabled title="Для этого слайда версия ещё не готова"')+
  '</div>'
  const body=useClean
-  ?'<div class="photo clean-frame">'+renderCleanSlide(clean,n,page)+'</div>'
+  ?'<div class="photo clean-frame">'+renderCleanSlide(clean,n,page,useStyled)+'</div>'
   :'<button data-act="zoom" class="photo" aria-label="Увеличить слайд"><img alt="Лекция '+n+', слайд '+page+'" src="data:image/webp;base64,'+deck[page-1]+'"></button>'
  return '<div class="slidebar">'+prev+pick+next+'</div>'+body+'<div class="split slide-foot">'+toggle+'<div class="row" style="gap:14px">'+btn('zoom','Увеличить','textlink','Search')+ext(ghPdf(n),'Оригинал PDF')+'</div></div>'
 }
