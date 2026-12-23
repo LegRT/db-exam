@@ -609,6 +609,15 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .clean-slide .cs-l7-tx{font:600 1.85cqi/1.45 var(--mono);color:#181818}
 .clean-slide .cs-l7-tx b{display:inline-block;width:3.8cqi;color:#111}
 .clean-slide .cs-l7-txid{display:inline-block;border:0.16cqi solid #181818;border-radius:999px;padding:0.15cqi 1.2cqi;font-size:1.45cqi;margin-bottom:0.6cqi}
+.clean-slide .cs-l9-pt{display:flex;justify-content:flex-end;margin-top:0.6cqi}
+.clean-slide .cs-l9-mini{width:46%;height:auto;display:block}
+.clean-slide .cs-l9-top-diag{position:absolute;top:-30%;right:0;width:34%}
+.clean-slide .cs-l9-hist{width:100%;height:auto;display:block}
+.clean-slide .cs-l9-bot-diag{width:64%;max-height:24cqi;display:block;margin:0.4cqi auto 0}
+.clean-slide .cs-l9-plans .cs-body{top:38%;left:4.5%;right:4.5%}
+.clean-slide .cs-l9-2col{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqi;align-items:start}
+.clean-slide .cs-l9-exp{font-size:0.95cqi;line-height:1.48;color:#181818}
+.clean-slide .cs-l9-exp mark{background:#E5E7EB;color:#111;padding:0 0.25cqi;border-radius:0.2cqi}
 .slide-foot{align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .slide-mode{display:flex;gap:6px;flex-wrap:wrap}
 .slide-mode .chip:disabled{opacity:.38;cursor:not-allowed}
