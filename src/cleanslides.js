@@ -1,5 +1,168 @@
 // Crisp 1:1 HTML/CSS recreations of original lecture slides (16:9, container-scaled with cqi).
 // Keys use "<lectureNumber>:<slideNumber>", matching A.slides[n-1][page-1].
+const btreeSvg=(hi=false)=>{
+ const o='#F97316',w='#FFFFFF',s='#222222'
+ const pill=(x,y,t,bg=w,tw=46,col=s)=>`<rect x="${x}" y="${y}" width="${tw}" height="32" rx="7" fill="${bg}" stroke="${s}" stroke-width="1.5"/><text x="${x+tw/2}" y="${y+21}" font-size="13" text-anchor="middle" fill="${bg===w?col:'#FFFFFF'}" font-weight="${bg===w?500:700}">${t}</text>`
+ const lbox=(x,y,items,hiSet=[])=>`<rect x="${x}" y="${y}" width="58" height="${items.length*38+14}" fill="#fff" stroke="${s}" stroke-width="1.3"/>`+items.map((t,i)=>pill(x+6,y+8+i*38,t,hiSet.includes(t)?o:w,46)).join('')
+ return `<svg viewBox="0 0 820 360" class="cs-l6-svg" aria-label="B-tree airports">
+  <defs><marker id="ba${hi?1:0}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L7,4 L0,7" fill="none" stroke="${s}" stroke-width="1.3"/></marker>
+  <marker id="bo${hi?1:0}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="none" stroke="${o}" stroke-width="1.6"/></marker></defs>
+  <rect x="352" y="16" width="114" height="48" fill="#fff" stroke="${s}" stroke-width="1.4"/>
+  ${pill(359,24,hi?'':'AER',hi?o:w,46)}${pill(413,24,'OVB',w,46)}
+  <rect x="134" y="114" width="166" height="48" fill="#fff" stroke="${s}" stroke-width="1.4"/>
+  ${pill(141,122,hi?'':'AER',w,46)}${pill(194,122,'DME',w,46)}${pill(247,122,'KZN',hi?o:w,46)}
+  <rect x="520" y="114" width="166" height="48" fill="#fff" stroke="${s}" stroke-width="1.4"/>
+  ${pill(527,122,hi?'':'OVB',w,46)}${pill(580,122,'ROV',w,46)}${pill(633,122,'SVO',w,46)}
+  <path d="M382,56 C382,92 217,76 217,114" fill="none" stroke="${hi?o:s}" stroke-width="${hi?2.6:1.3}" marker-end="url(#${hi?'bo1':'ba0'})"/>
+  <path d="M436,56 C436,92 603,76 603,114" fill="none" stroke="${s}" stroke-width="1.3" marker-end="url(#ba0)"/>
+  ${lbox(52,208,['AER','BZK'])}
+  ${lbox(188,208,['DME','HMA','KJA'])}
+  ${lbox(324,208,['KZN','LED','NUX'],hi?['LED','NUX']:[])}
+  ${lbox(460,208,['OVB','OVS','PEE'],hi?['OVB','OVS','PEE']:[])}
+  ${lbox(596,208,['ROV','SGC'],hi?['ROV']:[])}
+  ${lbox(732,208,['SVO','SVX','VKO'])}
+  <path d="M164,154 C164,185 81,175 81,208" fill="none" stroke="${s}" stroke-width="1.3" marker-end="url(#ba0)"/>
+  <path d="M217,154 L217,208" fill="none" stroke="${s}" stroke-width="1.3" marker-end="url(#ba0)"/>
+  <path d="M270,154 C270,185 353,175 353,208" fill="none" stroke="${hi?o:s}" stroke-width="${hi?2.6:1.3}" marker-end="url(#${hi?'bo1':'ba0'})"/>
+  <path d="M550,154 C550,185 489,175 489,208" fill="none" stroke="${s}" stroke-width="1.3" marker-end="url(#ba0)"/>
+  <path d="M603,154 L625,208" fill="none" stroke="${s}" stroke-width="1.3" marker-end="url(#ba0)"/>
+  <path d="M656,154 C656,185 761,175 761,208" fill="none" stroke="${s}" stroke-width="1.3" marker-end="url(#ba0)"/>
+  <line x1="110" y1="270" x2="188" y2="270" stroke="${s}" stroke-width="1.2" marker-start="url(#ba0)" marker-end="url(#ba0)"/>
+  <line x1="246" y1="270" x2="324" y2="270" stroke="${s}" stroke-width="1.2" marker-start="url(#ba0)" marker-end="url(#ba0)"/>
+  <line x1="382" y1="270" x2="460" y2="270" stroke="${hi?o:s}" stroke-width="${hi?2.4:1.2}" marker-end="url(#${hi?'bo1':'ba0'})"/>
+  <line x1="518" y1="270" x2="596" y2="270" stroke="${hi?o:s}" stroke-width="${hi?2.4:1.2}" marker-end="url(#${hi?'bo1':'ba0'})"/>
+  <line x1="654" y1="270" x2="732" y2="270" stroke="${s}" stroke-width="1.2" marker-start="url(#ba0)" marker-end="url(#ba0)"/>
+ </svg>`
+}
+const rtreeNode=(x,y,items,hi=[])=>`<rect x="${x}" y="${y}" width="${items.reduce((a,b)=>a+b.w+6,10)}" height="46" fill="#fff" stroke="#222" stroke-width="1.3"/>`+items.map((it,i)=>{const ox=x+6+items.slice(0,i).reduce((a,b)=>a+b.w+6,0);const bg=hi[i]||'#fff';return `<rect x="${ox}" y="${y+7}" width="${it.w}" height="32" rx="7" fill="${bg}" stroke="#222" stroke-width="1.4"/><text x="${ox+it.w/2}" y="${y+28}" font-size="13" text-anchor="middle" fill="${bg==='#fff'?'#222':'#fff'}" font-weight="${bg==='#fff'?500:700}">${it.t}</text>`}).join('')
+const knnSvg=(shaded=false)=>{
+ const o='#F97316',r='#DC2626'
+ const pts=[[0,0],[1,2],[3,1],[0,4],[3,3],[5,3],[8,5],[6,6],[8,9],[9,7]]
+ const gx=v=>42+v*24,gy=v=>238-v*24
+ return `<svg viewBox="0 0 880 310" class="cs-l6-svg" aria-label="k-NN R-tree">
+  <defs><marker id="ka${shaded?1:0}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="none" stroke="#222" stroke-width="1.3"/></marker>
+  <marker id="ko${shaded?1:0}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="none" stroke="${o}" stroke-width="1.6"/></marker></defs>
+  <g stroke="#B8D4C8" stroke-dasharray="2,2" stroke-width="0.9">${Array.from({length:10},(_,i)=>`<line x1="${gx(i)}" y1="${gy(0)}" x2="${gx(i)}" y2="${gy(9)}"/><line x1="${gx(0)}" y1="${gy(i)}" x2="${gx(9)}" y2="${gy(i)}"/>`).join('')}</g>
+  <g font-size="11" fill="#333" text-anchor="middle">${Array.from({length:10},(_,i)=>`<text x="${gx(i)}" y="260">${i}</text><text x="26" y="${gy(i)+4}">${i}</text>`).join('')}</g>
+  <rect x="${gx(0)}" y="${gy(4)}" width="${3*24}" height="${4*24}" fill="${shaded?'rgba(100,100,100,.12)':'none'}" stroke="#555" stroke-width="1.2"/>
+  <rect x="${gx(0)}" y="${gy(2)}" width="${3*24}" height="${2*24}" fill="${shaded?'rgba(100,100,100,.16)':'none'}" stroke="#666" stroke-width="1"/>
+  <rect x="${gx(0)}" y="${gy(4)}" width="${3*24}" height="${1*24}" fill="${shaded?'rgba(100,100,100,.2)':'none'}" stroke="#666" stroke-width="1"/>
+  <rect x="${gx(5)}" y="${gy(9)}" width="${4*24}" height="${6*24}" fill="${shaded?'rgba(100,100,100,.12)':'none'}" stroke="#555" stroke-width="1.2"/>
+  <rect x="${gx(5)}" y="${gy(5)}" width="${3*24}" height="${2*24}" fill="${shaded?'rgba(100,100,100,.16)':'none'}" stroke="#666" stroke-width="1"/>
+  <rect x="${gx(6)}" y="${gy(9)}" width="${3*24}" height="${3*24}" fill="${shaded?'rgba(100,100,100,.2)':'none'}" stroke="#666" stroke-width="1"/>
+  ${pts.map(([x,y],i)=>`<circle cx="${gx(x)}" cy="${gy(y)}" r="4.5" fill="${i===0?r:i>=5?o:'#EA580C'}" stroke="#222" stroke-width="1"/>`).join('')}
+  <circle cx="${gx(6)}" cy="${gy(8)}" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  ${rtreeNode(490,26,[{t:'0,0–3,4',w:72},{t:'5,3–9,9',w:72}],['#fff',o])}
+  <text x="466" y="54" font-size="13" fill="#222">5,0</text><text x="668" y="54" font-size="13" fill="#222">0,0</text>
+  ${rtreeNode(345,126,[{t:'0,0–3,2',w:72},{t:'0,3–3,4',w:72}])}
+  ${rtreeNode(640,126,[{t:'5,3–8,5',w:72},{t:'6,6–9,9',w:72}],[o,o])}
+  <text x="615" y="154" font-size="13" fill="#222">3,0</text><text x="815" y="154" font-size="13" fill="#222">0,0</text>
+  ${rtreeNode(305,222,[{t:'0,0',w:34},{t:'1,2',w:34},{t:'3,1',w:34}])}
+  ${rtreeNode(465,222,[{t:'0,4',w:34},{t:'3,3',w:34}])}
+  ${rtreeNode(595,222,[{t:'5,3',w:34},{t:'8,5',w:34}])}
+  ${rtreeNode(718,222,[{t:'6,6',w:34},{t:'8,9',w:34},{t:'9,7',w:34}],[r,r,r])}
+  <text x="616" y="290" font-size="12.5" text-anchor="middle" fill="#222">5,1</text><text x="656" y="290" font-size="12.5" text-anchor="middle" fill="#222">3,6</text>
+  <text x="740" y="290" font-size="12.5" text-anchor="middle" fill="#222">2,0</text><text x="780" y="290" font-size="12.5" text-anchor="middle" fill="#222">2,2</text><text x="820" y="290" font-size="12.5" text-anchor="middle" fill="#222">3,2</text>
+  <path d="M530,65 C530,98 424,90 424,126" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#ka${shaded?1:0})"/>
+  <path d="M608,65 C608,98 720,90 720,126" fill="none" stroke="${o}" stroke-width="2.4" marker-end="url(#ko${shaded?1:0})"/>
+  <path d="M385,165 C385,195 365,192 365,222" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#ka${shaded?1:0})"/>
+  <path d="M465,165 C465,195 505,192 505,222" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#ka${shaded?1:0})"/>
+  <path d="M680,165 C680,195 640,192 640,222" fill="none" stroke="${o}" stroke-width="2.2" marker-end="url(#ko${shaded?1:0})"/>
+  <path d="M760,165 C760,195 780,192 780,222" fill="none" stroke="${o}" stroke-width="2.2" marker-end="url(#ko${shaded?1:0})"/>
+ </svg>`
+}
+const rtreeSearchSvg=()=>{
+ const o='#F97316',r='#C2410C'
+ return `<svg viewBox="0 0 760 310" class="cs-l6-svg" aria-label="R-tree search">
+  <defs><marker id="ra0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="none" stroke="#222" stroke-width="1.3"/></marker>
+  <marker id="ro0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="none" stroke="${o}" stroke-width="1.6"/></marker></defs>
+  ${rtreeNode(296,26,[{t:'0,0–3,4',w:76},{t:'5,3–9,9',w:76}],[o,'#fff'])}
+  ${rtreeNode(130,126,[{t:'0,0–3,2',w:76},{t:'0,3–3,4',w:76}],[o,o])}
+  ${rtreeNode(468,126,[{t:'5,3–8,5',w:76},{t:'6,6–9,9',w:76}])}
+  ${rtreeNode(50,226,[{t:'0,0',w:38},{t:'1,2',w:38},{t:'3,1',w:38}],['#fff',r,'#fff'])}
+  ${rtreeNode(248,226,[{t:'0,4',w:38},{t:'3,3',w:38}],['#fff',o])}
+  ${rtreeNode(420,226,[{t:'5,3',w:38},{t:'8,5',w:38}])}
+  ${rtreeNode(560,226,[{t:'6,6',w:38},{t:'8,9',w:38},{t:'9,7',w:38}])}
+  <path d="M340,65 C340,98 214,90 214,126" fill="none" stroke="${o}" stroke-width="2.6" marker-end="url(#ro0)"/>
+  <path d="M418,65 C418,98 552,90 552,126" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#ra0)"/>
+  <path d="M174,165 C174,195 114,192 114,226" fill="none" stroke="${r}" stroke-width="2.4" marker-end="url(#ro0)"/>
+  <path d="M254,165 C254,195 294,192 294,226" fill="none" stroke="${o}" stroke-width="2.4" marker-end="url(#ro0)"/>
+  <path d="M510,165 C510,195 466,192 466,226" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#ra0)"/>
+  <path d="M590,165 C590,195 628,192 628,226" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#ra0)"/>
+ </svg>`
+}
+const sigTreeSvg=()=>`<svg viewBox="0 0 780 310" class="cs-l6-svg" aria-label="Signature tree">
+ <defs><marker id="sa0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="none" stroke="#222" stroke-width="1.3"/></marker></defs>
+ ${rtreeNode(296,20,[{t:'0011110',w:84},{t:'1111011',w:84}])}
+ ${rtreeNode(136,112,[{t:'0011110',w:84},{t:'0011100',w:84}])}
+ ${rtreeNode(456,112,[{t:'1001011',w:84},{t:'0110010',w:84}])}
+ <rect x="74" y="204" width="96" height="86" fill="#fff" stroke="#222" stroke-width="1.3"/>
+ ${`<rect x="80" y="211" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="122" y="232" font-size="13" text-anchor="middle">0011010</text>
+ <rect x="80" y="250" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="122" y="271" font-size="13" text-anchor="middle">0010110</text>`}
+ <rect x="234" y="204" width="96" height="86" fill="#fff" stroke="#222" stroke-width="1.3"/>
+ ${`<rect x="240" y="211" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="282" y="232" font-size="13" text-anchor="middle">0011100</text>
+ <rect x="240" y="250" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="282" y="271" font-size="13" text-anchor="middle">0010100</text>`}
+ <rect x="394" y="204" width="96" height="86" fill="#fff" stroke="#222" stroke-width="1.3"/>
+ ${`<rect x="400" y="211" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="442" y="232" font-size="13" text-anchor="middle">0000011</text>
+ <rect x="400" y="250" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="442" y="271" font-size="13" text-anchor="middle">1001010</text>`}
+ <rect x="554" y="204" width="186" height="86" fill="#fff" stroke="#222" stroke-width="1.3"/>
+ ${`<rect x="605" y="211" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="647" y="232" font-size="13" text-anchor="middle">0110000</text>
+ <rect x="560" y="250" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="602" y="271" font-size="13" text-anchor="middle">0110000</text>
+ <rect x="650" y="250" width="84" height="32" rx="7" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="692" y="271" font-size="13" text-anchor="middle">0100010</text>`}
+ <path d="M344,59 C344,88 228,82 228,112" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#sa0)"/>
+ <path d="M432,59 C432,88 548,82 548,112" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#sa0)"/>
+ <path d="M184,151 C184,178 122,174 122,204" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#sa0)"/>
+ <path d="M272,151 C272,178 282,174 282,204" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#sa0)"/>
+ <path d="M504,151 C504,178 442,174 442,204" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#sa0)"/>
+ <path d="M592,151 C592,178 647,174 647,204" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#sa0)"/>
+</svg>`
+const ginSvg=()=>`<svg viewBox="0 0 820 330" class="cs-l6-svg" aria-label="GIN index architecture">
+ <defs><marker id="ga" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7" fill="#222"/></marker></defs>
+ <rect x="520" y="14" width="110" height="28" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="575" y="33" font-size="11" text-anchor="middle">метастраница</text>
+ <rect x="140" y="54" width="510" height="150" fill="none" stroke="#222" stroke-width="1.3"/>
+ <text x="395" y="70" font-size="11" text-anchor="middle">дерево записей</text>
+ <rect x="350" y="76" width="90" height="26" fill="#fff" stroke="#222" stroke-width="1.2"/>
+ <rect x="240" y="120" width="84" height="24" fill="#fff" stroke="#222" stroke-width="1.2"/>
+ <rect x="353" y="120" width="84" height="24" fill="#fff" stroke="#222" stroke-width="1.2"/>
+ <rect x="466" y="120" width="84" height="24" fill="#fff" stroke="#222" stroke-width="1.2"/>
+ <line x1="324" y1="132" x2="353" y2="132" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="437" y1="132" x2="466" y2="132" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <rect x="150" y="164" width="92" height="28" fill="#39FF14" stroke="#222" stroke-width="1.2"/>
+ <rect x="260" y="164" width="92" height="28" fill="#39FF14" stroke="#222" stroke-width="1.2"/><text x="306" y="176" font-size="9" text-anchor="middle">список</text><text x="306" y="187" font-size="9" text-anchor="middle">идентификаторов</text>
+ <rect x="366" y="164" width="92" height="28" fill="#39FF14" stroke="#222" stroke-width="1.2"/>
+ <rect x="472" y="164" width="82" height="28" fill="#39FF14" stroke="#222" stroke-width="1.2"/><text x="513" y="176" font-size="9" text-anchor="middle">список</text><text x="513" y="187" font-size="9" text-anchor="middle">идентификаторов</text>
+ <rect x="564" y="164" width="78" height="28" fill="#39FF14" stroke="#222" stroke-width="1.2"/><text x="603" y="176" font-size="8.5" text-anchor="middle">список</text><text x="603" y="187" font-size="8.5" text-anchor="middle">идентификаторов</text>
+ <line x1="540" y1="42" x2="440" y2="86" stroke="#222" stroke-width="1.2" marker-end="url(#ga)"/>
+ <line x1="610" y1="42" x2="686" y2="86" stroke="#222" stroke-width="1.2" marker-end="url(#ga)"/>
+ <line x1="395" y1="102" x2="290" y2="120" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="395" y1="102" x2="395" y2="120" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="395" y1="102" x2="500" y2="120" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="270" y1="144" x2="205" y2="164" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="290" y1="144" x2="306" y2="164" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="395" y1="144" x2="412" y2="164" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="490" y1="144" x2="510" y2="164" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="526" y1="144" x2="594" y2="164" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <rect x="668" y="54" width="110" height="206" fill="none" stroke="#222" stroke-width="1.3"/>
+ <text x="723" y="68" font-size="9.5" text-anchor="middle">временный</text><text x="723" y="79" font-size="9.5" text-anchor="middle">список</text>
+ ${[86,128,170,212].map((y,i)=>`<rect x="684" y="${y}" width="78" height="24" fill="#FF1E1E" stroke="#222" stroke-width="1.1"/>${i<3?`<line x1="723" y1="${y+24}" x2="723" y2="${y+42}" stroke="#222" stroke-width="1.2" marker-end="url(#ga)"/>`:''}`).join('')}
+ <rect x="68" y="220" width="212" height="96" fill="none" stroke="#222" stroke-width="1.3"/><text x="174" y="236" font-size="9.5" text-anchor="middle">дерево идентификаторов</text>
+ <rect x="130" y="242" width="84" height="22" fill="#fff" stroke="#222" stroke-width="1.1"/>
+ <rect x="78" y="280" width="88" height="24" fill="#39FF14" stroke="#222" stroke-width="1.1"/><text x="122" y="291" font-size="8.5" text-anchor="middle">указатель</text><text x="122" y="300" font-size="8.5" text-anchor="middle">на данные</text>
+ <rect x="182" y="280" width="88" height="24" fill="#39FF14" stroke="#222" stroke-width="1.1"/><text x="226" y="291" font-size="8.5" text-anchor="middle">указатель</text><text x="226" y="300" font-size="8.5" text-anchor="middle">на данные</text>
+ <line x1="196" y1="192" x2="174" y2="242" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="170" y1="264" x2="132" y2="280" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="178" y1="264" x2="216" y2="280" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <rect x="296" y="220" width="110" height="58" fill="none" stroke="#222" stroke-width="1.3"/><text x="351" y="236" font-size="9.5" text-anchor="middle">дерево идентификаторов</text>
+ <rect x="308" y="244" width="86" height="24" fill="#39FF14" stroke="#222" stroke-width="1.1"/><text x="351" y="255" font-size="8.5" text-anchor="middle">указатель</text><text x="351" y="264" font-size="8.5" text-anchor="middle">на данные</text>
+ <line x1="406" y1="192" x2="360" y2="244" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <rect x="424" y="220" width="212" height="96" fill="none" stroke="#222" stroke-width="1.3"/><text x="530" y="236" font-size="9.5" text-anchor="middle">дерево идентификаторов</text>
+ <rect x="486" y="242" width="84" height="22" fill="#fff" stroke="#222" stroke-width="1.1"/>
+ <rect x="434" y="280" width="88" height="24" fill="#39FF14" stroke="#222" stroke-width="1.1"/><text x="478" y="291" font-size="8.5" text-anchor="middle">указатель</text><text x="478" y="300" font-size="8.5" text-anchor="middle">на данные</text>
+ <rect x="538" y="280" width="88" height="24" fill="#39FF14" stroke="#222" stroke-width="1.1"/><text x="582" y="291" font-size="8.5" text-anchor="middle">указатель</text><text x="582" y="300" font-size="8.5" text-anchor="middle">на данные</text>
+ <line x1="418" y1="192" x2="498" y2="242" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="524" y1="264" x2="486" y2="280" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+ <line x1="534" y1="264" x2="572" y2="280" stroke="#222" stroke-width="1.1" marker-end="url(#ga)"/>
+</svg>`
 const lec1=(t,items)=>({cls:'cs-lec1',title:t,body:'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'})
 const lec2=(t,sub,items)=>({cls:'cs-lec2',title:t,sub,body:'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'})
 const tbl=(head,rows,cls='',cap='')=>(cap?'<div class="cs-tcap">'+cap+'</div>':'')+'<table class="cs-tbl '+cls+'"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>{const rc=r._c?' class="'+r._c+'"':'';const cells=r._c?r.cells:r;return '<tr'+rc+'>'+cells.map(c=>typeof c==='object'?'<td class="'+c.c+'">'+c.t+'</td>':'<td>'+c+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>'
@@ -761,7 +924,91 @@ DELETE FROM [ ONLY ] <i>table_name</i> [ * ] [ [ AS ] <i>alias</i> ]
   'NO ACTION',
   'SET NULL',
   'SET DEFAULT'
- ])
+ ]),
+ '6:1':lec2('Индекс','Определение',[
+  'Объекты базы данных, предназначенные для ускорения поиска и выборки строк из таблицы, минимизируя количество данных, которые нужно просматривать.',
+  'Также индексы служат для поддержания некоторых ограничений целостности'
+ ]),
+ '6:2':lec2('Индекс','Как работает?',[
+  'Устанавливает соответствие между ключом (например, значением проиндексированного столбца) и строками таблицы, в которых этот ключ встречается. Строки идентифицируются с помощью TID (tuple id), который состоит из номера блока файла и позиции строки внутри блока.'
+ ]),
+ '6:3':lec2('Индекс','Увеличение затрат на запись',[
+  'При любой операции над проиндексированными данными — будь то вставка, удаление или обновление строк таблицы, — индексы, созданные для этой таблицы, должны быть перестроены, причем в рамках той же транзакции.'
+ ]),
+ '6:4':lec2('Индекс','Типы',[
+  'B-tree',
+  'Hash',
+  'GIN',
+  'GiST',
+  'BRIN'
+ ]),
+ '6:5':lec2('Индекс','Hash',[
+  'Единственная операция, которую поддерживает хеш-индекс, — поиск по условию равенства.',
+  'По мере увеличения количества индексируемых строк одна из корзин расщепляется на две.',
+  'Элементы корзин упорядочены по хеш-кодам ключей, подходящие идентификаторы эффективно находятся двоичным поиском.',
+  'До версии PostgreSQL 10 хеш-индексы не журналировались.'
+ ]),
+ '6:6':lec2('Индекс','Hash',[
+  'Кластеризация таблицы по хеш-индексу не предусмотрена',
+  'Поскольку хеш-функция не сохраняет отношение порядка, к хеш-индексу неприменимы свойства, касающиеся упорядоченности.',
+  'Хеш-индекс не может участвовать в сканировании только индекса, поскольку не сохраняет ключ индексации и требует перепроверки по таблице.',
+  'Хеш-индекс не работает с неопределенными значениями: операция «равно» не имеет смысла для NULL.',
+  'Поиск значений из массива нереализован.'
+ ]),
+ '6:7':{cls:'cs-lec2 cs-l6-diag',title:'Индекс',sub:'B-tree',body:btreeSvg(false)},
+ '6:8':lec2('Индекс','B-tree',[
+  'Они сбалансированы, то есть все листья находятся на одной глубине. Поэтому поиск любого значения занимает одинаковое время.',
+  'Они сильно ветвисты, то есть каждый узел содержит много элементов, часто сотни. За счет этого глубина B-деревьев получается небольшой даже для очень больших таблиц.',
+  'Данные в индексе упорядочены по возрастанию как между узлами, так и внутри каждого узла. Узлы одного уровня связаны между собой двунаправленным списком.'
+ ]),
+ '6:9':lec2('Индекс','B-tree',[
+  'Поиск по равенству',
+  'Поиск по неравенству',
+  'Поиск по диапазону',
+  'Поиск по префиксу',
+  'Оптимизация сортировки',
+  'Уникальность'
+ ]),
+ '6:10':lec2('Индекс','B-tree',[
+  'Дубликаты «схлопываются» в одну индексную запись, содержащую ключ и список табличных идентификаторов.',
+  'Уникальные индексы могут содержать дубликаты ключей из-за многоверсионности, поскольку индекс хранит ссылки на все версии табличных строк.'
+ ]),
+ '6:11':{cls:'cs-lec2 cs-l6-diag',title:'Индекс',sub:'B-tree',body:btreeSvg(true)},
+ '6:12':lec2('Индекс','GiST (Generalized Search Tree)',[
+  'Не конкретный тип индекса, а фреймворк, который позволяет создавать пользовательские реализации для различных видов данных.'
+ ]),
+ '6:13':lec2('Индекс','R-дерево',[
+  'Идея R-дерева состоит в том, что плоскость разбивается на прямоугольники, которые в сумме покрывают все индексируемые точки.',
+  'Индексная запись хранит ограничивающий прямоугольник, а предикат можно сформулировать так: точка лежит внутри данного ограничивающего прямоугольника.'
+ ]),
+ '6:14':lec2('Индекс','R-дерево',[
+  'Типичный запрос, ускоряемый индексом, получает все точки, входящие в заданную область.'
+ ]),
+ '6:15':{cls:'cs-lec2 cs-l6-diag',title:'Индекс',sub:'k-NN',body:knnSvg(false)},
+ '6:16':{cls:'cs-lec2 cs-l6-diag',title:'Индекс',sub:'R-дерево',body:rtreeSearchSvg()},
+ '6:17':{cls:'cs-lec2 cs-l6-diag',title:'Индекс',sub:'k-NN',body:knnSvg(true)},
+ '6:18':lec2('Индекс','RD-дерево для полнотекстового поиска',[
+  'выбрать из набора документов те, которые соответствуют поисковому запросу.',
+  'Для целей поиска документ приводится к специальному типу tsvector, который содержит лексемы и их позиции в документе.'
+ ]),
+ '6:19':lec2('Индекс','Полнотекстовый поиск',[
+  'Чтобы полнотекстовый поиск работал быстро, его нужно поддержать индексом. Поскольку индексируются не сами документы, а значения типа tsvector, есть два варианта: построить индекс по выражению, с приведением типа, или создать отдельный столбец типа tsvector и индексировать его.'
+ ]),
+ '6:20':lec2('Индекс','RD-дерево',[
+  'R-дерево как таковое не годится для индексации документов, поскольку к ним неприменимо понятие ограничивающего прямоугольника. Используется модификация этого подхода — RD-дерево (Russian Doll, матрешка).',
+  'Вместо ограничивающего прямоугольника это дерево использует ограничивающее множество, то есть множество, содержащее все элементы дочерних множеств.'
+ ]),
+ '6:21':lec2('Индекс','Сигнатурное дерево',[
+  'В ней используется фильтр Блума. Каждую лексему можно представить своей сигнатурой: битовой строкой определенной длины, в которой все биты равны нулю (сброшены), кроме одного, который равен единице (установлен). Номер установленного бита определяется значением хеш-функции от лексемы.'
+ ]),
+ '6:22':{cls:'cs-lec2 cs-l6-diag',title:'Индекс',sub:'Сигнатурное дерево',body:sigTreeSvg()},
+ '6:23':lec2('Индекс','GIN (Generalized Inverted Index)',[
+  'Тип индексной структуры, который предназначен для работы с коллекциями данных и для быстрого поиска по составным структурам. Он особенно эффективен для ситуаций, когда одно поле содержит множество значений.'
+ ]),
+ '6:24':lec2('Индекс','Аналогия',[
+  'предметный указатель в конце книги. В указателе собраны все важные термины, и для каждого приведен список страниц, на которых этот термин упоминается. Чтобы указателем было удобно пользоваться, он составляется по алфавиту, иначе в нем невозможно было бы быстро ориентироваться. Так и GIN полагается на то, что элементы составных значений можно упорядочить, и в качестве основной структуры использует b-tree'
+ ]),
+ '6:25':{cls:'cs-lec2 cs-l6-diag',title:'Индекс',sub:'GIN',body:ginSvg()}
 }
 function getCleanSlide(n,page){
  return CLEAN_SLIDES[n+':'+page]||null
