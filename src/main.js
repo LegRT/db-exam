@@ -196,7 +196,8 @@ document.addEventListener('click',e=>{
   break
  }
  case 'flappy':openFlappy();break
- case 'slide':showSlide(+param);pulseSwap($('#deck img')?.parentElement);break
+ case 'slide':showSlide(+param);pulseSwap($('#deck img, #deck .clean-slide')?.parentElement);break
+ case 'slidemode':{const [,m,p]=b.dataset.act.split(':');setSlideMode(m,+p);break}
  case 'zoom':zoomSlide();break
  case 'menu':$('#side').classList.toggle('open');break
  case 'search':searchModal();break
