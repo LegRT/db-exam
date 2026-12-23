@@ -481,7 +481,7 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
  font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Inter',Arial,sans-serif;
  color:#141414
 }
-.clean-slide .cs-inner p,.clean-slide .cs-inner li,.clean-slide .cs-inner pre,.clean-slide .cs-inner code{color:#181818}
+.clean-slide .cs-inner p,.clean-slide .cs-inner li,.clean-slide .cs-inner pre,.clean-slide .cs-inner code,.clean-slide .cs-inner b,.clean-slide .cs-inner strong,.clean-slide .cs-inner i,.clean-slide .cs-inner em,.clean-slide .cs-inner th,.clean-slide .cs-inner td{color:#181818}
 .clean-slide .cs-inner code{background:transparent;border-color:#C8C8C8}
 .clean-slide.cs-lec1 .cs-title{
  position:absolute;top:10.3%;left:5.5%;right:5.5%;margin:0;
