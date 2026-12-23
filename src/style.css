@@ -680,6 +680,50 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 #modal.zoomed-clean{width:min(1180px,94vw);padding:16px}
 .clean-zoom .clean-slide{border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 
+/* Dark-theme palette for clean slides (colors only — zero layout changes) */
+.photo.clean-frame{background:#121219;border-color:var(--stroke-2)}
+.clean-slide{background:#121219;color:#F0F0F6}
+.clean-slide .cs-inner{color:#F0F0F6}
+.clean-slide .cs-inner p,.clean-slide .cs-inner li,.clean-slide .cs-inner pre,.clean-slide .cs-inner code,.clean-slide .cs-inner b,.clean-slide .cs-inner strong,.clean-slide .cs-inner i,.clean-slide .cs-inner em,.clean-slide .cs-inner th,.clean-slide .cs-inner td{color:#E4E4EE}
+.clean-slide .cs-inner code{background:rgba(255,255,255,.04);border-color:#343444}
+.clean-slide.cs-lec1 .cs-title{color:#FAFAFC;-webkit-text-stroke-color:#FAFAFC}
+.clean-slide.cs-lec1 li,.clean-slide.cs-lec2 li,.clean-slide .cs-sql,.clean-slide .cs-pre,.clean-slide .cs-pre i{color:#E4E4EE}
+.clean-slide.cs-lec1 li::before,.clean-slide.cs-lec2 li::before{background:#D4D4E0}
+.clean-slide.cs-lec2 .cs-title{color:#FAFAFC}
+.clean-slide.cs-lec2 .cs-sub{color:#DCDCE8}
+.clean-slide .cs-l4-top-sql,.clean-slide .cs-l4-math,.clean-slide .cs-l4-sql-center,.clean-slide .cs-l4-sql,.clean-slide .cs-l4-div-note,.clean-slide .cs-l4-div-lead,.clean-slide .cs-l4-div-note b,.clean-slide .cs-l5-foot,.clean-slide .cs-l5-warn,.clean-slide .cs-l7-tx,.clean-slide .cs-l7-tx b,.clean-slide .cs-l9-exp{color:#DCDCE8}
+.clean-slide .cs-l4-div-note b{border-bottom-color:#3E3E50}
+.clean-slide .cs-l4-div-quote{background:#1D1D28;color:#F0F0F6}
+.clean-slide .cs-l4-div-note code{background:#181822;border-color:#383848;color:#E4E4EE}
+.clean-slide .cs-tbl,.clean-slide .cs-tbl th,.clean-slide .cs-tbl td{color:#E4E4EE;border-color:#323242}
+.clean-slide .cs-tbl thead th{background:#1D1D2A;color:#FAFAFC}
+.clean-slide .cs-tbl tbody td{background:#15151E}
+.clean-slide .cs-tbl caption{color:#C8C8D6}
+.clean-slide .cs-tbl tbody tr:hover td{color:#FAFAFC;background:#1B1B26}
+.clean-slide .cs-tbl tr.row-green td{background:rgba(52,211,153,.24);color:#ECFDF5}
+.clean-slide .cs-tbl tr.row-red td{background:rgba(248,113,113,.24);color:#FEF2F2}
+.clean-slide .cs-tbl td.cell-blue{background:rgba(139,92,246,.32);color:#F5F3FF}
+.clean-slide .cs-badge.bad{background:rgba(248,113,113,.26);color:#FECACA}
+.clean-slide .cs-badge.ok{background:rgba(52,211,153,.26);color:#A7F3D0}
+.clean-slide .cs-del-box{background:#242124;color:#F4F4F8!important}
+.clean-slide .cs-del-box i{color:#E2E2EC}
+.clean-slide .cs-iso-tbl{background:#2B2528;color:#F4F4F8}
+.clean-slide .cs-iso-tbl th{background:#3B3135;color:#FFFFFF}
+.clean-slide .cs-iso-tbl td{color:#EFEFF5;border-bottom-color:rgba(255,255,255,.12)}
+.clean-slide .cs-l7-txid{border-color:#9CA3AF;color:#FAFAFC}
+.clean-slide .cs-acl-tbl th,.clean-slide .cs-acl-tbl td,.clean-slide .cs-acl-tbl tbody tr:last-child td{border-color:#3B3B4D}
+.clean-slide .cs-carbon-bg{background:#1A1F2B}
+.clean-slide .cs-carbon{background:#252229;box-shadow:0 1.4cqi 3.2cqi rgba(0,0,0,.5)}
+.clean-slide .cs-carbon pre{color:#F4F4F8!important}
+.clean-slide .cs-carbon .ln{color:rgba(255,255,255,.42)}
+.clean-slide.cs-l11-title .cs-l11-h1{color:#E8DCDA}
+.clean-slide.cs-l11-title .cs-l11-h2,.clean-slide.cs-l11-title .cs-l11-author{color:#B8A8A5}
+.clean-slide .cs-l11-card{background:#463131;color:#F6F0F0}
+.clean-slide .cs-l11-card p,.clean-slide .cs-l11-card li,.clean-slide .cs-l11-card i,.clean-slide .cs-l11-card em,.clean-slide .cs-l11-card b,.clean-slide .cs-l11-card strong{color:#F6F0F0!important}
+.clean-slide.cs-l11-nested ul ul li::before{color:#D4D4E0}
+.clean-slide .cs-l9-exp mark{background:#2A2A38;color:#FFFFFF}
+.clean-slide svg{filter:invert(.89) hue-rotate(180deg)}
+
 /* Guides, Glossary & Tickets */
 .stack,.task .copy,.ticketChoice,.columns>*,.word>*,.guide>div,details,summary,.solution{min-width:0}
 .task .copy{flex:1}

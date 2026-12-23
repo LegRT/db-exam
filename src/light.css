@@ -78,3 +78,214 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 .theme-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--stroke);border-radius:10px;background:#f9faff;color:var(--muted);padding:7px 11px;font-size:12.5px;font-weight:650;white-space:nowrap}
 .theme-btn:hover{border-color:#b1a6ed;color:var(--pur);background:#f3f1ff}.theme-btn svg{width:15px;height:15px}
 @media(max-width:790px){.theme-btn span{display:none}.theme-btn{padding:7px}}
+
+/* Clean Slides (original white lecture look for light theme) */
+.photo.clean-frame{cursor:text;padding:0;overflow:hidden;border-radius:10px;border:1px solid var(--stroke-2);background:#FFFFFF}
+.clean-slide{
+ container-type:inline-size;
+ aspect-ratio:16/9;width:100%;background:#FFFFFF;color:#141414;
+ position:relative;overflow:hidden;text-align:left;user-select:text;box-sizing:border-box
+}
+.clean-slide .cs-inner{
+ position:relative;width:100%;height:100%;box-sizing:border-box;
+ font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Inter',Arial,sans-serif;
+ color:#141414
+}
+.clean-slide .cs-inner p,.clean-slide .cs-inner li,.clean-slide .cs-inner pre,.clean-slide .cs-inner code,.clean-slide .cs-inner b,.clean-slide .cs-inner strong,.clean-slide .cs-inner i,.clean-slide .cs-inner em,.clean-slide .cs-inner th,.clean-slide .cs-inner td{color:#181818}
+.clean-slide .cs-inner code{background:transparent;border-color:#C8C8C8}
+.clean-slide.cs-lec1 .cs-title{
+ position:absolute;top:10.3%;left:5.5%;right:5.5%;margin:0;
+ font-size:4.65cqi;font-weight:700;line-height:1.1;letter-spacing:-0.015em;
+ color:#232323;-webkit-text-stroke:0.06cqi #111111
+}
+.clean-slide.cs-lec1 .cs-body{
+ position:absolute;top:33.0%;left:5.65%;right:5.2%
+}
+.clean-slide.cs-lec1 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.55cqi}
+.clean-slide.cs-lec1 li{
+ position:relative;padding-left:2.25cqi;font-size:2.58cqi;line-height:1.18;
+ font-weight:400;color:#181818;letter-spacing:-0.005em
+}
+.clean-slide.cs-lec1 li::before{
+ content:'';position:absolute;left:0;top:0.46em;width:0.56cqi;height:0.56cqi;
+ border-radius:50%;background:#181818
+}
+.clean-slide.cs-lec2 .cs-title{
+ position:absolute;top:10.3%;left:5.5%;right:5.0%;margin:0;
+ font-size:4.35cqi;font-weight:800;line-height:1.08;letter-spacing:-0.02em;color:#0E0E0E
+}
+.clean-slide.cs-lec2 .cs-sub{
+ position:absolute;top:19.1%;left:5.5%;right:5.0%;margin:0;
+ font-size:2.38cqi;font-weight:700;line-height:1.15;color:#111111
+}
+.clean-slide.cs-lec2 .cs-body{
+ position:absolute;top:32.6%;left:5.6%;right:5.0%
+}
+.clean-slide.cs-lec2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.15cqi}
+.clean-slide.cs-lec2 li{
+ position:relative;padding-left:2.3cqi;font-size:2.45cqi;line-height:1.15;
+ font-weight:400;color:#141414;letter-spacing:-0.005em
+}
+.clean-slide.cs-lec2 li::before{
+ content:'';position:absolute;left:0;top:0.46em;width:0.52cqi;height:0.52cqi;
+ border-radius:50%;background:#141414
+}
+.clean-slide.cs-lec3-code .cs-body{top:28.5%;left:5.5%;right:4.5%}
+.clean-slide .cs-pre{
+ margin:0;padding:0;border:0;background:transparent;color:#141414;
+ font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+ font-size:1.58cqi;line-height:1.42;white-space:pre;overflow:visible
+}
+.clean-slide .cs-pre i{font-style:italic;color:#222222}
+.clean-slide.cs-lec3-from .cs-body{top:31.5%;left:5.6%;right:5.0%;display:flex;flex-direction:column;gap:5.4cqi}
+.clean-slide .cs-sql{
+ white-space:pre-line;font-size:2.45cqi;line-height:1.25;color:#141414;font-weight:400
+}
+.clean-slide.cs-lec3-join .cs-body{top:23.5%;left:3.2%;right:3.2%;bottom:2%}
+.clean-slide .cs-join-svg{width:100%;height:100%;display:block}
+.clean-slide.cs-l4-diag .cs-body{top:29%;left:5.6%;right:5.0%;bottom:5%;display:flex;flex-direction:column;justify-content:space-between}
+.clean-slide.cs-l4-diag li{font-size:2.05cqi;line-height:1.22}
+.clean-slide.cs-l4-compact .cs-body{top:26.5%}
+.clean-slide.cs-l4-compact li{font-size:1.78cqi;line-height:1.2}
+.clean-slide .cs-l4-top-sql{position:absolute;top:-11%;right:0;font:600 1.2cqi var(--mono);color:#222}
+.clean-slide .cs-l4-row{display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:center;gap:2cqi;margin:1cqi 0}
+.clean-slide .cs-l4-row-wide{grid-template-columns:1fr 1.1fr 1.35fr}
+.clean-slide .cs-l4-math{font-size:1.45cqi;color:#222;font-weight:500;text-align:center}
+.clean-slide .cs-l4-svg{width:100%;max-height:20cqi;display:block;margin:auto}
+.clean-slide .cs-l4-sq{max-width:19cqi}
+.clean-slide .cs-l4-venn{width:100%;max-width:16cqi;display:block;margin:auto}
+.clean-slide .cs-l4-stack{display:flex;flex-direction:column;align-items:center;gap:1cqi}
+.clean-slide .cs-l4-sql-center{text-align:center;font:600 1.45cqi var(--mono);color:#222}
+.clean-slide .cs-l4-sql{margin:0;padding:0;border:0;background:transparent;color:#222;font:600 1.25cqi/1.38 var(--mono);white-space:pre}
+.clean-slide .cs-l4-sql-sm{font-size:0.95cqi;line-height:1.35}
+.clean-slide .cs-l4-sql-br{align-self:flex-end;margin-top:0.5cqi;font-size:1.12cqi}
+.clean-slide .cs-l4-div-grid{display:grid;grid-template-columns:1.38fr 1.1fr 1.4fr;align-items:center;gap:1.3cqi}
+.clean-slide .cs-l4-div-note{font-size:0.74cqi;line-height:1.28;color:#333;padding:0.2cqi 0}
+.clean-slide .cs-l4-div-note b{display:block;font-size:1.38cqi;font-weight:700;color:#444;font-family:Georgia,serif;border-bottom:0.1cqi solid #B8B8B8;padding-bottom:0.25cqi;margin-bottom:0.45cqi}
+.clean-slide .cs-l4-div-lead{font-style:italic;margin-bottom:0.35cqi;color:#444}
+.clean-slide .cs-l4-div-quote{font-weight:700;font-style:italic;background:#F1F4F5;padding:0.45cqi 0.65cqi;margin-bottom:0.45cqi;color:#222;line-height:1.25}
+.clean-slide .cs-l4-div-note p{margin:0 0 0.35cqi}
+.clean-slide .cs-l4-div-note code{font:0.68cqi var(--mono);border:0.1cqi solid #C8C8C8;padding:0.3cqi 0.5cqi;color:#222;display:block;background:#FFFFFF;margin-top:0.3cqi}
+.clean-slide .cs-l4-join-head{position:absolute;top:-18%;right:0;display:flex;align-items:flex-end;gap:1.6cqi}
+.clean-slide .cs-l4-join-mini{width:24cqi;max-height:11cqi}
+/* Lecture 5: Normalization tables & DELETE syntax */
+.clean-slide.cs-l5 .cs-body{top:29.5%;left:5.2%;right:5.0%;bottom:4%;display:flex;flex-direction:column;gap:1.8cqi}
+.clean-slide.cs-l5-tight .cs-body{top:27.5%;left:3.6%;right:3.6%;gap:1.3cqi}
+.clean-slide.cs-l5-tight li{font-size:1.95cqi;line-height:1.18}
+.clean-slide.cs-l5-side .cs-body{top:31%;gap:0}
+.clean-slide.cs-l5-side li{font-size:1.95cqi;line-height:1.22}
+.clean-slide .cs-l5-top-tbl{position:absolute;top:-34%;right:0;width:36%}
+.clean-slide .cs-l5-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqi;margin:auto 0}
+.clean-slide .cs-l5-subtbl{align-self:center;margin-top:0.2cqi}
+.clean-slide .cs-l5-2{display:grid;grid-template-columns:1.35fr 1fr;gap:2.2cqi;align-items:center;margin:auto 0}
+.clean-slide .cs-l5-pair{display:flex;justify-content:center;align-items:center;gap:2.6cqi;margin:auto 0}
+.clean-slide .cs-l5-stack{display:flex;flex-direction:column;gap:1.6cqi;align-items:center}
+.clean-slide .cs-l5-3{display:flex;justify-content:center;align-items:flex-start;gap:1.1cqi;width:100%}
+.clean-slide .cs-tcap{font-size:1.05cqi;color:#444;text-align:center;margin-bottom:0.35cqi}
+.clean-slide .cs-tbl{border-collapse:collapse;width:100%;font-size:1.32cqi;color:#181818;background:#FFFFFF;table-layout:auto}
+.clean-slide .cs-tbl th,.clean-slide .cs-tbl td{border:0.1cqi solid #7A7A7A;padding:0.36cqi 0.52cqi;text-align:center;line-height:1.15;color:#181818;min-width:0;background:#FFFFFF}
+.clean-slide .cs-tbl tbody tr:hover td{background:#FFFFFF;color:#181818;box-shadow:none}
+.clean-slide .cs-tbl tbody tr:last-child td{border-bottom:0.1cqi solid #7A7A7A}
+.clean-slide .cs-tbl th{font-weight:700;background:#F3F4F6;white-space:nowrap}
+.clean-slide .cs-tbl.sm{font-size:1.08cqi}
+.clean-slide .cs-tbl.xs{font-size:0.82cqi;width:auto;margin:0 auto}
+.clean-slide .cs-tbl.xs th,.clean-slide .cs-tbl.xs td{padding:0.3cqi 0.4cqi}
+.clean-slide .cs-l5-3 .cs-tbl.xs{font-size:0.86cqi}
+.clean-slide .cs-l5-3 .cs-tbl.xs td{white-space:nowrap}
+.clean-slide .cs-tbl tr.row-green td{background:#A3DC6B}
+.clean-slide .cs-tbl tr.row-red td{background:#E8A5A5}
+.clean-slide .cs-tbl td.cell-blue{background:#B2A5F0}
+.clean-slide .cs-badge{display:inline-block;font-size:0.95cqi;font-weight:700;padding:0.15cqi 0.5cqi;border-radius:0.3cqi;margin:0 auto 0.45cqi;color:#181818}
+.clean-slide .cs-l5-3>div{text-align:center}
+.clean-slide .cs-badge.bad{background:#E8B3B3}
+.clean-slide .cs-badge.ok{background:#B6E36D}
+.clean-slide .cs-l5-foot{font-size:1.18cqi;line-height:1.25;color:#222;margin-top:0.4cqi}
+.clean-slide .cs-l5-foot ul{gap:0.35cqi;margin-top:0.3cqi;padding-left:1.6cqi}
+.clean-slide .cs-l5-foot li{font-size:1.12cqi;padding-left:1.3cqi}
+.clean-slide .cs-l5-warn{font-size:1.12cqi;color:#222;text-align:center;margin-top:0.4cqi}
+.clean-slide.cs-l5-del .cs-body{top:34%;left:5.2%;right:5.2%}
+.clean-slide .cs-del-box{
+ margin:0;padding:2.2cqi 2.4cqi;border:0;border-radius:0;background:#786E6C;
+ color:#FFFFFF!important;font:500 1.68cqi/1.55 'SF Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre
+}
+.clean-slide .cs-del-box i{font-style:italic;color:#FFFFFF}
+.clean-slide.cs-l6-diag .cs-body{top:27%;left:3.5%;right:3.5%;bottom:4%;display:flex;align-items:center;justify-content:center}
+.clean-slide .cs-l6-svg{width:100%;height:100%;display:block}
+.clean-slide.cs-l7-iso .cs-body{top:34%;left:4.2%;right:4.2%}
+.clean-slide .cs-iso-tbl{width:100%;border-collapse:collapse;background:#9A8C88;color:#FFFFFF;font-size:1.28cqi}
+.clean-slide .cs-iso-tbl th,.clean-slide .cs-iso-tbl td{padding:1.05cqi 1.0cqi;text-align:left;border:0;border-bottom:0.1cqi solid rgba(255,255,255,.22);color:#FFFFFF;white-space:nowrap}
+.clean-slide .cs-iso-tbl th{font-weight:700;background:#8A7B77}
+.clean-slide .cs-iso-tbl tr:last-child td{border-bottom:0}
+.clean-slide.cs-l7-board .cs-body{top:32%;left:5.6%;right:5.6%}
+.clean-slide .cs-l7-board-grid{display:grid;grid-template-columns:1.2fr 0.8fr;gap:5cqi;align-items:center}
+.clean-slide .cs-l7-tx{font:600 1.85cqi/1.45 var(--mono);color:#181818}
+.clean-slide .cs-l7-tx b{display:inline-block;width:3.8cqi;color:#111}
+.clean-slide .cs-l7-txid{display:inline-block;border:0.16cqi solid #181818;border-radius:999px;padding:0.15cqi 1.2cqi;font-size:1.45cqi;margin-bottom:0.6cqi}
+.clean-slide .cs-l9-pt{display:flex;justify-content:flex-end;margin-top:0.6cqi}
+.clean-slide .cs-l9-mini{width:46%;height:auto;display:block}
+.clean-slide .cs-l9-top-diag{position:absolute;top:-30%;right:0;width:34%}
+.clean-slide .cs-l9-hist{width:100%;height:auto;display:block}
+.clean-slide .cs-l9-bot-diag{width:64%;max-height:24cqi;display:block;margin:0.4cqi auto 0}
+.clean-slide.cs-l9-split .cs-body{top:31%;left:5.2%;right:4.5%}
+.clean-slide .cs-l9-2col-hist{display:grid;grid-template-columns:1.38fr 1fr;gap:2cqi;align-items:center}
+.clean-slide .cs-l9-2col-hist li{font-size:1.92cqi;line-height:1.22}
+.clean-slide .cs-l9-bot-fit{width:54%;max-height:18cqi;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.clean-slide .cs-l9-bot-fit .cs-l9-hist{width:100%;max-height:18cqi}
+.clean-slide.cs-l9-seq .cs-body{top:34%}
+.clean-slide .cs-l9-pages-wrap{position:absolute;top:-34%;right:-0.5%;width:27%}
+.clean-slide .cs-l9-pages{width:100%;height:auto;display:block}
+/* Lecture 10: Security, MAC, Carbon code cards */
+.clean-slide.cs-l10-hero .cs-sub{top:20%;font-size:2.95cqi;line-height:1.25;font-weight:700;color:#222}
+.clean-slide.cs-l10-acl .cs-body{top:28%;left:5.5%;right:5.5%;display:flex;justify-content:flex-end}
+.clean-slide .cs-l10-right{width:54%}
+.clean-slide .cs-acl-tbl{table-layout:fixed;width:100%}
+.clean-slide .cs-acl-tbl th,.clean-slide .cs-acl-tbl td{padding:1.65cqi 1.0cqi;font-size:1.45cqi;border:0.12cqi solid #6B7280}
+.clean-slide .cs-acl-tbl tbody tr:last-child td{border-bottom:0.12cqi solid #6B7280}
+.clean-slide .cs-l10-2col{display:grid;grid-template-columns:1fr 1fr;gap:3.2cqi}
+.clean-slide .cs-l10-2col li{font-size:1.95cqi;line-height:1.25}
+.clean-slide.cs-l10-code .cs-body{top:27%;left:5.5%;right:5.5%;bottom:6%;display:flex;align-items:center;justify-content:center}
+.clean-slide .cs-carbon-bg{width:100%;height:100%;background:#C9D6E5;display:flex;align-items:center;justify-content:center;padding:3cqi;box-sizing:border-box}
+.clean-slide .cs-carbon{width:100%;max-width:74cqi;background:#7B716B;border-radius:0.8cqi;padding:1.6cqi 2.2cqi 2cqi;box-shadow:0 1.4cqi 3.2cqi rgba(0,0,0,.22)}
+.clean-slide .cs-dots{display:flex;gap:0.75cqi;margin-bottom:1.2cqi}
+.clean-slide .cs-dots i{width:1.15cqi;height:1.15cqi;border-radius:50%;display:block}
+.clean-slide .cs-dots i:nth-child(1){background:#FF5F56}
+.clean-slide .cs-dots i:nth-child(2){background:#FFBD2E}
+.clean-slide .cs-dots i:nth-child(3){background:#27C93F}
+.clean-slide .cs-carbon pre{margin:0;padding:0;border:0;background:transparent;color:#FFFFFF!important;font:500 1.28cqi/1.48 'SF Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.clean-slide .cs-carbon .ln{display:inline-block;width:2.6cqi;color:rgba(255,255,255,.55);user-select:none}
+/* Lecture 11: Distributed DB, 2PC, BASE, CAP, PACELC */
+.clean-slide.cs-l11-title .cs-l11-h1{position:absolute;left:5.6%;top:35%;font-family:inherit;font-weight:700;font-size:5.4cqi;line-height:1.1;color:#5A4B47;letter-spacing:-0.015em}
+.clean-slide.cs-l11-title .cs-l11-h2{position:absolute;left:5.6%;top:49%;font-family:inherit;font-weight:500;font-size:2.6cqi;line-height:1.2;color:#6B5B57}
+.clean-slide.cs-l11-title .cs-l11-author{position:absolute;left:5.6%;bottom:6.5%;font-family:inherit;font-weight:400;font-size:1.9cqi;line-height:1.2;color:#6B5B57}
+.clean-slide.cs-l11-story .cs-title{font-size:3.15cqi;top:9.5%}
+.clean-slide.cs-l11-story .cs-body{top:20%;left:5.2%;right:5.2%;bottom:4.5%;display:flex;align-items:center}
+.clean-slide.cs-l11-story.no-title .cs-body{top:6%;bottom:6%}
+.clean-slide .cs-l11-card{width:100%;max-height:100%;background:#8E6B68;color:#FFFFFF;padding:1.8cqi 2.3cqi;font-family:inherit;font-size:1.24cqi;line-height:1.38;font-weight:400;box-sizing:border-box}
+.clean-slide .cs-l11-card.compact{padding:1.5cqi 2.0cqi;font-size:1.15cqi;line-height:1.32}
+.clean-slide .cs-l11-card.tight{padding:1.35cqi 1.95cqi;font-size:1.08cqi;line-height:1.29}
+.clean-slide .cs-l11-card p,.clean-slide .cs-l11-card li,.clean-slide .cs-l11-card i,.clean-slide .cs-l11-card em,.clean-slide .cs-l11-card b,.clean-slide .cs-l11-card strong{color:#FFFFFF!important;margin:0;padding:0;font-size:inherit;line-height:inherit;font-family:inherit}
+.clean-slide .cs-l11-card p+p{margin-top:0.7cqi}
+.clean-slide .cs-l11-card ul,.clean-slide .cs-l11-card ol{margin:0.45cqi 0 0.65cqi;padding-left:1.9cqi;display:flex;flex-direction:column;gap:0.32cqi}
+.clean-slide .cs-l11-card li{position:relative;padding-left:0}
+.clean-slide .cs-l11-card li::before{content:none}
+.clean-slide .cs-l11-card ul li{list-style:disc}
+.clean-slide .cs-l11-card ol li{list-style:decimal}
+.clean-slide .cs-l11-card .cs-l11-cap{font-size:1.0em;font-weight:500;opacity:1;margin-bottom:0.7cqi}
+.clean-slide .cs-l11-card .cs-l11-note{font-style:italic;margin:0.65cqi 0 0.4cqi;opacity:.96}
+.clean-slide .cs-l11-2card{display:grid;grid-template-columns:1.18fr 0.82fr;gap:2.6cqi;align-items:center;width:100%}
+.clean-slide .cs-l11-2card .cs-l11-card.tight{padding:1.2cqi 1.5cqi;font-size:0.9cqi;line-height:1.28}
+.clean-slide .cs-l11-2card .cs-l11-card.side{padding:1.0cqi 1.25cqi;font-size:0.76cqi;line-height:1.26}
+.clean-slide.cs-l11-nested .cs-title{font-size:3.5cqi;top:11.5%}
+.clean-slide.cs-l11-nested .cs-body{top:31%;left:18%;right:8%}
+.clean-slide.cs-l11-nested ul ul{margin-top:0.9cqi;gap:0.75cqi;padding-left:2.4cqi}
+.clean-slide.cs-l11-nested ul ul li{padding-left:1.85cqi}
+.clean-slide.cs-l11-nested ul ul li::before{content:'–';position:absolute;left:0;top:0;width:auto;height:auto;border-radius:0;background:none;color:#141414;font-weight:400}
+.clean-slide .cs-l9-plans .cs-body{top:38%;left:4.5%;right:4.5%}
+.clean-slide .cs-l9-2col{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqi;align-items:start}
+.clean-slide .cs-l9-exp{font-size:0.95cqi;line-height:1.48;color:#181818}
+.clean-slide .cs-l9-exp mark{background:#E5E7EB;color:#111;padding:0 0.25cqi;border-radius:0.2cqi}
+.slide-foot{align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.slide-mode{display:flex;gap:6px;flex-wrap:wrap}
+.slide-mode .chip:disabled{opacity:.38;cursor:not-allowed}
+#modal.zoomed-clean{width:min(1180px,94vw);padding:16px}
+.clean-zoom .clean-slide{border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.55)}

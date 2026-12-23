@@ -154,7 +154,7 @@ function slidePanel(n,page){
  const prev=btn('slide:'+(page-1),icon('ArrowLeft'),'btn','','aria-label="Предыдущий слайд" '+(page===1?'disabled':''))
  const next=btn('slide:'+(page+1),icon('ArrowRight'),'btn','','aria-label="Следующий слайд" '+(page===deck.length?'disabled':''))
  const pick='<select id="slidepick" aria-label="Номер слайда">'+deck.map((_,j)=>'<option value="'+(j+1)+'" '+(j+1===page?'selected':'')+'>Слайд '+(j+1)+' из '+deck.length+'</option>').join('')+'</select>'
- const toggle=isLight()?'':'<div class="slide-mode" role="group" aria-label="Вид слайда">'+
+ const toggle='<div class="slide-mode" role="group" aria-label="Вид слайда">'+
   btn('slidemode:photo:'+page,'Фото с лекции','chip'+(useClean?'':' sel'),'','')+
   btn('slidemode:clean:'+page,'Чистый слайд','chip'+(useClean?' sel':''),'',clean?'':'disabled title="Для этого слайда чистая версия ещё не готова"')+
  '</div>'
