@@ -55,17 +55,50 @@ function briefView(n){
  const [title,path,answer,probe,details]=briefs[n-1]
  return panel('<div class="eyebrow">Устный ответ · 60–90 секунд</div><h2>'+esc(title)+'</h2>'+flow(path.split(' → ').map((s,i)=>[pad(i+1),s]))+'<p class="desc">Закрой конспект и ответь по опорным словам. Затем сверь ответ и попробуй объяснить уточнение.</p>'+fold('Пример связного ответа','<p>'+esc(answer)+'</p>')+fold('Уточнение для тренировки','<b>'+esc(probe)+'</b>'+fold('Сверить ответ',callout(esc(details),'teal'))))
 }
+let confFilter='all'
+function readConf(){try{return JSON.parse(localStorage.getItem('db-prep-conf')||'{}')}catch{return {}}}
+function topicConf(id){const m=readConf();if(m[id])return m[id];return done('topic-'+id)?'good':''}
+function setConf(id,val){
+ const m=readConf(),cur=topicConf(id)
+ if(cur===val)delete m[id];else m[id]=val
+ try{localStorage.setItem('db-prep-conf',JSON.stringify(m))}catch{}
+ const next=topicConf(id)
+ if(confFilter!=='all'){
+  const y=window.scrollY;render();window.scrollTo(0,y);return
+ }
+ document.querySelectorAll(`[data-conf-card="${id}"]`).forEach(card=>{
+  card.dataset.conf=next
+  card.querySelectorAll('[data-conf-dot]').forEach(d=>d.classList.toggle('on',d.dataset.confDot===next))
+ })
+ const bar=document.querySelector('.conf-bar')
+ if(bar)bar.outerHTML=confBar()
+}
+function confDots(id){
+ const c=topicConf(id)
+ const dot=(v,lbl)=>`<button type="button" class="tl-dot ${v}${c===v?' on':''}" data-act="confset:${id}:${v}" data-conf-dot="${v}" title="${lbl}" aria-label="Тема ${id}: ${lbl}"></button>`
+ return `<span class="tl" role="group" aria-label="Готовность по теме ${id}">${dot('weak','Слабо')}${dot('mid','Сомневаюсь')}${dot('good','Уверен')}</span>`
+}
+function confBar(){
+ const counts={weak:0,mid:0,good:0}
+ topic.forEach(t=>{const c=topicConf(t.id);if(counts[c]!==undefined)counts[c]++})
+ const chip=(k,lbl,cnt)=>`<button type="button" class="chip conf-chip ${k}${confFilter===k?' sel':''}" data-act="conffilter:${k}">${k!=='all'?`<i class="tl-i ${k}" aria-hidden="true"></i>`:''}${lbl}${cnt!==null?' · '+cnt:''}</button>`
+ return `<div class="conf-bar" role="group" aria-label="Фильтр готовности тем">${chip('all','Все',topic.length)}${chip('weak','Слабо',counts.weak)}${chip('mid','Сомневаюсь',counts.mid)}${chip('good','Уверен',counts.good)}</div>`
+}
 function topicsView(){
- if(isLight())return lead('Темы экзамена',plural(practiceCards.length,'карточка','карточки','карточек')+'. Сначала читай формулировки из конспекта, затем разбирай пояснения и примеры. В каждой теме есть схема, пример из проекта и три вопроса с уточнениями.')+'<div class="grid cols3">'+topic.map(t=>link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span>${tag(done('topic-'+t.id)?'Изучено':'Тема '+pad(t.id),done('topic-'+t.id)?'mint':'gray')}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'panel indexcard')).join('')+'</div>'
+ const matchConf=id=>confFilter==='all'||topicConf(id)===confFilter
+ if(isLight()){
+  const list=topic.filter(t=>matchConf(t.id))
+  return lead('Темы экзамена',plural(practiceCards.length,'карточка','карточки','карточек')+'. Отмечай готовность точками в правом верхнем углу карточки.')+confBar()+'<div class="grid cols3">'+(list.map(t=>`<div class="panel indexcard conf-card" data-conf-card="${t.id}" data-conf="${topicConf(t.id)}">${link('topic/'+t.id,`<div class="split"><span class="icon">${icon(topicsIcon[t.id-1])}</span><span class="tl-spacer"></span></div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'conf-card-link')}${confDots(t.id)}</div>`).join('')||panel('<p class="muted">В этом фильтре пока нет тем.</p>'))+'</div>'
+ }
  const tiers=[
   ['01 · База и язык',[1,2,3]],
   ['02 · Проектирование и скорость',[4,5,7]],
   ['03 · Надёжность и масштаб',[6,9,8]],
   ['04 · Продвинутое',[10,11]]
  ]
- const node=k=>{const t=topic[k-1],ok=done('topic-'+t.id);return link('topic/'+t.id,`<div class="split"><span class="topic-neon">${pad(t.id)}</span>${ok?tag('Пройдено','mint'):''}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'panel indexcard skill-node'+(ok?' skill-done':''))}
- return lead('Карта тем',plural(practiceCards.length,'карточка','карточки','карточек')+'. Иди сверху вниз по уровням: от моделей и SQL к нормализации, индексам, транзакциям и распределённым системам.')+
- `<div class="skill-map">${tiers.map(([label,nums],i)=>`<section class="skill-tier"><div class="skill-tier-head"><span class="eyebrow">${label}</span><span class="sm muted">${nums.filter(k=>done('topic-'+k)).length} / ${nums.length}</span></div><div class="skill-row cols-${nums.length}">${nums.map(node).join('')}</div>${i<tiers.length-1?'<div class="skill-arrow" aria-hidden="true"><span></span></div>':''}</section>`).join('')}</div>`
+ const node=k=>{const t=topic[k-1],ok=done('topic-'+t.id);return `<div class="panel indexcard skill-node conf-card${ok?' skill-done':''}" data-conf-card="${t.id}" data-conf="${topicConf(t.id)}">${link('topic/'+t.id,`<div class="split"><span class="topic-neon">${pad(t.id)}</span><span class="tl-spacer"></span></div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="textlink">${plural(practiceCount(t.id),'карточка','карточки','карточек')} ${icon('ArrowRight')}</span>`,'conf-card-link')}${confDots(t.id)}</div>`}
+ return lead('Карта тем',plural(practiceCards.length,'карточка','карточки','карточек')+'. Иди сверху вниз по уровням и отмечай готовность точками в углу карточки.')+confBar()+
+ `<div class="skill-map">${tiers.map(([label,nums],i)=>{const vis=nums.filter(matchConf);if(!vis.length)return '';return `<section class="skill-tier"><div class="skill-tier-head"><span class="eyebrow">${label}</span><span class="sm muted">${vis.filter(k=>done('topic-'+k)).length} / ${vis.length}</span></div><div class="skill-row cols-${vis.length}">${vis.map(node).join('')}</div>${i<tiers.length-1?'<div class="skill-arrow" aria-hidden="true"><span></span></div>':''}</section>`}).join('')||panel('<p class="muted">В этом фильтре пока нет тем.</p>')}</div>`
 }
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
 function topicView(n){

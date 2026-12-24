@@ -2157,9 +2157,10 @@ END LOOP;`)},
 function getCleanSlide(n,page){
  return CLEAN_SLIDES[n+':'+page]||null
 }
-function renderCleanSlide(s,n,page){
+function renderCleanSlide(s,n,page,styled){
  const inner=s.html
   ?s.html
   :(s.title?'<div class="cs-title">'+s.title+'</div>':'')+(s.sub?'<div class="cs-sub">'+s.sub+'</div>':'')+(s.body?'<div class="cs-body">'+s.body+'</div>':'')
- return '<div class="clean-slide '+(s.cls||'')+'" aria-label="Чистый слайд '+n+'.'+page+'"><div class="cs-inner">'+inner+'</div></div>'
+ const extra=styled?' cs-styled':''
+ return '<div class="clean-slide '+(s.cls||'')+extra+'" aria-label="'+(styled?'Слайд в стиле сайта ':'Чистый слайд ')+n+'.'+page+'"><div class="cs-inner">'+inner+'</div></div>'
 }
