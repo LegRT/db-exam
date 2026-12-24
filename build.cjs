@@ -5,6 +5,26 @@ const data={}
 for(const file of fs.readdirSync('src').sort()){
  if(file.endsWith('.txt')||file.endsWith('.sql'))data[file.split('.')[0]]=src(file).trim()
 }
+// Keep the Markdown file authoritative. Only selected lines go into the offline build.
+const kbLines=read('10_KB.md').split('\n')
+data.kbQuotes={}
+function kbLine(n){
+ const line=kbLines[Number(n)-1]
+ if(!line?.trim())throw Error('Нет определения в 10_KB.md, строка '+n)
+ return line
+}
+for(const row of data.definitions.split('\n')){
+ const [,selection]=row.split('|')
+ if(!selection)continue
+ for(const n of selection.split(','))data.kbQuotes[n]=kbLine(n)
+}
+const kbUrl=data.sources.split('\n').find(s=>s.startsWith('kb|')).split('|')[2]
+data.knowledge=data.knowledge.replace(/^\{\{kb:([\d,]+)\}\}$/gm,(_,refs)=>{
+ const ns=refs.split(',')
+ const links=ns.map(n=>'[строка '+n+']('+kbUrl+'?plain=1#L'+n+')')
+ const label=Number(ns[0])>=682?'Из нового конспекта · Маятин':'Из нового конспекта'
+ return ['> **'+label+'** · '+links.join(' · '),...ns.map(kbLine)].join('\n')
+})
 const assets=JSON.parse(read('index.html').split('<script type="application/json" id="assets">')[1].split('</script>')[0])
 if(process.argv[2]==='--media'){
  const {slides,figures}=JSON.parse(read(process.argv[3]))

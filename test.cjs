@@ -10,7 +10,8 @@ stored.set(legacy+'-active','1');stored.set(legacy+'-owner','123')
 stored.set('db-prep-2026-v1',JSON.stringify({'note-global':{v:'Старая заметка',at:10}}))
 assert.doesNotMatch(program,/api\.github\.com|github_pat_|db-exam-progress|scheduleCloud|autoSync|rememberSync|id="githubToken"/)
 function el(q){return els[q]??={innerHTML:'',value:'',classList:{add(){},remove(){},contains(){return false}},style:{},scrollIntoView(){},textContent:q==='#assets'?packed:''}}
-const env={console,assert,listeners,retired,atob,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(type,fn){listeners[type]=fn}},localStorage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},indexedDB:{deleteDatabase(k){retired.push(k);return {set onsuccess(fn){fn()}}}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
+const kbSource=fs.readFileSync('10_KB.md','utf8').replaceAll('\r','').split('\n')
+const env={console,assert,kbSource,listeners,retired,atob,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(type,fn){listeners[type]=fn}},localStorage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},indexedDB:{deleteDatabase(k){retired.push(k);return {set onsuccess(fn){fn()}}}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
 const check=String.raw`
 ;(async()=>{
  assert.equal(get('note-global'),'Старая заметка')
@@ -101,6 +102,33 @@ const check=String.raw`
   }
  }
  assert.equal(pages.length,24)
+ assert(!RAW.knowledge.includes('{{kb:'))
+ assert.equal(definitions.size,26)
+ for(const c of cards.filter(c=>c.t===10||c.t===11&&!c.sourceOnly||c.id===158)){
+  const def=definitions.get(c.id)
+  assert(def,c.name)
+  const html=flashPanel(c,practiceSource(c))
+  if(def.rows.length){
+   assert(html.includes('Из нового конспекта'))
+   assert(!html.includes('Из конспекта к рубежке'))
+   for(const n of def.rows){
+    assert.equal(RAW.kbQuotes[n],kbSource[n-1])
+    assert(html.includes('10_KB.md?plain=1#L'+n+'"'))
+    for(const cell of kbSource[n-1].split('|').filter(s=>s.trim()))assert(html.includes(inlineText(cell.trim())))
+   }
+  }else{
+   assert(html.includes('По материалам ')&&html.includes(esc(def.ru)))
+   assert(def.quote&&html.includes(esc(def.quote)))
+  }
+  for(const key of def.keys)assert(html.includes(resource(key)[1]))
+ }
+ for(const [,n] of pages[21].matchAll(/10_KB\.md\?plain=1#L(\d+)">строка /g)){
+  assert(pages[21].includes(inlineText(kbSource[n-1])),n)
+ }
+ assert(pages[21].includes('10_KB.md?plain=1#L28"'))
+ assert.match(pages[21],/ex:facultyIT/)
+ assert.match(flashPanel(cards[139]),/Маятин · дополнительно/)
+ assert.match(flashPanel(cards[158]),/По материалам NIST/)
  for(const s of supplements){
   assert(topicView(s.t).includes('href="#theory/'+s.book+'"'))
   assert(pages[s.book-1].includes('href="#cards/'+s.t+'"'))
@@ -230,9 +258,23 @@ async function main(){
  })
  try{
   const {ready,version}=await ask({init:fixtures});assert(ready)
+  const kbSQL=[...kbSource.join('\n').matchAll(/```sql\n([\s\S]+?)```/g)].map(m=>m[1])
+  assert.equal(kbSQL.length,3)
+  const kbTest=await ask({sql:`BEGIN;
+   CREATE TEMP TABLE students(student_id int, name text, group_id text, birth_date date);
+   CREATE TEMP TABLE groups(group_id text, faculty text);
+   CREATE TEMP TABLE enrollments(student_id int, course text);
+   INSERT INTO students VALUES (42,'Аня','К1234',(current_date - interval '20 years')::date);
+   INSERT INTO groups VALUES ('К1234','ИТ');
+   INSERT INTO enrollments VALUES (42,'Python');
+   ${kbSQL.join('\n')}
+   ROLLBACK;`})
+  assert.deepEqual(kbTest.result.flatMap(r=>r.rows),[['Аня','ИТ'],['Аня'],['20']])
   for(const l of scenarios){
    const {test,result}=await ask({sql:l.answer,ref:l.demo?null:l.answer})
    if(!l.demo)assert(test,l.name)
+   if(l.id===21)assert.deepEqual(result.flatMap(r=>r.rows),[[11,900,910],[3010],[3000],[3010]])
+   if(l.id===22)assert.deepEqual(result.flatMap(r=>r.rows),[['105.00'],['paid']])
    if(l.id===56)assert.deepEqual(result[0].rows[0].filter((x,i)=>i%2===1),['jsonb','text'])
    if(l.id===58)assert.deepEqual(result[0].rows,[[false,true]])
    if(l.id===59)assert.deepEqual(result[0].rows,[[11,'app',true],[13,'app',true]])
@@ -250,7 +292,7 @@ async function main(){
   await ask({sql:"update clients set name='x' where id=1;"})
   assert.equal((await ask({sql:ref,ref})).got.rows[0][1],'Ира')
   assert.equal((await ask({sql:ref})).result[0].rows[0][1],'x')
-  console.log('OK · PostgreSQL '+version+', 16 проверяемых задач, 7 экспериментов, 28 запросов из уроков и 11 запросов JSONB, отрицательные тесты')
+  console.log('OK · PostgreSQL '+version+', 3 запроса из билета 10, 16 проверяемых задач, 7 экспериментов, 28 запросов из уроков и 11 запросов JSONB, отрицательные тесты')
  }finally{await w.terminate()}
 }
 main().catch(e=>{console.error(e.message,e.stack?.slice(-700));process.exitCode=1})

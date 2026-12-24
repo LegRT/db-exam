@@ -36,7 +36,13 @@ pglite|Как работает PGlite|https://pglite.dev/docs/about
 study|Dunlosky и др. · обзор приёмов учёбы|https://doi.org/10.1177/1529100612453266
 active|Agarwal и др. · извлечение из памяти|https://pdf.poojaagarwal.com/Agarwal_et_al_2021_EDPR.pdf
 space|Метаанализ распределённой практики|https://pmc.ncbi.nlm.nih.gov/articles/PMC12189222/
-kb|Билет 10 · два разбора баз знаний|https://github.com/LegRT/db-exam/blob/main/10_KB.md
+kb|Новый конспект · билет 10|https://github.com/LegRT/db-exam/blob/main/10_KB.md
 rag21|Лекция 21 · векторные базы и поиск контекста|https://github.com/A1bic/database_lectures/blob/main/lecture_21_Vector_Database_and_RAG/lecture_21_Vector_Database_and_RAG.pdf
 abac|NIST · атрибутное управление доступом|https://csrc.nist.gov/pubs/sp/800/162/upd2/final
 xproc|PostgreSQL · функции и процедуры|https://www.postgresql.org/docs/current/xproc.html
+rdfs|W3C · схема RDF|https://www.w3.org/TR/rdf-schema/
+embedding|Google · векторные представления|https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space
+hnsw|Малков и Яшунин · алгоритм HNSW|https://arxiv.org/abs/1603.09320
+rag|AWS · генерация с поиском контекста|https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html
+ragpaper|Льюис и соавторы · исходная работа о RAG|https://arxiv.org/abs/2005.11401
+rbac|NIST · ролевая модель доступа|https://csrc.nist.gov/glossary/term/role_based_access_control

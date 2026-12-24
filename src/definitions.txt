@@ -1,0 +1,26 @@
+97|28,30|logic
+98|649,650|logic
+99|547,564|logic
+100|150,128,194|owl
+101|284,366,409,454|rdf,rdfs,owl,sparql
+102|596,594|owl
+103||embedding,rag21,vector,hnsw|Векторное представление (embedding) — представление данных в виде вектора в пространстве вложений.|An embedding is a vector representation of data in embedding space.
+104||rag,ragpaper,rag21|Генерация с поиском контекста (RAG) — метод, при котором сведения из источников данных используют для повышения уместности и точности генерируемых ответов.|RAG is a technique that uses information from data sources to improve the relevancy and accuracy of generated responses.
+105||xproc,sql-createfunction,xfunc-volatility|Функцию вызывают как часть запроса или команды изменения данных. Процедуру вызывают отдельно командой CALL.|While a function is called as part of a query or DML command, a procedure is called in isolation using the CALL command.
+106||sql-call,xproc,sql-createprocedure,plpgsql-transactions|Хранимая процедура (stored procedure) — подпрограмма, которую вызывают отдельной командой CALL. У неё нет предложения RETURNS. При наличии выходных параметров CALL возвращает строку с их значениями.|If the procedure has any output parameters, then a result row will be returned, containing the values of those parameters.
+107||sql-createprocedure,sql-createfunction,xfunc-overload|Входной параметр (IN) передаёт значение в подпрограмму, выходной (OUT) возвращает результат, INOUT совмещает обе роли. Подпрограммы с одним именем и различными типами входных аргументов можно объявлять в одной схеме. Это называется перегрузкой.|However, procedures and functions of different argument types can share a name (this is called overloading).
+108||xfunc-volatility|Категория изменчивости — гарантия функции для оптимизатора. При одинаковых аргументах VOLATILE допускает разные результаты даже в одной команде, STABLE гарантирует один результат в пределах команды, IMMUTABLE — во всех вызовах.|The volatility category is a promise to the optimizer about the behavior of the function:
+109||plpgsql-overview,plpgsql-structure,plpgsql-declarations,plpgsql-control-structures|PL/pgSQL — загружаемый процедурный язык для PostgreSQL. В блоке можно объявить переменные, выполнить SQL-команды и обработать исключения.|PL/pgSQL is a loadable procedural language for the PostgreSQL database system.
+110||plpgsql-statements|SELECT INTO STRICT требует ровно одну строку результата. После UPDATE признак FOUND показывает, затронуты ли строки, а GET DIAGNOSTICS с ROW_COUNT даёт их число.|If the STRICT option is specified, the command must return exactly one row or a run-time error will be reported
+111||sql-createfunction|По умолчанию функция работает с правами вызывающего (SECURITY INVOKER). В режиме SECURITY DEFINER действуют права текущего владельца функции.|SECURITY DEFINER specifies that the function is to be executed with the privileges of the user that owns it.
+112||trigger-definition,sql-createtrigger,plpgsql-trigger|Триггер (trigger) задаёт, какую функцию СУБД автоматически вызывает при выполнении операции определённого типа. Вызов возможен для каждой строки или один раз на оператор.|A trigger is a specification that the database should automatically execute a particular function whenever a certain type of operation is performed.
+113||plpgsql-trigger,sql-createtrigger|В построчном триггере NEW содержит новую строку при INSERT или UPDATE, а OLD — прежнюю при UPDATE или DELETE.|new database row for INSERT/UPDATE operations in row-level triggers.
+114||sql-createview|Обычное представление не материализуется физически. Запрос выполняется при обращении к представлению.|The view is not physically materialized. Instead, the query is run every time the view is referenced in a query.
+115||rules-materializedviews,sql-refreshmaterializedview|Материализованные представления используют систему правил PostgreSQL, как и обычные, и сохраняют результаты в табличном виде.|Materialized views in PostgreSQL use the rule system like views do, but persist the results in a table-like form.
+139|754,756|
+140|778,779,780,781|
+158||abac,rbac|Атрибутная модель управления доступом (ABAC) определяет разрешённые операции по правилам политики. Учитываются атрибуты субъекта, объекта, запрашиваемой операции и, если требуется, условия среды.|attributes associated with the subject, object, requested operations, and, in some cases, environment conditions
+159|30,32|logic
+160|454,507|sparql
+161||plpgsql-statements,sql-createfunction|Для строгой скалярной функции любой аргумент NULL означает результат NULL без вызова функции. В SELECT INTO STRICT проверяется число строк результата.|must return exactly one row
+162||sql-createtrigger,plpgsql-trigger|Для обычного столбца в UPDATE OF важен сам факт его указания в списке SET. Проверку изменения значения задают условием WHEN.|UPDATE ... SET x = x ... will fire a trigger on column x, even though the column's value did not change.

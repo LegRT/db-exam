@@ -90,14 +90,29 @@ function renderNotes(rows,start=1,prefix='n'){
 }
 // Supplement pages follow the original books. A +N reference opens section N in the topic's supplement.
 const supplements=[
- {t:10,title:'Базы знаний · от фактов к выводу',intro:'Факты, вывод и графы разобраны по дополнительному конспекту к билету 10. Векторный поиск и RAG — по презентации 21. Материал Маятина вынесен в конец для самостоятельного чтения.',text:RAW.knowledge,docs:['kb','rag21']},
- {t:11,title:'Подпрограммы и триггеры в PostgreSQL',intro:'Лекция 10 Мацнева и задачи 21–22. Правила PostgreSQL уточнены по документации. Представления разобраны отдельно в конце.',text:RAW.routines,docs:['xproc','plpgsql-statements','plpgsql-trigger','xfunc-volatility']},
- {t:8,title:'Атрибутная модель доступа (ABAC)',intro:'Дополнение к моделям доступа по руководству NIST. Пример с чтением карты пациента.',text:RAW.attributes,docs:['abac']}
+ {t:10,title:'Базы знаний · от фактов к выводу',intro:'Факты, вывод и графы — из нового конспекта к билету 10. Автор не подтверждает, что это точный перечень вопросов у Мацнева. Векторный поиск и RAG — по презентации 21. Материал Маятина вынесен в конец для самостоятельного чтения.',text:RAW.knowledge,docs:['kb','logic','rdf','rdfs','owl','sparql','rag21','embedding','vector','hnsw','rag','ragpaper']},
+ {t:11,title:'Подпрограммы и триггеры в PostgreSQL',intro:'Лекция 10 Мацнева и задачи 21–22. Правила PostgreSQL уточнены по документации. Представления разобраны отдельно в конце.',text:RAW.routines,docs:['xproc','sql-createprocedure','plpgsql-transactions','plpgsql-statements','plpgsql-trigger','xfunc-volatility','sql-createfunction','sql-createtrigger','sql-createview','sql-refreshmaterializedview']},
+ {t:8,title:'Атрибутная модель доступа (ABAC)',intro:'Дополнение к моделям доступа по руководству NIST. Пример с чтением карты пациента.',text:RAW.attributes,docs:['abac','rbac']}
 ].map(({text,...info},i)=>{
  const rows=text.split('\n')
  return {...info,rows,book:noteStarts.length+lectures.length+i+1,sections:rows.flatMap((s,j)=>s.startsWith('## ')?[j+1]:[])}
 })
 const supplementFor=t=>supplements.find(s=>s.t===t)
+const definitions=new Map(lines(RAW.definitions).map(([id,rows,keys,ru,quote])=>
+ [+id,{rows:rows?ids(rows):[],keys:keys?keys.split(','):[],ru,quote}]))
+function definitionPanel(c){
+ const {rows,keys,ru,quote}=definitions.get(c.id)
+ const title=rows.length
+  ?'Из нового конспекта'+(rows[0]>=682?' · Маятин · дополнительно':' · билет 10')
+  :'По материалам '+(docs[keys[0]]?docs[keys[0]][0].split(' · ')[0]:'PostgreSQL')+(practiceSource(c)?'':' · дополнительно')
+ const body=rows.length?rows.map(n=>{
+  const line=RAW.kbQuotes[n]
+  // A glossary row contains two separate cells. Preserve both verbatim.
+  const text=line.startsWith('|')?line.split('|').slice(1,-1).map(s=>inlineText(s.trim())).join(' — '):inlineText(line)
+  return '<p>'+text+' '+ext(docs.kb[1]+'?plain=1#L'+n,'Строка '+n,'textlink sm')+'</p>'
+ }).join(''):'<p>'+esc(ru)+'</p>'+(quote?fold('Фрагмент оригинала на английском','<p lang="en">'+esc(quote)+'</p>'):'')
+ return '<div class="excerpt reading"><label>'+esc(title)+'</label>'+body+(keys.length?linksFor(keys):'')+'</div>'
+}
 function practiceSource(c){
  const selection=c.source.split('@')[0]
  if(selection==='-'||selection.startsWith('g')||selection.startsWith('+'))return true
