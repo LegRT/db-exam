@@ -22,7 +22,7 @@ const check=String.raw`
  assert.match(home(1),/Резервная копия/)
  assert.match(home(1),/data-act="export"/)
  assert.match(home(1),/data-act="import"/)
- assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,158,134,38,64,11,36')
+ assert.deepEqual([topic.length,cards.length,oral.length,allLessons.length,labs.length,lectures.length,allSteps.length].join(','),'11,163,134,38,64,11,36')
  assert.equal(briefs.length,11)
  for(let row of briefs)assert.equal(row.length,5)
  assert.equal(new Set(allLessons.map(l=>l.url)).size,38)
@@ -36,7 +36,13 @@ const check=String.raw`
   }
  }
  assert.equal(notes.length,1134)
- assert.equal(practiceCards.length,139)
+ assert.equal(practiceCards.length,147)
+ assert.equal(cards[158].t,8)
+ assert(cards.slice(158).every(c=>practiceCards.includes(c)))
+ assert([139,140,114,115].every(i=>!practiceCards.includes(cards[i])))
+ assert.equal(cards[150].t,2)
+ assert.match(slidePanel(1,1),/Стиль сайта/)
+ assert.match(confBar(),/Сомневаюсь/)
  assert(practiceCards.every(c=>!flashPanel(c,true).includes('Маятин')))
  assert(practiceCards.includes(cards[6]))
  assert(!flashPanel(cards[6],true).includes('Сильная сущность'))
@@ -94,6 +100,24 @@ const check=String.raw`
    else assert(pages[n-1].includes('id="'+part+'"'),n+'/'+part)
   }
  }
+ assert.equal(pages.length,24)
+ for(const s of supplements){
+  assert(topicView(s.t).includes('href="#theory/'+s.book+'"'))
+  assert(pages[s.book-1].includes('href="#cards/'+s.t+'"'))
+  for(const n of s.sections)assert(pages[s.book-1].includes('id="a'+n+'"'))
+ }
+ assert.match(pages[21],/К1234/)
+ assert.match(pages[21],/Маятину/)
+ assert.match(pages[22],/NO_DATA_FOUND/)
+ assert.match(pages[23],/кардиологии/)
+ for(const c of cards.filter(c=>c.source.startsWith('+'))){
+  const card=flashPanel(c,true)
+  assert(card.includes('#theory/'+supplementFor(c.t).book+'/a'))
+  checkLinks(card)
+ }
+ findItems('ведомость открыта')
+ assert.match($('#hits').innerHTML,/#theory\/22\/a/)
+ checkLinks($('#hits').innerHTML)
  for(const page of pages)checkLinks(page)
  for(let i=1;i<=7;i++)checkLinks(home(i))
  checkLinks(bank(0))

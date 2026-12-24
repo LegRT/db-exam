@@ -135,6 +135,7 @@ function originalCard(c,training=false){
  const onlySource=training&&['20-21','82-83,149','898-900'].includes(c.source.split('@')[0])
  if(onlySource)return excerpt
  const extra=`<label>Пояснение</label><p>${esc(c.plain)}</p><div class="strict"><label>Подробнее</label><p>${esc(c.strict)}</p></div>${callout('<b>На практике</b><p>'+esc(c.ex)+'</p>','teal')}`
+ if(c.source.startsWith('+'))return extra+'<div class="wrap mt">'+excerpt+'</div>'
  return c.source.startsWith('-')?'<div class="wrap mb">'+tag('Дополнение тренажёра','gray')+excerpt+'</div>'+extra:excerpt+fold('Пояснение и пример тренажёра',extra)
 }
 const indicator=(val,total)=>`<div class="meter"><b style="width:${val/total*100}%"></b></div>`
