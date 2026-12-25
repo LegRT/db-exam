@@ -208,7 +208,7 @@ function theoryView(n){
  }
  const navLinks='<div class="split">'+(n>1?link('theory/'+(n-1),'Назад','textlink','ArrowLeft'):'')+(n<bookNames.length?link('theory/'+(n+1),esc(bookNames[n])+icon('ArrowRight'),'textlink'):'')+'</div>'
  return lead(esc(bookNames[n-1]),isNote?'Конспект по БД к рубежке 11.12 · @AlexBest11. Пометки преподавателей и вопросы сохранены.':esc(lectures[k-1][2]),isNote?'Конспект · '+pad(n)+' / 10':'Лекция '+pad(k)+' / 11 · A1bic/database_lectures')+
- '<div class="columns"><div class="stack"><div>'+pick+link('sources','Источники и уточнения','textlink','BookOpen')+'</div>'+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
+ '<div class="columns"><div class="stack"><div>'+pick+'<div class="row" style="gap:16px;flex-wrap:wrap">'+link('sources','Источники и уточнения','textlink','BookOpen')+'<button type="button" class="textlink" data-act="exportbook:'+n+'">'+dlIcon+'Скачать .md</button></div></div>'+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
 }
 function searchTheory(q,put){
  function scan(rows,url,label){

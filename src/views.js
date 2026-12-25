@@ -103,9 +103,23 @@ function topicsView(){
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
 const dlIcon='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
 function stripMdImgs(rows){return rows.filter(l=>!/^\s*!\[.*\]\(.*\)\s*$/.test(l)).join('\n').trim()}
+function demoteHeadings(md,by=2){return md.replace(/^(#{1,5}) /gm,(_,h)=>'#'.repeat(Math.min(6,h.length+by))+' ')}
+function triggerMdDownload(fname,md){
+ const blob=new Blob([md],{type:'text/markdown;charset=utf-8'})
+ const url=URL.createObjectURL(blob)
+ const a=document.createElement('a')
+ a.href=url;a.download=fname
+ document.body.appendChild(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),1500)
+ const kb=Math.max(1,Math.round(md.length/1024))
+ if(typeof toast==='function')toast(`Скачано: ${fname} (~${kb} КБ)`)
+}
+function slugifyMd(s,fallback){return String(s||fallback).toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||fallback}
 function buildTopicMarkdown(n){
  const t=topic[n-1]
  const out=[]
+ let sec=1
+ const h2=title=>{out.push(`## ${sec++}. ${title}`);out.push('')}
  const cleanHtml=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
  out.push(`# Тема ${pad(n)} · ${t.title}`)
  out.push('')
@@ -115,8 +129,7 @@ function buildTopicMarkdown(n){
  out.push('')
  const br=briefs[n-1]
  if(br){
-  out.push('## 1. Устный ответ (60–90 секунд)')
-  out.push('')
+  h2('Устный ответ (60–90 секунд)')
   out.push(`**${br[0]}**`)
   out.push(`- Опорный план: ${br[1]}`)
   out.push(`- Пример ответа: ${br[2]}`)
@@ -125,8 +138,7 @@ function buildTopicMarkdown(n){
   out.push('')
  }
  if(t.concepts?.length){
-  out.push(`## 2. Определения и карточки (${t.concepts.length})`)
-  out.push('')
+  h2(`Определения и карточки (${t.concepts.length})`)
   t.concepts.forEach((c,i)=>{
    out.push(`### ${i+1}. ${c.name}`)
    if(c.plain)out.push(`- **Просто:** ${c.plain}`)
@@ -136,8 +148,7 @@ function buildTopicMarkdown(n){
   })
  }
  if(t.project||t.trap){
-  out.push('## 3. Пример из проекта и ловушка')
-  out.push('')
+  h2('Пример из проекта и ловушка')
   if(t.project){
    out.push(`### ${t.project[0]}`)
    out.push(t.project[1])
@@ -151,8 +162,7 @@ function buildTopicMarkdown(n){
  }
  const rubezhka=oral.filter(q=>q.rubezhka&&q.t===n)
  if(t.questions?.length||rubezhka.length){
-  out.push('## 4. Вопросы с экзамена и рубежки')
-  out.push('')
+  h2('Вопросы с экзамена и рубежки')
   const dumpQ=(q,i)=>{
    out.push(`### ${i}. ${q.q}`)
    if(q.ans)out.push(`- **Ответ:** ${q.ans}`)
@@ -171,8 +181,7 @@ function buildTopicMarkdown(n){
  const chk=checkQuestions.filter(q=>q.t===n)
  const prc=cases.filter(q=>q.t===n)
  if(chk.length||prc.length){
-  out.push('## 5. Проверь себя и практические кейсы')
-  out.push('')
+  h2('Проверь себя и практические кейсы')
   chk.forEach((q,i)=>{
    out.push(`### Вопрос ${i+1}. ${q.q}`)
    if(q.ans)out.push(`- **Ответ:** ${q.ans}`)
@@ -189,8 +198,7 @@ function buildTopicMarkdown(n){
   })
  }
  if(t.labs?.length){
-  out.push('## 6. SQL-задачи по теме')
-  out.push('')
+  h2('SQL-задачи по теме')
   t.labs.forEach(k=>{
    const l=labs[k-1]
    if(!l)return
@@ -203,16 +211,14 @@ function buildTopicMarkdown(n){
  }
  const myNote=(get('note-'+n)||'').trim()
  if(myNote){
-  out.push('## 7. Моя заметка')
-  out.push('')
+  h2('Моя заметка')
   out.push(myNote)
   out.push('')
  }
  // Конспект к рубежке (точные фрагменты из notes по noteTopics)
  const nt=noteTopics[n-1]||[]
  if(nt.length){
-  out.push('## 8. Конспект к рубежке (релевантные разделы)')
-  out.push('')
+  h2('Конспект к рубежке (релевантные разделы)')
   const seen=new Set()
   nt.forEach(lineNo=>{
    const start=lineNo-1
@@ -226,42 +232,47 @@ function buildTopicMarkdown(n){
     seen.add(j)
     chunk.push(notes[j])
    }
-   const txt=stripMdImgs(chunk)
+   const txt=demoteHeadings(stripMdImgs(chunk),2)
    if(txt){out.push(txt);out.push('')}
   })
  }
- // Сводный конспект лекций (точные диапазоны t.ranges из manuscript)
- if(t.ranges?.length){
-  out.push('## 9. Фрагменты сводного конспекта лекций')
-  out.push('')
-  t.ranges.forEach(r=>{
-   const [a,b]=r.split('-').map(Number)
-   if(!a)return
-   const slice=manuscript.slice(a-1,b||a)
-   const txt=stripMdImgs(slice)
-   if(txt){
-    out.push(`### Строки ${a}–${b||a}`)
-    out.push('')
-    out.push(txt)
-    out.push('')
-   }
+ // Связанные лекции (собираем покрытые строки, чтобы не дублировать с t.ranges)
+ const relLecs=lectures.map((l,i)=>({l,i})).filter(({l})=>ids(l[1]).includes(n))
+ const covered=new Set()
+ relLecs.forEach(({i})=>{
+  const s=lectureStarts[i],e=lectureStarts[i+1]?lectureStarts[i+1]-1:manuscript.length
+  for(let ln=s;ln<=e;ln++)covered.add(ln)
+ })
+ // Доп. фрагменты сводного конспекта (только те, что не вошли в полные лекции ниже)
+ const extraRanges=(t.ranges||[]).map(r=>{
+  const [a,b]=r.split('-').map(Number)
+  if(!a)return null
+  const linesOut=[]
+  for(let ln=a;ln<=(b||a);ln++)if(!covered.has(ln))linesOut.push(manuscript[ln-1])
+  const txt=demoteHeadings(stripMdImgs(linesOut),2)
+  return txt?{a,b:b||a,txt}:null
+ }).filter(Boolean)
+ if(extraRanges.length){
+  h2('Дополнительные фрагменты сводного конспекта')
+  extraRanges.forEach(({a,b,txt})=>{
+   out.push(`### Строки ${a}–${b}`)
+   out.push('')
+   out.push(txt)
+   out.push('')
   })
  }
- // Полные лекции + доп. конспекты + текст слайдов
- const relLecs=lectures.map((l,i)=>({l,i})).filter(({l})=>ids(l[1]).includes(n))
  if(relLecs.length){
-  out.push('## 10. Лекции и текст слайдов')
-  out.push('')
+  h2('Лекции и текст слайдов')
   relLecs.forEach(({l,i})=>{
    const start=lectureStarts[i],end=lectureStarts[i+1]?lectureStarts[i+1]-1:manuscript.length
    out.push(`### Лекция ${i+1} · ${l[0]}`)
    out.push('')
-   const lecBody=stripMdImgs(manuscript.slice(start-1,end))
+   const lecBody=demoteHeadings(stripMdImgs(manuscript.slice(start-1,end)),2)
    if(lecBody){out.push(lecBody);out.push('')}
    if(i<2&&extraNotes[i]?.length){
     out.push(`#### Дополнительный конспект · Лекция ${i+1}`)
     out.push('')
-    out.push(stripMdImgs(extraNotes[i]))
+    out.push(demoteHeadings(stripMdImgs(extraNotes[i]),3))
     out.push('')
    }
    const deckText=slideText[i]
@@ -281,17 +292,67 @@ function buildTopicMarkdown(n){
 function downloadTopicMd(n){
  const t=topic[n-1]
  if(!t)return
- const md=buildTopicMarkdown(n)
- const slug=String(t.short||('tema-'+n)).toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||'tema-'+n
- const fname=`db-tema-${pad(n)}-${slug}.md`
- const blob=new Blob([md],{type:'text/markdown;charset=utf-8'})
- const url=URL.createObjectURL(blob)
- const a=document.createElement('a')
- a.href=url;a.download=fname
- document.body.appendChild(a);a.click();a.remove()
- setTimeout(()=>URL.revokeObjectURL(url),1500)
- const kb=Math.max(1,Math.round(md.length/1024))
- if(typeof toast==='function')toast(`Скачано: ${fname} (~${kb} КБ)`)
+ triggerMdDownload(`db-tema-${pad(n)}-${slugifyMd(t.short,'tema-'+n)}.md`,buildTopicMarkdown(n))
+}
+function buildBookMarkdown(n){
+ const isNote=n<=10,k=n-10
+ const out=[]
+ const cleanHtml=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
+ if(isNote){
+  const start=noteStarts[n-1],end=noteStarts[n]?noteStarts[n]-1:notes.length
+  out.push(`# Конспект к рубежке · ${pad(n)} · ${chapterNames[n-1]}`)
+  out.push('')
+  out.push(stripMdImgs(notes.slice(start-1,end)))
+ }else{
+  const start=lectureStarts[k-1],end=lectureStarts[k]?lectureStarts[k]-1:manuscript.length
+  out.push(`# Лекция ${pad(k)} · ${lectures[k-1][0]}`)
+  out.push('')
+  out.push(`> ${lectures[k-1][2]}`)
+  out.push('')
+  out.push(stripMdImgs(manuscript.slice(start-1,end)))
+  if(k<=2&&extraNotes[k-1]?.length){
+   out.push('')
+   out.push(`## Дополнительный конспект · Лекция ${k}`)
+   out.push('')
+   out.push(demoteHeadings(stripMdImgs(extraNotes[k-1]),1))
+  }
+  const deckText=slideText[k-1]
+  if(deckText?.length){
+   out.push('')
+   out.push(`## Текст слайдов · Лекция ${k} (${deckText.length} шт.)`)
+   out.push('')
+   deckText.forEach((s,j)=>{const body=cleanHtml(s);if(body)out.push(`- **Слайд ${j+1}:** ${body}`)})
+  }
+ }
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'
+}
+function downloadBookMd(n){
+ if(n<1||n>bookNames.length)return
+ const isNote=n<=10,prefix=isNote?`db-konspekt-${pad(n)}`:`db-lekciya-${pad(n-10)}`
+ triggerMdDownload(`${prefix}-${slugifyMd(bookNames[n-1],'material-'+n)}.md`,buildBookMarkdown(n))
+}
+function downloadAllMd(){
+ const out=['# DB Exam · Все материалы курса','','> Полная выгрузка: все 11 тем, вопросы, задачи, конспект к рубежке, 11 лекций и текст слайдов (без картинок).','']
+ out.push('# Конспект к рубежке','',stripMdImgs(notes),'')
+ out.push('# Сводный конспект лекций','',stripMdImgs(manuscript),'')
+ out.push('# Дополнения к лекциям 1–2','',stripMdImgs(extraNotes[0]),'',stripMdImgs(extraNotes[1]),'')
+ out.push('# Вопросы, карточки и SQL-задачи по 11 темам','')
+ topic.forEach((_,i)=>{
+  const n=i+1,t=topic[i]
+  out.push(`## Тема ${pad(n)} · ${t.title}`,'',`> ${t.goal}`,'')
+  if(briefs[i])out.push(`**Устный ответ (${briefs[i][0]}):** ${briefs[i][2]}`,'')
+  t.concepts.forEach(c=>out.push(`- **${c.name}:** ${c.plain} *Строго:* ${c.strict}${c.ex?' *Пример:* '+c.ex:''}`))
+  if(t.trap)out.push('',`> **Ловушка (${t.trap[0]}):** ${t.trap[1]}`)
+  out.push('')
+  t.labs.forEach(k=>{const l=labs[k-1];if(l)out.push(`### Задача ${l.id} · ${l.name}`,l.task,'```sql',l.answer.trim(),'```','')})
+ })
+ out.push('# Текст слайдов всех презентаций','')
+ slideText.forEach((deck,i)=>{
+  out.push(`## Лекция ${i+1} · ${lectures[i]?.[0]||''}`,'')
+  deck.forEach((s,j)=>{const body=String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if(body)out.push(`- **Слайд ${j+1}:** ${body}`)})
+  out.push('')
+ })
+ triggerMdDownload('db-exam-all-materials.md',out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n')
 }
 function topicView(n){
  let t=topic[n-1],pr=t.project
