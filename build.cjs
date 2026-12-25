@@ -26,7 +26,7 @@ data.knowledge=data.knowledge.replace(/^\{\{kb:([\d,]+)\}\}$/gm,(_,refs)=>{
  return ['> **'+label+'** · '+links.join(' · '),...ns.map(kbLine)].join('\n')
 })
 const assets=JSON.parse(read('index.html').split('<script type="application/json" id="assets">')[1].split('</script>')[0])
-assets.cats=fs.readdirSync('cats_pics').filter(name=>/\.jpe?g$/i.test(name)).sort().map(name=>'data:image/jpeg;base64,'+fs.readFileSync('cats_pics/'+name).toString('base64'))
+assets.cats=fs.readdirSync('cats_pics').filter(name=>/\.(?:jpe?g|png)$/i.test(name)).sort().map(name=>'data:image/'+(name.toLowerCase().endsWith('.png')?'png':'jpeg')+';base64,'+fs.readFileSync('cats_pics/'+name).toString('base64'))
 if(assets.cats.length<2)throw Error('Нужно хотя бы две фотографии котов')
 assets.catMarch='data:audio/mp4;base64,'+fs.readFileSync('cat-march.m4a').toString('base64')
 if(process.argv[2]==='--media'){
