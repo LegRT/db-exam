@@ -18,7 +18,7 @@ function startCatParty(){
   picture.src=A.cats[i]
   picture.alt=''
   picture.decoding='async'
-  picture.style.setProperty('--cat-delay',Math.round(slot*42+Math.random()*240)+'ms')
+  picture.style.setProperty('--cat-delay',Math.round(slot*85+Math.random()*140)+'ms')
   picture.style.setProperty('--cat-tilt',(Math.random()*12-6).toFixed(1)+'deg')
   layer.append(picture)
  }
@@ -26,6 +26,8 @@ function startCatParty(){
  catLayer=layer
  catMusic=new Audio(A.catMarch)
  catMusic.volume=.75
- catMusic.play().catch(()=>toast('Браузер заблокировал звук. Нажми на кота ещё раз.'))
- catTimeout=setTimeout(stopCatParty,6500)
+ const music=catMusic
+ music.onended=()=>{if(catMusic===music)stopCatParty()}
+ music.play().catch(()=>{if(catMusic===music)toast('Не удалось воспроизвести звук.')})
+ catTimeout=setTimeout(stopCatParty,13500)
 }
