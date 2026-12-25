@@ -20,10 +20,10 @@ function method(){
 }
 function sources(){
  return lead('Карта источников','Конспект к рубежке, 11 текстовых лекций, два дополнения, три разбора тем и 11 презентаций доступны без сети. Ссылки на внешние сайты требуют интернета.')+
- `<div class="stack">${panel(`<h2>Материалы курса</h2><div class="wrap mt">${link('theory/1','Конспект к рубежке','btn primary')+link('theory/11','Все лекции')}</div><p>Репозиторий A1bic, снимок 1be8802. Поиск по Ctrl + K открывает текст и слайды на сайте. Отдельный указатель GitHub ищет слова от трёх символов с 51-й строки сводного конспекта.</p>
+ `<div class="stack">${panel(`<h2>Материалы курса</h2><div class="wrap mt">${link('theory/1','Конспект к рубежке','btn primary')+link('theory/11','Все лекции')+`<button type="button" class="btn" data-act="exportall">${dlIcon}<span>Скачать всё (.md)</span></button>`}</div><p>Репозиторий A1bic, снимок 1be8802. Поиск по Ctrl + K открывает текст и слайды на сайте. Отдельный указатель GitHub ищет слова от трёх символов с 51-й строки сводного конспекта.</p>
  <div class="wrap">${ext(repo,'GitHub')+ext(repo+'/blob/'+commit+'/all_lectures.md','Сводный конспект')+ext('https://sqlwars.ru/course','SQLWars · 38 уроков')+ext('https://sqlwars.ru/problems','Каталог задач')}</div>
  <p class="desc">Ссылки на оригиналы требуют сети. Для фотографий использовалось распознавание текста, отдельные надписи могут быть нечитаемы. Цитаты из конспекта отделены от пояснений и тренировочных вопросов. В исходных записях есть опечатки и упрощения. Уточнения приведены ниже.</p>
- ${lectures.map(([title,ts,desc],i)=>`<div class="source" id="lecture${i+1}"><b>${pad(i+1)} · ${esc(title)}</b><p class="desc">${esc(desc)}</p><div class="wrap">${link('theory/'+(i+11),'Читать и смотреть','textlink','BookOpen')+ext(ghPdf(i+1),'PDF')}${ext(ghLines(lectureStarts[i]),'Конспект')}${i<2?ext(repo+'/blob/'+commit+'/'+A.refs[i+1].split('/')[0]+'/'+encodeURIComponent(['L1 - Что такое данные ?.md','L2 - Абстрагирование данных, виды СУБД.md'][i]),'Дополнение'):''}${ids(ts).map(n=>link('topic/'+n,'Тема '+n,'tag gray')).join('')}</div></div>`).join('')}`)}
+ ${lectures.map(([title,ts,desc],i)=>`<div class="source" id="lecture${i+1}"><b>${pad(i+1)} · ${esc(title)}</b><p class="desc">${esc(desc)}</p><div class="wrap">${link('theory/'+(i+11),'Читать и смотреть','textlink','BookOpen')+`<button type="button" class="textlink" data-act="exportbook:${i+11}">${dlIcon}<span>.md</span></button>`+ext(ghPdf(i+1),'PDF')}${ext(ghLines(lectureStarts[i]),'Конспект')}${i<2?ext(repo+'/blob/'+commit+'/'+A.refs[i+1].split('/')[0]+'/'+encodeURIComponent(['L1 - Что такое данные ?.md','L2 - Абстрагирование данных, виды СУБД.md'][i]),'Дополнение'):''}${ids(ts).map(n=>link('topic/'+n,'Тема '+n,'tag gray')).join('')}</div></div>`).join('')}`)}
  ${panel('<h2>Разборы тем</h2>'+supplements.map(s=>'<div class="source">'+link('theory/'+s.book,esc(s.title),'textlink','BookOpen')+'<p class="desc">'+esc(s.intro)+'</p>'+linksFor(s.docs)+'</div>').join(''))}
  ${panel(`<h2>Уточнения к сводному конспекту GitHub</h2>${tab(['Строки','Точная формулировка'],[
  ['378–414','Уникальны имена атрибутов. Селективность предиката — доля, кардинальность результата — число строк.'],
@@ -188,6 +188,9 @@ document.addEventListener('click',e=>{
  switch(action){
  case 'catparty':startCatParty();break
  case 'theme':toggleTheme();break
+ case 'export':downloadTopicMd(+param);break
+ case 'exportbook':downloadBookMd(+param);break
+ case 'exportall':downloadAllMd();break
  case 'confset':{e.stopPropagation();const [,tid,val]=b.dataset.act.split(':');setConf(+tid,val);break}
  case 'conffilter':confFilter=param||'all';render();break
  case 'focus':openFocusPanel();break

@@ -102,6 +102,259 @@ function topicsView(){
  `<div class="skill-map">${tiers.map(([label,nums],i)=>{const vis=nums.filter(matchConf);if(!vis.length)return '';return `<section class="skill-tier"><div class="skill-tier-head"><span class="eyebrow">${label}</span><span class="sm muted">${vis.filter(k=>done('topic-'+k)).length} / ${vis.length}</span></div><div class="skill-row cols-${vis.length}">${vis.map(node).join('')}</div>${i<tiers.length-1?'<div class="skill-arrow" aria-hidden="true"><span></span></div>':''}</section>`}).join('')||panel('<p class="muted">В этом фильтре пока нет тем.</p>')}</div>`
 }
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
+const dlIcon='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+function stripMdImgs(rows){return rows.filter(l=>!/^\s*!\[.*\]\(.*\)\s*$/.test(l)).join('\n').trim()}
+function demoteHeadings(md,by=2){return md.replace(/^(#{1,5}) /gm,(_,h)=>'#'.repeat(Math.min(6,h.length+by))+' ')}
+function triggerMdDownload(fname,md){
+ const blob=new Blob([md],{type:'text/markdown;charset=utf-8'})
+ const url=URL.createObjectURL(blob)
+ const a=document.createElement('a')
+ a.href=url;a.download=fname
+ document.body.appendChild(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),1500)
+ const kb=Math.max(1,Math.round(md.length/1024))
+ if(typeof toast==='function')toast(`Скачано: ${fname} (~${kb} КБ)`)
+}
+function slugifyMd(s,fallback){return String(s||fallback).toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||fallback}
+function buildTopicMarkdown(n){
+ const t=topic[n-1]
+ const out=[]
+ let sec=1
+ const h2=title=>{out.push(`## ${sec++}. ${title}`);out.push('')}
+ const cleanHtml=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
+ out.push(`# Тема ${pad(n)} · ${t.title}`)
+ out.push('')
+ out.push(`> ${t.goal}`)
+ out.push(`>`)
+ out.push(`> *Полный пакет материалов по теме из тренажёра DB Exam (конспект, лекции, слайды, определения, вопросы и SQL-задачи). Можно целиком закинуть ИИ-агенту и попросить объяснить тему или погонять как на экзамене.*`)
+ out.push('')
+ const br=briefs[n-1]
+ if(br){
+  h2('Устный ответ (60–90 секунд)')
+  out.push(`**${br[0]}**`)
+  out.push(`- Опорный план: ${br[1]}`)
+  out.push(`- Пример ответа: ${br[2]}`)
+  out.push(`- Уточнение преподавателя: ${br[3]}`)
+  out.push(`- Разбор уточнения: ${br[4]}`)
+  out.push('')
+ }
+ if(t.concepts?.length){
+  h2(`Определения и карточки (${t.concepts.length})`)
+  t.concepts.forEach((c,i)=>{
+   out.push(`### ${i+1}. ${c.name}`)
+   if(c.plain)out.push(`- **Просто:** ${c.plain}`)
+   if(c.strict)out.push(`- **Строго:** ${c.strict}`)
+   if(c.ex)out.push(`- **Пример / граница:** ${c.ex}`)
+   out.push('')
+  })
+ }
+ if(t.project||t.trap){
+  h2('Пример из проекта и ловушка')
+  if(t.project){
+   out.push(`### ${t.project[0]}`)
+   out.push(t.project[1])
+   if(t.project[2]){out.push('');out.push(t.project[2])}
+   out.push('')
+  }
+  if(t.trap){
+   out.push(`> **Ловушка · ${t.trap[0]}:** ${t.trap[1]}`)
+   out.push('')
+  }
+ }
+ const rubezhka=oral.filter(q=>q.rubezhka&&q.t===n)
+ if(t.questions?.length||rubezhka.length){
+  h2('Вопросы с экзамена и рубежки')
+  const dumpQ=(q,i)=>{
+   out.push(`### ${i}. ${q.q}`)
+   if(q.ans)out.push(`- **Ответ:** ${q.ans}`)
+   if(q.follow)out.push(`- **Уточнение:** ${q.follow}`)
+   if(q.more)out.push(`- **Разбор:** ${q.more}`)
+   out.push('')
+  }
+  let qi=1
+  t.questions.forEach(q=>dumpQ(q,qi++))
+  if(rubezhka.length){
+   out.push('### Вопросы с новой рубежки')
+   out.push('')
+   rubezhka.forEach(q=>dumpQ(q,qi++))
+  }
+ }
+ const chk=checkQuestions.filter(q=>q.t===n)
+ const prc=cases.filter(q=>q.t===n)
+ if(chk.length||prc.length){
+  h2('Проверь себя и практические кейсы')
+  chk.forEach((q,i)=>{
+   out.push(`### Вопрос ${i+1}. ${q.q}`)
+   if(q.ans)out.push(`- **Ответ:** ${q.ans}`)
+   if(q.follow)out.push(`- **Уточнение:** ${q.follow}`)
+   if(q.more)out.push(`- **Разбор:** ${q.more}`)
+   out.push('')
+  })
+  prc.forEach((q,i)=>{
+   out.push(`### Кейс ${i+1}. ${q.q}`)
+   if(q.ans)out.push(`- **Решение:** ${q.ans}`)
+   if(q.follow)out.push(`- **Уточнение:** ${q.follow}`)
+   if(q.more)out.push(`- **Разбор:** ${q.more}`)
+   out.push('')
+  })
+ }
+ if(t.labs?.length){
+  h2('SQL-задачи по теме')
+  t.labs.forEach(k=>{
+   const l=labs[k-1]
+   if(!l)return
+   out.push(`### Задача ${l.id} · ${l.name}`)
+   if(l.task)out.push(l.task)
+   if(l.hint)out.push(`- **Подсказка:** ${l.hint}`)
+   if(l.answer){out.push('');out.push('```sql');out.push(l.answer.trim());out.push('```')}
+   out.push('')
+  })
+ }
+ const myNote=(get('note-'+n)||'').trim()
+ if(myNote){
+  h2('Моя заметка')
+  out.push(myNote)
+  out.push('')
+ }
+ // Конспект к рубежке (точные фрагменты из notes по noteTopics)
+ const nt=noteTopics[n-1]||[]
+ if(nt.length){
+  h2('Конспект к рубежке (релевантные разделы)')
+  const seen=new Set()
+  nt.forEach(lineNo=>{
+   const start=lineNo-1
+   if(start<0||start>=notes.length||seen.has(start))return
+   const head=notes[start]||''
+   const lvl=(head.match(/^#+/)||[''])[0].length
+   const chunk=[]
+   for(let j=start;j<notes.length;j++){
+    if(j>start&&/^#+ /.test(notes[j])&&(!lvl||(notes[j].match(/^#+/)||[''])[0].length<=lvl))break
+    if(seen.has(j))break
+    seen.add(j)
+    chunk.push(notes[j])
+   }
+   const txt=demoteHeadings(stripMdImgs(chunk),2)
+   if(txt){out.push(txt);out.push('')}
+  })
+ }
+ // Связанные лекции (собираем покрытые строки, чтобы не дублировать с t.ranges)
+ const relLecs=lectures.map((l,i)=>({l,i})).filter(({l})=>ids(l[1]).includes(n))
+ const covered=new Set()
+ relLecs.forEach(({i})=>{
+  const s=lectureStarts[i],e=lectureStarts[i+1]?lectureStarts[i+1]-1:manuscript.length
+  for(let ln=s;ln<=e;ln++)covered.add(ln)
+ })
+ // Доп. фрагменты сводного конспекта (только те, что не вошли в полные лекции ниже)
+ const extraRanges=(t.ranges||[]).map(r=>{
+  const [a,b]=r.split('-').map(Number)
+  if(!a)return null
+  const linesOut=[]
+  for(let ln=a;ln<=(b||a);ln++)if(!covered.has(ln))linesOut.push(manuscript[ln-1])
+  const txt=demoteHeadings(stripMdImgs(linesOut),2)
+  return txt?{a,b:b||a,txt}:null
+ }).filter(Boolean)
+ if(extraRanges.length){
+  h2('Дополнительные фрагменты сводного конспекта')
+  extraRanges.forEach(({a,b,txt})=>{
+   out.push(`### Строки ${a}–${b}`)
+   out.push('')
+   out.push(txt)
+   out.push('')
+  })
+ }
+ if(relLecs.length){
+  h2('Лекции и текст слайдов')
+  relLecs.forEach(({l,i})=>{
+   const start=lectureStarts[i],end=lectureStarts[i+1]?lectureStarts[i+1]-1:manuscript.length
+   out.push(`### Лекция ${i+1} · ${l[0]}`)
+   out.push('')
+   const lecBody=demoteHeadings(stripMdImgs(manuscript.slice(start-1,end)),2)
+   if(lecBody){out.push(lecBody);out.push('')}
+   if(i<2&&extraNotes[i]?.length){
+    out.push(`#### Дополнительный конспект · Лекция ${i+1}`)
+    out.push('')
+    out.push(demoteHeadings(stripMdImgs(extraNotes[i]),3))
+    out.push('')
+   }
+   const deckText=slideText[i]
+   if(deckText?.length){
+    out.push(`#### Текст слайдов · Лекция ${i+1} (${deckText.length} шт.)`)
+    out.push('')
+    deckText.forEach((s,j)=>{
+     const body=cleanHtml(s)
+     if(body)out.push(`- **Слайд ${j+1}:** ${body}`)
+    })
+    out.push('')
+   }
+  })
+ }
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'
+}
+function downloadTopicMd(n){
+ const t=topic[n-1]
+ if(!t)return
+ triggerMdDownload(`db-tema-${pad(n)}-${slugifyMd(t.short,'tema-'+n)}.md`,buildTopicMarkdown(n))
+}
+function buildBookMarkdown(n){
+ const isNote=n<=10,k=n-10
+ const out=[]
+ const cleanHtml=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
+ if(isNote){
+  const start=noteStarts[n-1],end=noteStarts[n]?noteStarts[n]-1:notes.length
+  out.push(`# Конспект к рубежке · ${pad(n)} · ${chapterNames[n-1]}`)
+  out.push('')
+  out.push(stripMdImgs(notes.slice(start-1,end)))
+ }else{
+  const start=lectureStarts[k-1],end=lectureStarts[k]?lectureStarts[k]-1:manuscript.length
+  out.push(`# Лекция ${pad(k)} · ${lectures[k-1][0]}`)
+  out.push('')
+  out.push(`> ${lectures[k-1][2]}`)
+  out.push('')
+  out.push(stripMdImgs(manuscript.slice(start-1,end)))
+  if(k<=2&&extraNotes[k-1]?.length){
+   out.push('')
+   out.push(`## Дополнительный конспект · Лекция ${k}`)
+   out.push('')
+   out.push(demoteHeadings(stripMdImgs(extraNotes[k-1]),1))
+  }
+  const deckText=slideText[k-1]
+  if(deckText?.length){
+   out.push('')
+   out.push(`## Текст слайдов · Лекция ${k} (${deckText.length} шт.)`)
+   out.push('')
+   deckText.forEach((s,j)=>{const body=cleanHtml(s);if(body)out.push(`- **Слайд ${j+1}:** ${body}`)})
+  }
+ }
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'
+}
+function downloadBookMd(n){
+ if(n<1||n>bookNames.length)return
+ const isNote=n<=10,prefix=isNote?`db-konspekt-${pad(n)}`:`db-lekciya-${pad(n-10)}`
+ triggerMdDownload(`${prefix}-${slugifyMd(bookNames[n-1],'material-'+n)}.md`,buildBookMarkdown(n))
+}
+function downloadAllMd(){
+ const out=['# DB Exam · Все материалы курса','','> Полная выгрузка: все 11 тем, вопросы, задачи, конспект к рубежке, 11 лекций и текст слайдов (без картинок).','']
+ out.push('# Конспект к рубежке','',stripMdImgs(notes),'')
+ out.push('# Сводный конспект лекций','',stripMdImgs(manuscript),'')
+ out.push('# Дополнения к лекциям 1–2','',stripMdImgs(extraNotes[0]),'',stripMdImgs(extraNotes[1]),'')
+ out.push('# Вопросы, карточки и SQL-задачи по 11 темам','')
+ topic.forEach((_,i)=>{
+  const n=i+1,t=topic[i]
+  out.push(`## Тема ${pad(n)} · ${t.title}`,'',`> ${t.goal}`,'')
+  if(briefs[i])out.push(`**Устный ответ (${briefs[i][0]}):** ${briefs[i][2]}`,'')
+  t.concepts.forEach(c=>out.push(`- **${c.name}:** ${c.plain} *Строго:* ${c.strict}${c.ex?' *Пример:* '+c.ex:''}`))
+  if(t.trap)out.push('',`> **Ловушка (${t.trap[0]}):** ${t.trap[1]}`)
+  out.push('')
+  t.labs.forEach(k=>{const l=labs[k-1];if(l)out.push(`### Задача ${l.id} · ${l.name}`,l.task,'```sql',l.answer.trim(),'```','')})
+ })
+ out.push('# Текст слайдов всех презентаций','')
+ slideText.forEach((deck,i)=>{
+  out.push(`## Лекция ${i+1} · ${lectures[i]?.[0]||''}`,'')
+  deck.forEach((s,j)=>{const body=String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if(body)out.push(`- **Слайд ${j+1}:** ${body}`)})
+  out.push('')
+ })
+ triggerMdDownload('db-exam-all-materials.md',out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n')
+}
 function topicView(n){
  let t=topic[n-1],pr=t.project
  const gloss=t.concepts.map((c,i)=>`<details id="c${c.id}" ${i===0||anchor==='c'+c.id?'open':''}><summary>${tag(pad(i+1),'gray')} ${esc(c.name)}</summary><div>${flashPanel(c)}<div class="actions">${toggle('err-card-'+c.id,'В журнале','Добавить в журнал')}</div></div></details>`).join('')
@@ -118,7 +371,7 @@ function topicView(n){
  ${panel(`<h2>Проверить по источникам</h2><p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>link(chapterUrl(parseInt(r,10)),'Строки '+r.replace('-','–'),'textlink')).join('')}${t.pdf.map(i=>link('theory/'+(10+i),'Лекция '+i,'textlink')).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">Дополнения тренажёра. '+(n===10?'Первый разбор билета 10 посвящён фактам и выводу. Слайды 5–13 презентации 21 показывают векторный поиск и RAG. Модели Маятина вынесены в отдельный раздел.':'Подпрограммы и триггеры разобраны в лекции 10 Мацнева. Представления в конспекте относятся к соседнему потоку.')+'</p>':''}`)}
  ${panel(`<h3>Объяснение своими словами</h3><textarea data-save="note-${n}" aria-label="Личная заметка" placeholder="Правило, свой пример, исключение…">${esc(get('note-'+n))}</textarea><div class="split">${toggle('topic-'+n)}${link(n<11?'topic/'+(n+1):'exam',n<11?'Дальше '+icon('ArrowRight'):'Пробный экзамен','textlink')}</div>`)}
  </div><div class="stack stick">${panel(`<h3>Все темы</h3>${listing(topic.map(t=>t.short),n,'topic')}`,'compact')}
- ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+practiceCount(n),'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
+ ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+practiceCount(n),'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+`<button type="button" class="btn" data-act="export:${n}">${dlIcon}<span>Скачать всё (.md)</span></button>`+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
 }
 const ordersDoc='{\n  "_id": 11, "clientId": 1, "status": "paid", "total": 900,\n  "meta":{"channel":"app", "tags":["vip","gift"], "delivery":{"days":2}},\n  "lines":[{"sku":"tea","qty":2},{"sku":"cup","qty":1}]\n}'
 function courseView(n){

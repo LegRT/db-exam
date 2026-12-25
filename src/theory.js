@@ -159,7 +159,7 @@ function theoryLinks(n){
  const sections=noteTopics[n-1],book=supplementFor(n)
  const entries=sections.map(k=>link(noteUrl(k),esc(plainText(notes[k-1])),'rail')).join('')
  const lessons=lectures.map(([title,ts],i)=>ids(ts).includes(n)?link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'chip'):'').join('')
- return panel('<div class="split"><h2>Теория по материалам курса</h2>'+link(noteUrl(sections[0]),n===10?'Дополнительно · Маятин':book?'Исходный конспект':'Читать конспект','textlink','BookOpen')+'</div>'+
+ return panel('<div class="split"><h2>Теория по материалам курса</h2><div class="row" style="gap:14px;flex-wrap:wrap"><button type="button" class="textlink" data-act="export:'+n+'">'+dlIcon+'Скачать всё (.md)</button>'+link(noteUrl(sections[0]),n===10?'Дополнительно · Маятин':book?'Исходный конспект':'Читать конспект','textlink','BookOpen')+'</div></div>'+
  (book?'<div class="mt">'+link('theory/'+book.book,esc(book.title),'btn primary','BookOpen')+'<p class="desc">'+esc(book.intro)+'</p></div>':'')+'<div class="mt">'+fold('Разделы конспекта · '+sections.length,entries)+fold('Лекции и презентации','<div class="wrap">'+lessons+'</div>')+'</div>')
 }
 const manuscript=RAW.manuscript.split('\n')
@@ -242,7 +242,7 @@ function theoryView(n){
  }
  const navLinks='<div class="split">'+(n>1?link('theory/'+(n-1),'Назад','textlink','ArrowLeft'):'')+(n<bookNames.length?link('theory/'+(n+1),esc(bookNames[n])+icon('ArrowRight'),'textlink'):'')+'</div>'
  return lead(esc(bookNames[n-1]),book?esc(book.intro):isNote?'Конспект по БД к рубежке 11.12 · @AlexBest11. Пометки преподавателей и вопросы сохранены.':esc(lectures[k-1][2]),book?'Разбор темы '+pad(book.t):isNote?'Конспект · '+pad(n)+' / 10':'Лекция '+pad(k)+' / 11 · A1bic/database_lectures')+
- '<div class="columns"><div class="stack"><div>'+pick+link('sources','Источники и уточнения','textlink','BookOpen')+'</div>'+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
+ '<div class="columns"><div class="stack"><div>'+pick+'<div class="row" style="gap:16px;flex-wrap:wrap">'+link('sources','Источники и уточнения','textlink','BookOpen')+'<button type="button" class="textlink" data-act="exportbook:'+n+'">'+dlIcon+'Скачать .md</button></div></div>'+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
 }
 function searchTheory(q,put){
  function scan(rows,url,label){
