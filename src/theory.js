@@ -88,9 +88,34 @@ function renderNotes(rows,start=1,prefix='n'){
  }
  return out.join('')
 }
+// Supplement pages follow the original books. A +N reference opens section N in the topic's supplement.
+const supplements=[
+ {t:10,title:'Базы знаний · от фактов к выводу',intro:'Факты, вывод и графы — из нового конспекта к билету 10. Автор не подтверждает, что это точный перечень вопросов у Мацнева. Векторный поиск и RAG — по презентации 21. Материал Маятина вынесен в конец для самостоятельного чтения.',text:RAW.knowledge,docs:['kb','logic','rdf','rdfs','owl','sparql','rag21','embedding','vector','hnsw','rag','ragpaper']},
+ {t:11,title:'Подпрограммы и триггеры в PostgreSQL',intro:'Лекция 10 Мацнева и задачи 21–22. Правила PostgreSQL уточнены по документации. Представления разобраны отдельно в конце.',text:RAW.routines,docs:['xproc','sql-createprocedure','plpgsql-transactions','plpgsql-statements','plpgsql-trigger','xfunc-volatility','sql-createfunction','sql-createtrigger','sql-createview','sql-refreshmaterializedview']},
+ {t:8,title:'Атрибутная модель доступа (ABAC)',intro:'Дополнение к моделям доступа по руководству NIST. Пример с чтением карты пациента.',text:RAW.attributes,docs:['abac','rbac']}
+].map(({text,...info},i)=>{
+ const rows=text.split('\n')
+ return {...info,rows,book:noteStarts.length+lectures.length+i+1,sections:rows.flatMap((s,j)=>s.startsWith('## ')?[j+1]:[])}
+})
+const supplementFor=t=>supplements.find(s=>s.t===t)
+const definitions=new Map(lines(RAW.definitions).map(([id,rows,keys,ru,quote])=>
+ [+id,{rows:rows?ids(rows):[],keys:keys?keys.split(','):[],ru,quote}]))
+function definitionPanel(c){
+ const {rows,keys,ru,quote}=definitions.get(c.id)
+ const title=rows.length
+  ?'Из нового конспекта'+(rows[0]>=682?' · Маятин · дополнительно':' · билет 10')
+  :'По материалам '+(docs[keys[0]]?docs[keys[0]][0].split(' · ')[0]:'PostgreSQL')+(practiceSource(c)?'':' · дополнительно')
+ const body=rows.length?rows.map(n=>{
+  const line=RAW.kbQuotes[n]
+  // A glossary row contains two separate cells. Preserve both verbatim.
+  const text=line.startsWith('|')?line.split('|').slice(1,-1).map(s=>inlineText(s.trim())).join(' — '):inlineText(line)
+  return '<p>'+text+' '+ext(docs.kb[1]+'?plain=1#L'+n,'Строка '+n,'textlink sm')+'</p>'
+ }).join(''):'<p>'+esc(ru)+'</p>'+(quote?fold('Фрагмент оригинала на английском','<p lang="en">'+esc(quote)+'</p>'):'')
+ return '<div class="excerpt reading"><label>'+esc(title)+'</label>'+body+(keys.length?linksFor(keys):'')+'</div>'
+}
 function practiceSource(c){
  const selection=c.source.split('@')[0]
- if(selection==='-'||selection.startsWith('g'))return true
+ if(selection==='-'||selection.startsWith('g')||selection.startsWith('+'))return true
  return selection.split(',').some(range=>{
   const [a,b=a]=range.split('-').map(Number)
   return notes.slice(a-1,b).some((line,i)=>practiceLine(line,a+i).trim())
@@ -100,6 +125,10 @@ const practiceCards=cards.filter(practiceSource)
 const practiceCount=n=>practiceCards.filter(c=>c.t===n).length
 function excerptPanel(c,training=false){
  const [selection,slide]=c.source.split('@')
+ if(selection.startsWith('+')){
+  const book=supplementFor(c.t),row=book.sections[Number(selection.slice(1))-1]
+  return link('theory/'+book.book+'/a'+row,esc(plainText(book.rows[row-1])),'textlink','BookOpen')
+ }
  const refs=[],parts=[]
  if(slide){
   const [lecture,page]=slide.split('.').map(Number)
@@ -127,16 +156,17 @@ function excerptPanel(c,training=false){
  return '<div class="excerpt reading"><label>'+title+'</label>'+parts.join('')+'<div class="wrap">'+refs.join('')+'</div></div>'
 }
 function theoryLinks(n){
- const sections=noteTopics[n-1]
+ const sections=noteTopics[n-1],book=supplementFor(n)
  const entries=sections.map(k=>link(noteUrl(k),esc(plainText(notes[k-1])),'rail')).join('')
  const lessons=lectures.map(([title,ts],i)=>ids(ts).includes(n)?link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'chip'):'').join('')
- return panel('<div class="split"><h2>Теория по материалам курса</h2><div class="row" style="gap:14px;flex-wrap:wrap"><button type="button" class="textlink" data-act="export:'+n+'">'+dlIcon+'Скачать всё (.md)</button>'+link(noteUrl(sections[0]),'Читать конспект','textlink','BookOpen')+'</div></div><div class="mt">'+fold('Разделы конспекта · '+sections.length,entries)+fold('Лекции и презентации','<div class="wrap">'+lessons+'</div>')+'</div>')
+ return panel('<div class="split"><h2>Теория по материалам курса</h2><div class="row" style="gap:14px;flex-wrap:wrap"><button type="button" class="textlink" data-act="export:'+n+'">'+dlIcon+'Скачать всё (.md)</button>'+link(noteUrl(sections[0]),n===10?'Дополнительно · Маятин':book?'Исходный конспект':'Читать конспект','textlink','BookOpen')+'</div></div>'+
+ (book?'<div class="mt">'+link('theory/'+book.book,esc(book.title),'btn primary','BookOpen')+'<p class="desc">'+esc(book.intro)+'</p></div>':'')+'<div class="mt">'+fold('Разделы конспекта · '+sections.length,entries)+fold('Лекции и презентации','<div class="wrap">'+lessons+'</div>')+'</div>')
 }
 const manuscript=RAW.manuscript.split('\n')
 const extraNotes=[RAW.addendum1.split('\n'),RAW.addendum2.split('\n')]
 const lectureStarts=manuscript.flatMap((s,i)=>/^# Лекция \d+/.test(s)?[i+1]:[])
 const chapterNames=noteStarts.map((start,i)=>plainText(notes[i?start-1:15]).replace(/^\d+\. /,''))
-const bookNames=[...chapterNames,...lectures.map(l=>l[0])]
+const bookNames=[...chapterNames,...lectures.map(l=>l[0]),...supplements.map(s=>s.title)]
 const chapterUrl=n=>'theory/'+(10+lectureStarts.filter(k=>k<=n).length)+'/g'+n
 const slideText=JSON.parse(RAW.slideindex)
 let slideMode='photo'
@@ -187,18 +217,22 @@ function zoomSlide(){
  el.showModal()
 }
 function theoryView(n){
- const isNote=n<=10,k=n-10
+ const isNote=n<=10,k=n-10,book=supplements.find(s=>s.book===n)
  const options=(titles,offset)=>titles.map((v,i)=>'<option value="'+(offset+i)+'" '+(n===offset+i?'selected':'')+'>'+pad(i+1)+' · '+esc(v)+'</option>').join('')
- const pick='<select class="mb" id="bookpick" aria-label="Конспект или лекция"><optgroup label="Конспект к рубежке">'+options(chapterNames,1)+'</optgroup><optgroup label="Лекции и презентации">'+options(bookNames.slice(10),11)+'</optgroup></select>'
- const related=isNote?noteTopics.flatMap((list,i)=>list.some(x=>x>=noteStarts[n-1]&&x<(noteStarts[n]||Infinity))?[i+1]:[]):ids(lectures[k-1][1])
- const rail=panel('<h3>Темы экзамена</h3>'+related.map(t=>link('topic/'+t,pad(t)+' · '+topic[t-1].short,'rail')).join('')+'<h3 class="mt">Конспект к рубежке</h3>'+listing(chapterNames,n,'theory')+'<h3 class="mt">Лекции и презентации</h3>'+lectures.map(([title],i)=>link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'rail '+(n===i+11?'sel':''))).join(''),'compact')
+ const pick='<select class="mb" id="bookpick" aria-label="Конспект или лекция"><optgroup label="Конспект к рубежке">'+options(chapterNames,1)+'</optgroup><optgroup label="Лекции и презентации">'+options(lectures.map(l=>l[0]),11)+'</optgroup><optgroup label="Разборы тем">'+options(supplements.map(s=>s.title),supplements[0].book)+'</optgroup></select>'
+ const related=book?[book.t]:isNote?noteTopics.flatMap((list,i)=>list.some(x=>x>=noteStarts[n-1]&&x<(noteStarts[n]||Infinity))?[i+1]:[]):ids(lectures[k-1][1])
+ const rail=panel('<h3>Темы экзамена</h3>'+related.map(t=>link('topic/'+t,pad(t)+' · '+topic[t-1].short,'rail')).join('')+'<h3 class="mt">Конспект к рубежке</h3>'+listing(chapterNames,n,'theory')+'<h3 class="mt">Лекции и презентации</h3>'+lectures.map(([title],i)=>link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'rail '+(n===i+11?'sel':''))).join('')+'<h3 class="mt">Разборы тем</h3>'+supplements.map(s=>link('theory/'+s.book,esc(s.title),'rail '+(n===s.book?'sel':''))).join(''),'compact')
  const part=(rows,starts,num,prefix)=>{
   const start=starts[num-1],items=rows.slice(start-1,starts[num]?starts[num]-1:undefined)
   const links=items.flatMap((s,j)=>/^#+ /.test(s)?[link('theory/'+n+'/'+prefix+(start+j),esc(plainText(s)),'rail')]:[])
   return panel((links.length?fold('Содержание раздела',links.join('')):'')+termHelp(items.join(' ')),'compact')+panel(renderNotes(items,start,prefix),'reading')
  }
  let body
- if(isNote)body=part(notes,noteStarts,n,'n')
+ if(book){
+  const t=topic[book.t-1]
+  body=part(book.rows,[1],1,'a')+panel('<h3>Источники и практика</h3>'+linksFor(book.docs)+'<div class="actions">'+link('topic/'+book.t,'К теме '+book.t)+link('cards/'+book.t,'Карточки темы','btn primary')+(book.t===11?t.labs.map(j=>link('lab/'+j,esc(labs[j-1].name))).join(''):'')+'</div>')
+ }
+ else if(isNote)body=part(notes,noteStarts,n,'n')
  else{
   const page=/^s\d+$/.test(anchor)?Number(anchor.slice(1)):1
   body=panel('<div id="deck">'+slidePanel(k,page)+'</div>')
@@ -207,7 +241,7 @@ function theoryView(n){
   if(k<=2)body+=panel('<h2>Дополнительный конспект · Лекция '+k+'</h2>'+renderNotes(extraNotes[k-1],1,'a'),'reading')
  }
  const navLinks='<div class="split">'+(n>1?link('theory/'+(n-1),'Назад','textlink','ArrowLeft'):'')+(n<bookNames.length?link('theory/'+(n+1),esc(bookNames[n])+icon('ArrowRight'),'textlink'):'')+'</div>'
- return lead(esc(bookNames[n-1]),isNote?'Конспект по БД к рубежке 11.12 · @AlexBest11. Пометки преподавателей и вопросы сохранены.':esc(lectures[k-1][2]),isNote?'Конспект · '+pad(n)+' / 10':'Лекция '+pad(k)+' / 11 · A1bic/database_lectures')+
+ return lead(esc(bookNames[n-1]),book?esc(book.intro):isNote?'Конспект по БД к рубежке 11.12 · @AlexBest11. Пометки преподавателей и вопросы сохранены.':esc(lectures[k-1][2]),book?'Разбор темы '+pad(book.t):isNote?'Конспект · '+pad(n)+' / 10':'Лекция '+pad(k)+' / 11 · A1bic/database_lectures')+
  '<div class="columns"><div class="stack"><div>'+pick+'<div class="row" style="gap:16px;flex-wrap:wrap">'+link('sources','Источники и уточнения','textlink','BookOpen')+'<button type="button" class="textlink" data-act="exportbook:'+n+'">'+dlIcon+'Скачать .md</button></div></div>'+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
 }
 function searchTheory(q,put){
@@ -223,6 +257,7 @@ function searchTheory(q,put){
    put(url(block||i+1),label+' · '+(i+1),(start?'…':'')+text.slice(start,end)+(end<text.length?'…':''))
   })
  }
+ supplements.forEach(s=>scan(s.rows,j=>'theory/'+s.book+'/a'+j,s.title))
  scan(notes,noteUrl,'Конспект к рубежке')
  scan(manuscript,chapterUrl,'Лекции')
  extraNotes.forEach((rows,i)=>scan(rows,j=>'theory/'+(11+i)+'/a'+j,'Дополнение '+(i+1)))

@@ -4,7 +4,7 @@ function guideName(url){
  const [p,i,k]=url.split('/')
  if(p==='lab')return '№ '+i+' · '+labs[i-1].name
  if(p==='topic')return 'Тема '+i+' · '+topic[i-1].short
- if(p==='theory')return 'Конспект · '+plainText(notes[+k.slice(1)-1])
+ if(p==='theory')return !k?bookNames[i-1]:'Конспект · '+plainText(notes[+k.slice(1)-1])
  if(p==='courses')return courses.find(c=>c.id===+i).title
  return nav.find(a=>a[0]===p)[1]
 }

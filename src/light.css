@@ -434,3 +434,13 @@ tbody tr.bad-row td:first-child{box-shadow:inset 3px 0 0 #e06a6a}
 .det-opts .btn.positive{background:#edf9f3;border-color:#4fb384;color:#145c3e}
 .det-opts .btn.det-wrong{background:#fef2f2;border-color:#e06a6a;color:#8f2424}
 @media(max-width:600px){.cheat-grid,.match-grid,.sprint-btns,.det-opts{grid-template-columns:1fr}}
+
+/* Light navigation matches the reading surface. */
+:root{background:#f8f7f5;--stroke:#e6e3e1;--shadow:0 6px 24px #423b2c08}
+#side{background:#fffdfa;color:#263047;border-right:1px solid #e6e3e1;box-shadow:4px 0 24px #423b2c08}
+@media(max-width:970px){#side.open{box-shadow:0 0 0 100vw #191b4144,4px 0 24px #423b2c08}}
+.logo{color:#202944}.logo .logo-title{color:#202944;line-height:1.15}.logo .logo-title:hover{text-decoration:none;color:#5846ca}.logo small{color:#68718a;margin-top:5px}
+.nav{color:#3f4965}.nav:hover{background:#f2effe;color:#503cc1}.nav.sel{background:#ece8ff;color:#4f3bb6}.nav.sel svg{color:#6550d1}
+.navlabel{color:#777f99}.nav .count{background:#e8e4f6;color:#625b80}
+.sidefoot>div{border-color:#e8e5e3;color:#69728a}
+.hero{background:linear-gradient(112deg,#fff3ea 5%,#f3edff 57%,#e9ecff);border-color:#ebe2ef}

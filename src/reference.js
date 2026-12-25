@@ -17,7 +17,7 @@ function termHelp(s){
 }
 const allTitles=RAW.titles.split('\n')
 cards.forEach(c=>{c.alias=c.name;c.name=allTitles[c.id]||c.name})
-const topicNames=['Database Design and DIKW (базы данных и моделирование)','Data Models (модели данных)','SQL and Relational Algebra (SQL, реляционная модель и алгебра)','Normalization (нормализация и нормальные формы)','Indexes and Storage (индексы и хранение)','Transactions and Concurrency (транзакции и конкурентный доступ)','Query Planning and Profiling (планирование, статистика и профилирование)','Database Security (безопасность и модели доступа)','Distributed Databases (распределённые базы данных)','Knowledge Bases (базы знаний и вывод)','Stored Routines, Triggers and Views (функции, процедуры, триггеры и представления)']
+const topicNames=['Database Design and DIKW (базы данных и моделирование)','Data Models (модели данных)','SQL and Relational Algebra (SQL, реляционная модель и алгебра)','Normalization (нормализация и нормальные формы)','Indexes and Storage (индексы и хранение)','Transactions and Concurrency (транзакции и конкурентный доступ)','Query Planning and Profiling (планирование, статистика и профилирование)','Database Security (безопасность и модели доступа)','Distributed Databases (распределённые базы данных)','Базы знаний и вывод (Knowledge Bases and Inference)','Функции, процедуры, триггеры и представления (Stored Routines, Triggers and Views)']
 topic.forEach((t,i)=>{t.alias=t.title;t.title=topicNames[i]})
 function glossaryResults(q){
  const list=terms.map((v,i)=>[v,i]).filter(([v])=>normalize(v.join(' ')).includes(normalize(q))).sort(([a],[b])=>a[0].localeCompare(b[0],'en',{numeric:true}))
@@ -35,7 +35,7 @@ const clarifications={
  45:'Например, итог заказа можно получить из позиций. Если сумма сохранена отдельно, определи, кто её пересчитает при изменении количества и как проверить расхождение.',
  55:'Latch (защёлка) кратковременно защищает внутреннюю структуру. Row lock (блокировка строки) координирует транзакции.',
  83:'Права на public зависят от версии и настроек. С PG 15 в новой базе у PUBLIC по умолчанию нет CREATE в этой схеме. Объект не становится общедоступным только из-за своего расположения.',
- 102:'Open World Assumption (допущение открытого мира) касается истинности неизвестного факта. В пункте конспекта об открытой БЗ рассматривают возможность запросить новые сведения. Это два разных вопроса.',
+ 102:'Сначала проверь, выводится ли факт из правил. Если нельзя установить ни факт, ни его отрицание, при открытом мире ответ останется неизвестным. Открытость самой базы знаний означает возможность запросить новые сведения.',
  110:'SELECT INTO STRICT требует ровно одну строку. Ноль строк даёт NO_DATA_FOUND, две — TOO_MANY_ROWS. Атрибут функции STRICT касается NULL в аргументах. После команды FOUND хранит логический признак, ROW_COUNT — число строк.',
  129:'Уточни, какие ключи допустимы. Если машина не входит ни в один потенциальный ключ и пара (сотрудник, дата) не суперключ, эта зависимость нарушает уже 3НФ.'
 }
