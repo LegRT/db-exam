@@ -26,6 +26,9 @@ data.knowledge=data.knowledge.replace(/^\{\{kb:([\d,]+)\}\}$/gm,(_,refs)=>{
  return ['> **'+label+'** · '+links.join(' · '),...ns.map(kbLine)].join('\n')
 })
 const assets=JSON.parse(read('index.html').split('<script type="application/json" id="assets">')[1].split('</script>')[0])
+assets.cats=fs.readdirSync('cats_pics').filter(name=>/\.jpe?g$/i.test(name)).sort().map(name=>'data:image/jpeg;base64,'+fs.readFileSync('cats_pics/'+name).toString('base64'))
+if(assets.cats.length<2)throw Error('Нужно хотя бы две фотографии котов')
+assets.catMarch='data:audio/mp4;base64,'+fs.readFileSync('cat-march.m4a').toString('base64')
 if(process.argv[2]==='--media'){
  const {slides,figures}=JSON.parse(read(process.argv[3]))
  if(slides.length!==11||slides.flat().length!==254||Object.keys(figures).length!==42)throw Error('Неполный комплект иллюстраций')
@@ -53,7 +56,7 @@ const pack=JSON.stringify(assets)
 const safe=s=>s.replaceAll('<','\\u003c')
 const css=assets.font.map((f,i)=>"@font-face{font-family:Manrope;src:url(data:font/woff2;base64,"+f+") format('woff2');font-weight:200 800;font-display:swap;unicode-range:"+(i?"U+0400-052F,U+2116":"U+0000-03ff,U+2000-206F,U+20AC")+"}").join('')+(fs.existsSync('src/neon.woff2')?"@font-face{font-family:'Nothing You Could Do';src:url(data:font/woff2;base64,"+fs.readFileSync('src/neon.woff2').toString('base64')+") format('woff2');font-weight:400;font-display:swap}":"")
 const themeBoot="(function(){var t='dark';try{t=localStorage.getItem('db-prep-theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t;var d=document.getElementById('theme-dark'),l=document.getElementById('theme-light');if(t==='light'){if(d)d.media='not all';if(l)l.media='all'}})()"
-const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Базы данных · Подготовка к экзамену</title><style>'+css+'</style><style id="theme-dark">'+src('style.css')+'</style><style id="theme-light" media="not all">'+src('light.css')+'</style><script>'+themeBoot+'</script></head><body><aside id="side"></aside><div id="shell"><header id="bar"></header><main id="root"></main></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script type="application/json" id="assets">'+safe(pack)+'</script><script>const RAW='+safe(JSON.stringify(data))+';\n'+['state','practice','visual','cleanslides','theory','reference','guides','jsonb','views','tickets','flappy','focus','sprint','cheat','match','detective','main'].map(x=>src(x+'.js')).join('\n')+'</script></body></html>'
+const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Базы данных · Подготовка к экзамену</title><style>'+css+'</style><style id="theme-dark">'+src('style.css')+src('cats.css')+'</style><style id="theme-light" media="not all">'+src('light.css')+src('cats.css')+'</style><script>'+themeBoot+'</script></head><body><aside id="side"></aside><div id="shell"><header id="bar"></header><main id="root"></main></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script type="application/json" id="assets">'+safe(pack)+'</script><script>const RAW='+safe(JSON.stringify(data))+';\n'+['state','practice','visual','cleanslides','theory','reference','guides','jsonb','views','tickets','flappy','focus','sprint','cheat','match','detective','cats','main'].map(x=>src(x+'.js')).join('\n')+'</script></body></html>'
 new Function(html.split('<script>').pop().split('</script>')[0])
 fs.writeFileSync('index.html',html)
 console.log('index.html · '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB')

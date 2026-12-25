@@ -186,6 +186,7 @@ document.addEventListener('click',e=>{
  if(!b)return
  const [action,param]=b.dataset.act.split(':')
  switch(action){
+ case 'catparty':startCatParty();break
  case 'theme':toggleTheme();break
  case 'confset':{e.stopPropagation();const [,tid,val]=b.dataset.act.split(':');setConf(+tid,val);break}
  case 'conffilter':confFilter=param||'all';render();break
