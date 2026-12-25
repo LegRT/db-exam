@@ -130,7 +130,7 @@ function theoryLinks(n){
  const sections=noteTopics[n-1]
  const entries=sections.map(k=>link(noteUrl(k),esc(plainText(notes[k-1])),'rail')).join('')
  const lessons=lectures.map(([title,ts],i)=>ids(ts).includes(n)?link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'chip'):'').join('')
- return panel('<div class="split"><h2>Теория по материалам курса</h2>'+link(noteUrl(sections[0]),'Читать конспект','textlink','BookOpen')+'</div><div class="mt">'+fold('Разделы конспекта · '+sections.length,entries)+fold('Лекции и презентации','<div class="wrap">'+lessons+'</div>')+'</div>')
+ return panel('<div class="split"><h2>Теория по материалам курса</h2><div class="row" style="gap:14px;flex-wrap:wrap"><button type="button" class="textlink" data-act="export:'+n+'">'+dlIcon+'Скачать всё (.md)</button>'+link(noteUrl(sections[0]),'Читать конспект','textlink','BookOpen')+'</div></div><div class="mt">'+fold('Разделы конспекта · '+sections.length,entries)+fold('Лекции и презентации','<div class="wrap">'+lessons+'</div>')+'</div>')
 }
 const manuscript=RAW.manuscript.split('\n')
 const extraNotes=[RAW.addendum1.split('\n'),RAW.addendum2.split('\n')]

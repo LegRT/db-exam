@@ -186,6 +186,7 @@ document.addEventListener('click',e=>{
  const [action,param]=b.dataset.act.split(':')
  switch(action){
  case 'theme':toggleTheme();break
+ case 'export':downloadTopicMd(+param);break
  case 'confset':{e.stopPropagation();const [,tid,val]=b.dataset.act.split(':');setConf(+tid,val);break}
  case 'conffilter':confFilter=param||'all';render();break
  case 'focus':openFocusPanel();break

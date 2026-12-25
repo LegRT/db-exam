@@ -101,6 +101,198 @@ function topicsView(){
  `<div class="skill-map">${tiers.map(([label,nums],i)=>{const vis=nums.filter(matchConf);if(!vis.length)return '';return `<section class="skill-tier"><div class="skill-tier-head"><span class="eyebrow">${label}</span><span class="sm muted">${vis.filter(k=>done('topic-'+k)).length} / ${vis.length}</span></div><div class="skill-row cols-${vis.length}">${vis.map(node).join('')}</div>${i<tiers.length-1?'<div class="skill-arrow" aria-hidden="true"><span></span></div>':''}</section>`}).join('')||panel('<p class="muted">В этом фильтре пока нет тем.</p>')}</div>`
 }
 function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
+const dlIcon='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+function stripMdImgs(rows){return rows.filter(l=>!/^\s*!\[.*\]\(.*\)\s*$/.test(l)).join('\n').trim()}
+function buildTopicMarkdown(n){
+ const t=topic[n-1]
+ const out=[]
+ const cleanHtml=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
+ out.push(`# Тема ${pad(n)} · ${t.title}`)
+ out.push('')
+ out.push(`> ${t.goal}`)
+ out.push(`>`)
+ out.push(`> *Полный пакет материалов по теме из тренажёра DB Exam (конспект, лекции, слайды, определения, вопросы и SQL-задачи). Можно целиком закинуть ИИ-агенту и попросить объяснить тему или погонять как на экзамене.*`)
+ out.push('')
+ const br=briefs[n-1]
+ if(br){
+  out.push('## 1. Устный ответ (60–90 секунд)')
+  out.push('')
+  out.push(`**${br[0]}**`)
+  out.push(`- Опорный план: ${br[1]}`)
+  out.push(`- Пример ответа: ${br[2]}`)
+  out.push(`- Уточнение преподавателя: ${br[3]}`)
+  out.push(`- Разбор уточнения: ${br[4]}`)
+  out.push('')
+ }
+ if(t.concepts?.length){
+  out.push(`## 2. Определения и карточки (${t.concepts.length})`)
+  out.push('')
+  t.concepts.forEach((c,i)=>{
+   out.push(`### ${i+1}. ${c.name}`)
+   if(c.plain)out.push(`- **Просто:** ${c.plain}`)
+   if(c.strict)out.push(`- **Строго:** ${c.strict}`)
+   if(c.ex)out.push(`- **Пример / граница:** ${c.ex}`)
+   out.push('')
+  })
+ }
+ if(t.project||t.trap){
+  out.push('## 3. Пример из проекта и ловушка')
+  out.push('')
+  if(t.project){
+   out.push(`### ${t.project[0]}`)
+   out.push(t.project[1])
+   if(t.project[2]){out.push('');out.push(t.project[2])}
+   out.push('')
+  }
+  if(t.trap){
+   out.push(`> **Ловушка · ${t.trap[0]}:** ${t.trap[1]}`)
+   out.push('')
+  }
+ }
+ const rubezhka=oral.filter(q=>q.rubezhka&&q.t===n)
+ if(t.questions?.length||rubezhka.length){
+  out.push('## 4. Вопросы с экзамена и рубежки')
+  out.push('')
+  const dumpQ=(q,i)=>{
+   out.push(`### ${i}. ${q.q}`)
+   if(q.ans)out.push(`- **Ответ:** ${q.ans}`)
+   if(q.follow)out.push(`- **Уточнение:** ${q.follow}`)
+   if(q.more)out.push(`- **Разбор:** ${q.more}`)
+   out.push('')
+  }
+  let qi=1
+  t.questions.forEach(q=>dumpQ(q,qi++))
+  if(rubezhka.length){
+   out.push('### Вопросы с новой рубежки')
+   out.push('')
+   rubezhka.forEach(q=>dumpQ(q,qi++))
+  }
+ }
+ const chk=checkQuestions.filter(q=>q.t===n)
+ const prc=cases.filter(q=>q.t===n)
+ if(chk.length||prc.length){
+  out.push('## 5. Проверь себя и практические кейсы')
+  out.push('')
+  chk.forEach((q,i)=>{
+   out.push(`### Вопрос ${i+1}. ${q.q}`)
+   if(q.ans)out.push(`- **Ответ:** ${q.ans}`)
+   if(q.follow)out.push(`- **Уточнение:** ${q.follow}`)
+   if(q.more)out.push(`- **Разбор:** ${q.more}`)
+   out.push('')
+  })
+  prc.forEach((q,i)=>{
+   out.push(`### Кейс ${i+1}. ${q.q}`)
+   if(q.ans)out.push(`- **Решение:** ${q.ans}`)
+   if(q.follow)out.push(`- **Уточнение:** ${q.follow}`)
+   if(q.more)out.push(`- **Разбор:** ${q.more}`)
+   out.push('')
+  })
+ }
+ if(t.labs?.length){
+  out.push('## 6. SQL-задачи по теме')
+  out.push('')
+  t.labs.forEach(k=>{
+   const l=labs[k-1]
+   if(!l)return
+   out.push(`### Задача ${l.id} · ${l.name}`)
+   if(l.task)out.push(l.task)
+   if(l.hint)out.push(`- **Подсказка:** ${l.hint}`)
+   if(l.answer){out.push('');out.push('```sql');out.push(l.answer.trim());out.push('```')}
+   out.push('')
+  })
+ }
+ const myNote=(get('note-'+n)||'').trim()
+ if(myNote){
+  out.push('## 7. Моя заметка')
+  out.push('')
+  out.push(myNote)
+  out.push('')
+ }
+ // Конспект к рубежке (точные фрагменты из notes по noteTopics)
+ const nt=noteTopics[n-1]||[]
+ if(nt.length){
+  out.push('## 8. Конспект к рубежке (релевантные разделы)')
+  out.push('')
+  const seen=new Set()
+  nt.forEach(lineNo=>{
+   const start=lineNo-1
+   if(start<0||start>=notes.length||seen.has(start))return
+   const head=notes[start]||''
+   const lvl=(head.match(/^#+/)||[''])[0].length
+   const chunk=[]
+   for(let j=start;j<notes.length;j++){
+    if(j>start&&/^#+ /.test(notes[j])&&(!lvl||(notes[j].match(/^#+/)||[''])[0].length<=lvl))break
+    if(seen.has(j))break
+    seen.add(j)
+    chunk.push(notes[j])
+   }
+   const txt=stripMdImgs(chunk)
+   if(txt){out.push(txt);out.push('')}
+  })
+ }
+ // Сводный конспект лекций (точные диапазоны t.ranges из manuscript)
+ if(t.ranges?.length){
+  out.push('## 9. Фрагменты сводного конспекта лекций')
+  out.push('')
+  t.ranges.forEach(r=>{
+   const [a,b]=r.split('-').map(Number)
+   if(!a)return
+   const slice=manuscript.slice(a-1,b||a)
+   const txt=stripMdImgs(slice)
+   if(txt){
+    out.push(`### Строки ${a}–${b||a}`)
+    out.push('')
+    out.push(txt)
+    out.push('')
+   }
+  })
+ }
+ // Полные лекции + доп. конспекты + текст слайдов
+ const relLecs=lectures.map((l,i)=>({l,i})).filter(({l})=>ids(l[1]).includes(n))
+ if(relLecs.length){
+  out.push('## 10. Лекции и текст слайдов')
+  out.push('')
+  relLecs.forEach(({l,i})=>{
+   const start=lectureStarts[i],end=lectureStarts[i+1]?lectureStarts[i+1]-1:manuscript.length
+   out.push(`### Лекция ${i+1} · ${l[0]}`)
+   out.push('')
+   const lecBody=stripMdImgs(manuscript.slice(start-1,end))
+   if(lecBody){out.push(lecBody);out.push('')}
+   if(i<2&&extraNotes[i]?.length){
+    out.push(`#### Дополнительный конспект · Лекция ${i+1}`)
+    out.push('')
+    out.push(stripMdImgs(extraNotes[i]))
+    out.push('')
+   }
+   const deckText=slideText[i]
+   if(deckText?.length){
+    out.push(`#### Текст слайдов · Лекция ${i+1} (${deckText.length} шт.)`)
+    out.push('')
+    deckText.forEach((s,j)=>{
+     const body=cleanHtml(s)
+     if(body)out.push(`- **Слайд ${j+1}:** ${body}`)
+    })
+    out.push('')
+   }
+  })
+ }
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'
+}
+function downloadTopicMd(n){
+ const t=topic[n-1]
+ if(!t)return
+ const md=buildTopicMarkdown(n)
+ const slug=String(t.short||('tema-'+n)).toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||'tema-'+n
+ const fname=`db-tema-${pad(n)}-${slug}.md`
+ const blob=new Blob([md],{type:'text/markdown;charset=utf-8'})
+ const url=URL.createObjectURL(blob)
+ const a=document.createElement('a')
+ a.href=url;a.download=fname
+ document.body.appendChild(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),1500)
+ const kb=Math.max(1,Math.round(md.length/1024))
+ if(typeof toast==='function')toast(`Скачано: ${fname} (~${kb} КБ)`)
+}
 function topicView(n){
  let t=topic[n-1],pr=t.project
  const gloss=t.concepts.map((c,i)=>`<details id="c${c.id}" ${i===0||anchor==='c'+c.id?'open':''}><summary>${tag(pad(i+1),'gray')} ${esc(c.name)}</summary><div>${flashPanel(c)}<div class="actions">${toggle('err-card-'+c.id,'В журнале','Добавить в журнал')}</div></div></details>`).join('')
@@ -117,7 +309,7 @@ function topicView(n){
  ${panel(`<h2>Проверить по источникам</h2><p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>link(chapterUrl(parseInt(r,10)),'Строки '+r.replace('-','–'),'textlink')).join('')}${t.pdf.map(i=>link('theory/'+(10+i),'Лекция '+i,'textlink')).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">Дополнения тренажёра. '+(n===10?'Формальные основы дополнены источниками W3C и учебником по выводу.':'Представления и ограничения процедур дополнены документацией PostgreSQL.')+'</p>':''}`)}
  ${panel(`<h3>Объяснение своими словами</h3><textarea data-save="note-${n}" aria-label="Личная заметка" placeholder="Правило, свой пример, исключение…">${esc(get('note-'+n))}</textarea><div class="split">${toggle('topic-'+n)}${link(n<11?'topic/'+(n+1):'exam',n<11?'Дальше '+icon('ArrowRight'):'Пробный экзамен','textlink')}</div>`)}
  </div><div class="stack stick">${panel(`<h3>Все темы</h3>${listing(topic.map(t=>t.short),n,'topic')}`,'compact')}
- ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+practiceCount(n),'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
+ ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+practiceCount(n),'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+`<button type="button" class="btn" data-act="export:${n}">${dlIcon}<span>Скачать всё (.md)</span></button>`+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
 }
 const ordersDoc='{\n  "_id": 11, "clientId": 1, "status": "paid", "total": 900,\n  "meta":{"channel":"app", "tags":["vip","gift"], "delivery":{"days":2}},\n  "lines":[{"sku":"tea","qty":2},{"sku":"cup","qty":1}]\n}'
 function courseView(n){
