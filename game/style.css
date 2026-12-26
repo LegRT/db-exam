@@ -5,8 +5,6 @@ body{margin:0;background:#060403;color:#f5dfb8;font:bold 16px 'Courier New',mono
 #room{background:radial-gradient(ellipse,#0000 32%,#09010177 75%,#060202d9),linear-gradient(#0003,#0000 55%,#09030199),url(room.png) center/100% 100%}
 #man{position:absolute;top:15%;left:50%;width:54dvh;height:53dvh;margin-left:-27dvh;background:url(dealer.png) 0 0/108dvh 106dvh;mix-blend-mode:lighten;transform-origin:bottom;animation:breathe 4s steps(5) infinite}
 @keyframes breathe{50%{transform:scaleY(1.014)}}
-#gun{position:absolute;top:42%;height:64%;left:50%;transform:translateX(-50%);animation:raise .48s steps(5)}
-@keyframes raise{from{transform:translate(-30%,100%) rotate(32deg)}}
 body:after{content:'';position:fixed;background:repeating-linear-gradient(#1903000d 0 2px,#0002 2px 3px);z-index:5}
 header,#hud,.line,footer,nav,#ammo{display:flex;align-items:center;justify-content:space-between}
 header,#hud{position:absolute;left:4%;right:4%;top:4%}
@@ -70,3 +68,38 @@ header{top:2%}section{padding:6px}#question{font-size:clamp(17px,5vw,24px)}main{
 #man.loading:before{content:'';position:absolute;inset:70% 8% 3%;background:#070403;border-radius:40%}
 #loadSprite{position:relative}
 @media(max-height:500px){#title button{padding:5px}.home #title{bottom:2%}}
+#room:before,#room:after,#crt,#fan,#fan:before,#fan:after{position:absolute;content:""}
+#room:before{inset:0;background:radial-gradient(ellipse at 50% 12%,#ffc26a88,transparent 11%),radial-gradient(ellipse at 50% 64%,#ffb45033,transparent 29%);animation:tungsten 8.9s steps(2) infinite}
+@keyframes tungsten{0%,29%,34%,80%,85%,100%{opacity:.68}30%,33%,83%{opacity:.12}32%,82%{opacity:1}}
+#room:after{inset:0;background:radial-gradient(ellipse 10% 18% at 89.2% 17%,#ff3917bb,#ff0a0055 38%,transparent);mix-blend-mode:screen;animation:lamp 3.4s steps(8) infinite}
+@keyframes lamp{0%,22%,100%{opacity:.1}48%,64%{opacity:.95}}
+#crt{left:10%;top:40%;width:7.7%;height:11.5%;transform:skewY(7deg);background:linear-gradient(transparent 39%,#ff532644 48%,transparent 55%) 0 0/100% 210%;animation:scan 3.1s steps(26) infinite;mix-blend-mode:screen}
+@keyframes scan{to{background-position:0 180%}}
+#fan{width:min(7vw,12dvh);aspect-ratio:1;left:79%;top:23%;background:#080505;border:3px ridge #673122;border-radius:50%;box-shadow:0 4px 8px #000,inset 0 0 8px #000;transform:skewY(-7deg)}
+#fan:before,#fan:after{inset:4%;border-radius:50%}
+#fan:before{background:repeating-conic-gradient(#4c291e 0deg,#291614 33deg,#110806 36deg,transparent 38deg 72deg);animation:fan 2.4s steps(30) infinite}
+#fan:after{background:radial-gradient(#28170e 16%,transparent 17%),repeating-radial-gradient(transparent 0 12%,#090605 13% 16%),linear-gradient(90deg,transparent 48%,#100704 49% 51%,transparent 52%)}
+@keyframes fan{to{transform:rotate(360deg)}}
+@media(max-aspect-ratio:6/5){#fan,#crt,#room:after{display:none}}
+#gun{position:absolute;width:min(87dvh,108vw);aspect-ratio:1;bottom:-5dvh;left:50%;translate:-50%;background:url(player.png) 0 0/200% 200% no-repeat;clip-path:inset(0 2% 0 0);animation:raise .36s steps(5)}
+@keyframes raise{from{transform:translate(15%,54%) rotate(18deg)}}
+#gun[data-frame="1"]{background-position:100% 0;clip-path:inset(0 0 0 1%)}
+#gun[data-frame="2"]{background-position:0 100%}
+#gun[data-frame="3"]{background-position:100% 100%;transform:translateY(12%);clip-path:inset(0 0 0 1%)}
+#finale{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;z-index:4}
+body:is(.won,.lost) :is(header,#hud){opacity:0}
+.won #man{animation:slump .76s steps(9) forwards}
+@keyframes slump{to{transform:translate(-12%,65%) rotate(-22deg);opacity:0}}
+.won #finale{background:linear-gradient(transparent,#090300ce)}
+#record,#failed{display:none}
+.won #record{display:block;width:min(88vw,490px);background:linear-gradient(105deg,#c8a572,#f1ddb1 60%,#b09468);padding:30px;color:#422416;text-align:center;letter-spacing:2px;box-shadow:0 15px 40px #000;transform:rotate(-5deg);animation:slideIn .85s steps(10) both}
+#record hr{border:1px solid #6b4324;margin:16px 0}
+#record strong,.lost #failed{font:900 min(10vw,62px) Arial;border:6px double;padding:4px 18px;letter-spacing:3px;display:table;margin:23px auto 0;color:#8f2416;transform:rotate(-9deg);animation:stamp .23s 1s steps(4) both}
+@keyframes slideIn{from{transform:translateY(100vh) rotate(25deg)}}
+@keyframes stamp{from{opacity:0;scale:3}80%{opacity:1;scale:.91}}
+.lost #scene{animation:fall 1.45s steps(16) forwards}
+@keyframes fall{to{transform:scale(1.55) rotate(-17deg) translateY(-17%);filter:grayscale(1) brightness(.3)}}
+.lost #finale{animation:blackout 1.7s forwards}
+@keyframes blackout{0%{box-shadow:inset 0 0 10vh #910000}50%{box-shadow:inset 0 0 18vh 16vh #200000}65%{box-shadow:inset 0 0 12vh 9vh #160000}100%{box-shadow:inset 0 0 5vh 55vh #040100}}
+.lost #failed{color:#e9412b;animation-delay:1.45s;transform:rotate(5deg)}
+@media(prefers-reduced-motion:reduce){#room:before,#room:after,#fan:before{animation:none}}

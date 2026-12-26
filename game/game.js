@@ -12,6 +12,8 @@ const bg=new Audio('music/01.mp3');
 bg.loop=true;
 let home=true,intro=false;
 function music(inMenu){
+ $('finale').hidden=true;
+ document.body.classList.remove('won','lost');
  home=inMenu;intro=!home;document.body.classList.toggle('home',home);
  bg.pause();bg.loop=home;
  current=home?'music/01.mp3':builtIn[0];
@@ -154,6 +156,26 @@ async function reset(list){
  hp=[5,5];pool=list;pile=[];ammo=[];round=0;misses=[];health();await reloadGun();$('menu').disabled=false;deal()
 }
 function message(s){statusBox.textContent=s;statusBox.hidden=false}
+const weapon=new Image();
+weapon.src='player.png';
+function gunFrame(n){
+ $('gun').hidden=n<0;
+ $('gun').dataset.frame=n
+}
+async function ending(won){
+ statusBox.hidden=true;pose(1);
+ document.body.classList.add(won?'won':'lost');
+ $('finale').hidden=false;
+ if(!reduce){
+  if(won){
+   noise(.4,1700,.24,.25);noise(.15,560,1.3,1.15);noise(.08,2400,.45,1.16)
+  }else{
+   noise(.5,150,1.4);noise(.45,130,1.2,.65);noise(.33,105,1,1.38)
+  }
+  await wait(won?2250:2550)
+ }
+ finish()
+}
 async function fire(correct){
  if(home||busy||document.querySelector('dialog[open]'))return;
  busy=true;startSound();$('play').hidden=true;$('menu').disabled=true;
@@ -161,24 +183,30 @@ async function fire(correct){
  if(!correct)misses.push(card);
  message(correct?'ВАШ ВЫСТРЕЛ':'ХОД ЛЕКТОРА');
  pose(1);await wait(230);cock();
- if(correct){$('gun').hidden=false;pose(0)}else pose(2);
- await wait(480);if(!correct)pose(3);
+ if(correct){
+  gunFrame(0);pose(0);await wait(250);gunFrame(1);await wait(230);gunFrame(2)
+ }else{pose(2);await wait(480);pose(3)}
  await wait(670);
  if(hit){
  hp[target]--;health();noise(.13,6800,.95);noise(.46,880,1.8);noise(1,240,2.3);
  if(!reduce){
  $('flash').animate([{background:'#ffde9e',opacity:.83},{background:correct?'#ffe2a6':'#b00',opacity:.42,offset:.21},{opacity:0}],440);
  $('scene').animate({transform:['translateY(0)','translateY(4%)','translate(-1%,-2%)','translateY(1%)','translateY(0)']},310);
- if(correct)man.animate([{transform:'none'},{transform:'translateY(9%) rotate(9deg)'},{transform:'none'}],{duration:760,easing:'steps(6)'});
+ if(correct){
+  gunFrame(3);
+  man.animate([{transform:'none'},{transform:'translateY(9%) rotate(9deg)'},{transform:'none'}],{duration:480,easing:'steps(6)'})
+ }
  else $('flash').animate([{boxShadow:'inset 0 0 19vw #b30c00'},{boxShadow:'inset 0 0 0 transparent'}],1200)
  }
  if(correct)pose(1);
  message(correct?'БОЕВОЙ  /  ЛЕКТОР −1':'БОЕВОЙ  /  ВЫ −1')
  }else{noise(.07,5200,.5);noise(.14,1250,.38,.04);message('ХОЛОСТОЙ')}
- await wait(500);$('gun').hidden=true;if(!correct)pose(2);
+ if(correct){
+  await wait(155);gunFrame(2);await wait(135);gunFrame(1);await wait(105);gunFrame(0);await wait(105);gunFrame(-1)
+ }else{await wait(500);pose(2)}
+ if(hp.includes(0)){await ending(correct);$('menu').disabled=false;return}
  await wait(420);pose(1);await wait(400);
  $('menu').disabled=false;
- if(hp.includes(0)){finish();return}
  if(!ammo.length){$("menu").disabled=true;await reloadGun();$("menu").disabled=false}
  deal()
 }

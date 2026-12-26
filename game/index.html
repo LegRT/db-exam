@@ -2,10 +2,8 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пересдача • Базы данных</title>
 <link rel="stylesheet" href="style.css">
 <body class="home">
-<div id="scene"><div id="room"></div><div id="man"><canvas id="loadSprite" width="224" height="224" hidden></canvas></div>
-<svg id="gun" viewBox="0 0 400 400" hidden>
-<defs><linearGradient id="steel"><stop stop-color="#18100d"/><stop offset=".14" stop-color="#a54123"/><stop offset=".18" stop-color="#342522"/><stop offset=".46" stop-color="#796557"/><stop offset=".52" stop-color="#ead5a9"/><stop offset=".58" stop-color="#66564a"/><stop offset=".81" stop-color="#221c19"/><stop offset="1" stop-color="#080506"/></linearGradient></defs>
-<g fill="url(#steel)" stroke="#100908" stroke-width="4"><path d="M170 40Q185 24 200 40L200 400H30Z"/><path d="M200 40Q215 24 230 40L370 400H200Z"/><path d="M195 38H205L215 400H185Z"/><path d="M69 304Q200 278 331 304L380 400H20Z"/></g><path fill="#f45326" d="M197 27h6v10h-6z"/></svg></div>
+<div id="scene"><div id="room"><div id="fan"></div><div id="crt"></div></div><div id="man"><canvas id="loadSprite" width="224" height="224" hidden></canvas></div>
+<div id="gun" hidden></div></div><div id="finale" hidden><div id="record">ЗАЧЁТНАЯ КНИЖКА<hr>Базы данных<strong>ЗАЧЁТ</strong></div><div id="failed">НЕЗАЧЁТ</div></div>
 <header><div class="brand">ПЕРЕСДАЧА<small>БАЗЫ ДАННЫХ</small></div>
 <nav><button id="sound" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="menu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M2 5H22M2 12H22M2 19H22"/></svg></button></nav></header>
 <div id="hud"><section>ВЫ<div id="you"></div></section><section>ЛЕКТОР<div id="him"></div></section></div>
