@@ -93,7 +93,7 @@ let hp,round,ammo,pool,pile,card,misses,busy=false;
 const man=$('man'),statusBox=$('status'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const idleSheet=new Image();
 idleSheet.src='idle.png';
-const sheets=['dealer.png','idle.png','forms.png','verdict.png'];
+const sheets=['dealer.png','idle.png','forms.png','verdict.png','reading.png'];
 const artwork=sheets.slice(2).map(src=>{const img=new Image();img.src=src;return img});
 const gestures=[
  [[1,110],[4,1050],[1,120]],
@@ -181,14 +181,33 @@ async function declaration(){
  smile();labs.hidden=false;
  await new Promise(resolve=>{
   labs.onsubmit=e=>{
-   e.preventDefault();previewHP();labs.onsubmit=null;
-   labs.hidden=true;clearTimeout(blinkTimer);resolve()
+   e.preventDefault();previewHP();labs.inert=true;
+   clearTimeout(blinkTimer);resolve()
   }
  });
+ await readLabs(maxHP>5)
+}
+async function readLabs(marked){
+ const available=await artwork[2].decode().then(()=>true,()=>false);
  if(!reduce){
-  pose(9);noise(.26,2400,.24);await wait(280);
-  pose(8);await wait(580);
-  pose(maxHP>5?10:0);await wait(420)
+  pose(9);noise(.35,2400,.24);
+  await labs.animate([
+   {transform:'none'},
+   {transform:'translate(-4%,-16%) scale(.62) rotate(3deg)'},
+   {transform:'translate(-5%,-38%) scale(.32) rotate(5deg)',opacity:.15}
+  ],{duration:320,easing:'steps(6)'}).finished
+ }
+ labs.hidden=true;labs.inert=false;labs.onsubmit=null;
+ if(available&&!reduce){
+  pose(16);await wait(340);
+  pose(17);noise(.26,2000,.14);await wait(580);
+  pose(18);await wait(420)
+ }
+ pose(available?(marked?19:18):8);
+ await wait(reduce?500:marked?950:470);
+ if(!reduce){
+  noise(.22,1800,.18);
+  pose(1);await wait(260)
  }
 }
 function deal(){

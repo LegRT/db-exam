@@ -64,8 +64,8 @@ header{top:2%}section{padding:6px}#question{font-size:clamp(17px,5vw,24px)}main{
 #title button{width:min(76vw,350px);padding:1.6dvh 4px;font-size:clamp(16px,2.4dvh,24px)}
 #title .primary{border:1px solid #ffdc97;box-shadow:0 4px #6b341c,0 5px 24px #100500}
 #loadSprite{width:100%;height:100%;image-rendering:pixelated}
-#man.loading{animation:none;mix-blend-mode:normal;mask-image:linear-gradient(transparent,black 3% 92%,transparent 99%);background-size:200% 200%}
-#man.loading:before{content:'';position:absolute;inset:70% 8% 3%;background:#070403;border-radius:40%}
+#man.loading{animation:none}
+#man.loading:before{content:'';position:absolute;inset:70% 8% 3%;background:#000;border-radius:40%}
 #loadSprite{position:relative}
 @media(max-height:500px){#title button{padding:5px}.home #title{bottom:2%}}
 #room:before,#room:after,#crt,#fan{position:absolute;content:""}
