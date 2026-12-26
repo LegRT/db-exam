@@ -5,17 +5,22 @@ const shuffle=items=>{
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
 };
-let ctx,muted=false,tracks=playlist.map(x=>'music/'+x),index=0;
+let ctx,muted=false;
+const builtIn=playlist.map(x=>'music/'+x),uploads=new Map();
+let current='',upcoming=[];
 const bg=new Audio('music/01.mp3');
 bg.loop=true;
 let home=true,intro=false;
 function music(inMenu){
  home=inMenu;intro=!home;document.body.classList.toggle('home',home);
- index=0;bg.pause();bg.loop=home;bg.src=home?'music/01.mp3':tracks[0];
+ bg.pause();bg.loop=home;
+ current=home?'music/01.mp3':builtIn[0];
+ upcoming=shuffle([...builtIn.slice(1),...uploads.keys()]);
+ bg.src=current;showTracks();
  levels();startSound()
 }
 bg.ontimeupdate=levels;
-function fade(){if(!home&&index===0&&!bg.paused&&bg.currentTime<5){levels();requestAnimationFrame(fade)}else levels()}
+function fade(){if(intro&&!bg.paused&&bg.currentTime<5){levels();requestAnimationFrame(fade)}else levels()}
 bg.onplaying=fade;
 function levels(){bg.volume=$('volume').value/100*(!intro?1:.04+.96*Math.min(1,(bg.currentTime||0)/5));bg.muted=muted}
 levels();
@@ -23,18 +28,55 @@ function startSound(){
  if(muted)return;
  ctx??=new AudioContext();ctx.resume();if(bg.paused)bg.play().catch(()=>{});
 }
-bg.onended=()=>{intro=false;index=(index+1)%tracks.length;bg.src=tracks[index];startSound()};
+function nextTrack(){
+ if(home)return;
+ if(!upcoming.length){
+  upcoming=shuffle([...builtIn,...uploads.keys()]);
+  if(upcoming.length>1&&upcoming[0]===current)upcoming.push(upcoming.shift())
+ }
+ current=upcoming.shift();intro=false;bg.src=current;
+ levels();showTracks();startSound()
+}
+bg.onended=nextTrack;
 $('volume').oninput=levels;
 $('sound').onclick=()=>{
  muted=!muted;levels();$('waves').setAttribute('d',muted?'M16 9L22 15M22 9L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19');startSound()
 };
 document.addEventListener('click',e=>{if(!e.target.closest('#sound'))startSound()});
+const panel=$('track');
+panel.style.cssText='font:14px/1.5 monospace;overflow-wrap:anywhere';
+$('pick').textContent='Добавить свои треки';
+function showTracks(){
+ panel.replaceChildren();
+ function row(name,label,action){
+  const line=document.createElement('span'),title=document.createElement('span'),btn=document.createElement('button');
+  line.style.cssText='display:flex;align-items:center;gap:12px;margin:8px 0';
+  title.style.flex='1';title.textContent=name;
+  btn.style.cssText='width:auto;margin:0;padding:7px 10px';btn.textContent=label;
+  btn.onclick=action;btn.setAttribute('aria-label',label+' — '+name);line.append(title,btn);panel.append(line)
+ }
+ if(!home)row('▶ '+(uploads.get(current)?.name||decodeURIComponent(current.slice(6))),'Далее',nextTrack);
+ panel.append('Свои треки играют вперемешку с игровыми до закрытия или обновления страницы.');
+ if(uploads.size)row('Добавлено — '+uploads.size,'Убрать все',()=>removeTracks([...uploads.keys()]));
+ for(const [url,f] of uploads)row(f.name,'Убрать',()=>removeTracks([url]))
+}
+function removeTracks(urls){
+ const removed=new Set(urls);
+ for(const url of removed)uploads.delete(url);
+ upcoming=upcoming.filter(t=>!removed.has(t));
+ if(removed.has(current))nextTrack();else showTracks();
+ for(const url of removed)URL.revokeObjectURL(url)
+}
 $('pick').onclick=()=>$('files').click();
 $('files').onchange=e=>{
- if(!e.target.files.length)return;
- tracks.forEach(t=>{if(t.startsWith('blob:'))URL.revokeObjectURL(t)});
- tracks=Array.from(e.target.files,f=>URL.createObjectURL(f));if(!home)music(false);$('track').textContent='Загружено треков — '+tracks.length;startSound()
+ for(const file of e.target.files){
+  if([...uploads.values()].some(f=>f.name===file.name&&f.size===file.size&&f.lastModified===file.lastModified))continue;
+  const url=URL.createObjectURL(file);
+  uploads.set(url,file);upcoming.push(url)
+ }
+ upcoming=shuffle(upcoming);e.target.value='';showTracks()
 };
+showTracks();
 function noise(duration,freq,amp,delay=0){
  if(!ctx||muted)return;
  const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),d=b.getChannelData(0);
@@ -46,8 +88,50 @@ function noise(duration,freq,amp,delay=0){
 function cock(){noise(.095,3400,.6);noise(.12,1250,.72,.14);noise(.05,6700,.34,.19)}
 let hp,round,ammo,pool,pile,card,misses,busy=false;
 const man=$('man'),statusBox=$('status'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function pose(n){man.style.backgroundPosition=(n%2?'100%':'0')+' '+(n>1?'100%':'0')}
-setInterval(()=>{if(!busy&&!document.querySelector('dialog[open]')){pose(1);setTimeout(()=>{if(!busy)pose(0)},230)}},4100);
+const idleSheet=new Image();
+idleSheet.src='idle.png';
+const gestures=[
+ [[1,110],[4,1050],[1,120]],
+ [[5,1450],[1,180]],
+ [[1,150],[6,390],[7,1750],[6,250],[1,140]],
+ [[1,140],[0,180],[1,120]]
+];
+let idleTimer,queue=[],previous=-1;
+function frame(n){
+ man.style.backgroundImage=n>=4?'url("idle.png")':'';
+ man.style.backgroundPosition=(n%2?'100%':'0')+' '+(n%4>1?'100%':'0')
+}
+function pose(n){
+ clearTimeout(idleTimer);
+ frame(n);
+ if(!busy&&!n&&!reduce)idleTimer=setTimeout(gesture,1900+Math.random()*1800)
+}
+function gesture(){
+ if(busy||reduce||document.hidden||document.querySelector('dialog[open]'))return;
+ if(!idleSheet.naturalWidth){pose(0);return}
+ if(!queue.length){
+  queue=shuffle(gestures.map((_,i)=>i));
+  if(queue.at(-1)===previous)queue.unshift(queue.pop())
+ }
+ previous=queue.pop();
+ const frames=gestures[previous];
+ let i=0;
+ function next(){
+  if(busy)return;
+  if(i===frames.length){pose(0);return}
+  const [n,duration]=frames[i++];
+  frame(n);idleTimer=setTimeout(next,duration)
+ }
+ next()
+}
+function resumeIdle(){
+ if(busy)return;
+ clearTimeout(idleTimer);frame(0);
+ if(!document.hidden&&!document.querySelector('dialog[open]'))pose(0)
+}
+document.addEventListener('visibilitychange',resumeIdle);
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('toggle',resumeIdle));
+pose(0);
 function health(){
  ['you','him'].forEach((id,j)=>$(id).replaceChildren(...Array.from({length:5},(_,i)=>{
  const h=document.createElement('i');if(i>=hp[j])h.className='dead';return h
