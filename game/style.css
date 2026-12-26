@@ -1,14 +1,3 @@
-#labReaction{width:min(420px,92vw);text-align:center;padding:0 24px 24px;background:radial-gradient(ellipse at top,#482719,#150c09 75%)}
-#labReaction .lecturerFace{width:min(100%,36dvh);aspect-ratio:1;margin:auto;background:url(forms.png) 0 100%/200% 200%;mix-blend-mode:lighten;mask-image:linear-gradient(black 68%,transparent)}
-#labReaction .speaker{letter-spacing:.24em;color:#efa77c;font-size:14px}
-#labReaction p{margin:5px 0 14px;font-style:italic}
-#labReaction h2{margin:0 0 8px;font:bold clamp(26px,7vw,38px)/1.2 Georgia}
-@media(prefers-reduced-motion:no-preference){
- #labReaction[open] .lecturerFace{animation:doubleTake .65s steps(5) both}
- #labReaction[open] h2{animation:quip .2s .35s both}
-}
-@keyframes doubleTake{0%{transform:translateY(6%) scale(.92)}35%{transform:translateY(-3%) scale(1.09)}100%{transform:rotate(-4deg)}}
-@keyframes quip{from{opacity:0;transform:translateY(6px)}}
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;background:#060403;color:#f5dfb8;font:bold 16px 'Courier New',monospace;height:100dvh;overflow:hidden;--h:1dvh}
 #scene,#room,#flash,body:after{position:absolute;inset:0;pointer-events:none}
@@ -156,3 +145,41 @@ body:is(.won,.lost) #man{animation:none;container-type:inline-size}
  #hud{left:1%;right:1%;top:26%}
 }
 @media(prefers-reduced-motion:reduce){#room:before,#room:after,#crt:after{animation:none}}
+
+/* Dialogue at the table */
+#labReaction{inset:auto 0 max(5dvh,env(safe-area-inset-bottom)) 0;margin:0 auto;width:min(92vw,880px);padding:0;overflow:visible;background:#100b09;border:4px solid #edc38e;box-shadow:0 0 0 5px #140906,0 12px 40px #000b}
+#labReaction::backdrop{background:linear-gradient(transparent 45%,#08020088)}
+#labReaction button{margin:0;display:flex;align-items:center;text-align:left;gap:3%;padding:clamp(10px,2.2dvh,23px) 3%;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px);border:0;outline-offset:6px}
+#labReaction .lecturerFace{width:min(20%,20dvh);aspect-ratio:1;flex:none;background:url(surprise.png) 83% 77%/430% 430%;image-rendering:pixelated;box-shadow:0 0 0 2px #805035}
+#labReaction .speech{flex:1;display:grid;gap:1dvh}
+#labReaction .speaker,#labReaction .advance{font-size:clamp(11px,1.8dvh,16px);letter-spacing:.15em;color:#d9a971}
+#labReaction .advance{text-align:right}
+#labQuote{font:900 min(5.8vw,7.8dvh,55px)/1.12 'Courier New',monospace;color:#fff0cd;text-shadow:3px 3px #8e2417}
+#labQuote span{color:#ff6241;display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+ #labReaction[open]{animation:labSlam .36s steps(9) both}
+ #labReaction[open] .advance{animation:labBlink 1s steps(2) infinite}
+}
+@keyframes labSlam{0%{transform:translateY(165%) rotate(3deg)}52%{transform:translateY(-9%) scale(1.04)}66%{transform:translate(6px,5px)}80%{transform:translate(-5px,-3px)}100%{transform:none}}
+@keyframes labBlink{50%{opacity:.52}}
+#labReaction:not(.shock) #labQuote{font-size:clamp(16px,min(4vw,4dvh),32px);text-shadow:2px 2px #4e2118}
+@media(prefers-reduced-motion:no-preference){#labReaction:not(.shock)[open]{animation:deal .24s steps(6)}}
+#title #loading{font:14px monospace;letter-spacing:0;background:#100b09;padding:6px;color:#ffca88}
+#title #beginSQL{border:2px solid #e8ba7a;background:#29160fee}
+#title #options{padding:5px;font-size:15px}
+#aside,#guide{background:#160c08f7;border:2px solid #d59d60;text-align:left;color:#ffda99;padding:12px;font: bold clamp(14px,2dvh,18px)/1.35 monospace;margin:0 0 12px;width:100%}
+#aside{animation:deal .3s steps(6)}
+#play{max-height:80dvh;overflow:auto;padding:6px}
+#sqlExam{width:min(840px,95vw);padding:clamp(16px,3vw,32px);border:3px solid #d29d64}
+#sqlExam small{font-size:13px;letter-spacing:.15em}
+#sqlExam details{white-space:normal;color:#e6b57c;margin:12px 0}
+#sqlExam summary{cursor:pointer}
+#sqlExam pre,#query{font:15px/1.45 Consolas,monospace;background:#0b0806;color:#ffdfae;padding:12px;border:1px solid #785639;overflow:auto;max-height:30dvh}
+#sqlExam pre:empty{display:none}
+#query{width:100%;resize:vertical;min-height:110px;display:block;font-size:16px;tab-size:2}
+#sqlActions{display:flex;gap:8px;flex-wrap:wrap}
+#sqlActions button{flex:1 1 155px;padding:10px 4px}
+#feedback{white-space:pre-wrap;overflow-wrap:anywhere}
+#sqlExam #giveUp{color:#eba38d}
+@media(max-height:500px){#play{width:min(640px,95vw)}#title h1{font-size:8dvh}.home #title{max-height:95dvh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){#aside{animation:none}}

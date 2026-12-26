@@ -20,11 +20,11 @@
 <div id="gun" hidden></div></div>
 <div id="finale" hidden>
  <div id="record"><div>ЗАЧЁТНАЯ КНИЖКА<hr><span>Дисциплина</span>Базы данных</div>
- <div><span>Результат экзамена</span><strong id="seal"></strong><small>Подпись лектора</small><em>М.</em></div></div>
+ <div><span>Результат экзамена</span><strong id="seal"></strong><small>Подпись Никиты</small><em>Н.</em></div></div>
 </div>
 <header><div class="brand">ПЕРЕСДАЧА<small>БАЗЫ ДАННЫХ</small></div>
 <nav><button id="sound" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="menu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M2 5H22M2 12H22M2 19H22"/></svg></button></nav></header>
-<div id="hud"><section>ВЫ<div id="you"></div></section><section>ЛЕКТОР <span id="count"></span><div id="him"></div></section></div>
+<div id="hud"><section>ВЫ<div id="you"></div></section><section>НИКИТА <span id="count"></span><div id="him"></div></section></div>
 <form id="labs" hidden autocomplete="off">
  <article>
   <div class="line"><b>КАФЕДРА БД</b><span>Перед экзаменом</span></div>
@@ -32,30 +32,44 @@
    <p>Если сделал всё сам, оставь клетки пустыми.</p>
    <div id="choices"></div>
   </fieldset>
-  <div class="summary">Каждая отметка даёт лектору +1 HP. <output id="bonus" aria-live="polite"></output></div>
+  <div class="summary">Каждая отметка даёт Никите +1 HP. <output id="bonus" aria-live="polite"></output></div>
  </article>
  <button class="primary" type="submit">Отдать лист</button>
 </form>
-<div id="title"><h1>ПЕРЕСДАЧА</h1><div>БАЗЫ ДАННЫХ</div><button id="begin" class="primary">Начать экзамен</button><button id="options">Настройки звука</button><a href="../index.html">← К обучению</a></div><main id="play" hidden>
-<div id="ammo"></div>
+<div id="title"><h1>ПЕРЕСДАЧА</h1><div>БАЗЫ ДАННЫХ</div><button id="begin" class="primary">Теоретический опрос</button><button id="beginSQL">Практика SQL</button><small id="loading" role="status" hidden></small><button id="options">Настройки звука</button><a href="../index.html">← К обучению</a></div><main id="play" hidden>
+<button id="aside" hidden aria-live="polite"></button><div id="ammo"></div>
 <article><div class="line"><b id="num"></b><span id="subject"></span></div><div id="question"></div><button id="reveal">Сверить ответ</button></article>
 <footer><button id="bad">✕ &nbsp;Не ответил</button><button id="good">✓ &nbsp;Ответил</button></footer>
 </main>
 <div id="status" role="status" hidden></div><div id="flash"></div>
-<dialog id="labReaction" aria-labelledby="labQuote" aria-describedby="labMood">
- <div class="lecturerFace" aria-hidden="true"></div>
- <div class="speaker">ЛЕКТОР</div>
- <p id="labMood">Вскидывает брови и усмехается.</p>
- <h2 id="labQuote">Ты ебанутый?</h2>
- <button class="primary closeBottom" autofocus>Вернуться к анкете</button>
+<dialog id="labReaction" aria-labelledby="labQuote">
+ <button class="closeBottom" autofocus aria-label="Дальше">
+  <span class="lecturerFace" aria-hidden="true"></span>
+  <span class="speech"><span class="speaker">НИКИТА</span>
+   <strong id="labQuote">ТЫ ЕБАНУТЫЙ<span>?!?!?!</span></strong>
+   <span class="advance">ДАЛЬШЕ ▼</span>
+  </span>
+ </button>
+</dialog>
+<dialog id="sqlExam" aria-labelledby="taskName">
+ <button class="close" id="leaveSQL" aria-label="Вернуться к билету">×</button>
+ <small>ПРАКТИКА / POSTGRESQL</small>
+ <h3 id="taskName"></h3><p id="taskBody"></p>
+ <details id="tables"><summary>Учебная БД · схема и данные</summary><pre id="ddl"></pre></details>
+ <p id="guide" hidden role="status"></p>
+ <textarea id="query" rows="6" spellcheck="false" aria-label="SQL-запрос" placeholder="SELECT …"></textarea>
+ <div id="sqlActions"><button id="trySQL">Пробный запуск</button><button id="sendSQL" class="primary">Сдать запрос</button><button id="giveUp">Сдаться</button></div>
+ <pre id="feedback" aria-live="polite"></pre>
+ <details id="lesson" hidden><summary>Разбор из курса</summary><p id="lessonText"></p></details>
+ <button id="continueSQL" class="primary" hidden>Дальше ▼</button>
 </dialog>
 <dialog id="settings"><button class="close" aria-label="Закрыть">×</button><h2>ПЕРЕСДАЧА</h2>
-<p>Проговори ответ и оцени себя. Ответил верно — стреляешь ты. Ошибся — стреляет лектор. Боевой снимает одну жизнь, холостой никому не вредит.</p>
-<label>Темы экзамена<select id="topic"></select></label><button class="primary" id="restart">Начать заново</button>
+<p>В теории проговори ответ и оцени себя. В практике сдай запрос на автоматическую проверку. Ответил верно — стреляешь ты. Ошибся — стреляет Никита. Боевой снимает одну жизнь, холостой никому не вредит.</p>
+<label>Темы теории<select id="topic"></select></label><button class="primary" id="restart">Начать заново</button>
 <button id="back">В главное меню</button><label>Музыка<input type="range" id="volume" value="36"></label>
 <label>Эффекты<input type="range" id="effects" value="55"></label>
 <button id="pick">Выбрать свои треки</button><input id="files" type="file" accept="audio/*" multiple hidden><p id="track"></p>
 <a href="https://legrt.github.io/db-exam/#topics" target="_blank" rel="noopener">Открыть конспект ↗</a><p><a href="../index.html">← Вернуться к обучению</a></p></dialog>
 <dialog id="answer"><button class="close" aria-label="Закрыть">×</button><h3 id="prompt"></h3><p id="text"></p><button class="primary closeBottom">К оценке</button></dialog>
 <dialog id="end"><h2 id="result"></h2><p id="stats"></p><div id="errors"></div><button class="primary" id="again">Новая партия</button><button id="exit">В главное меню</button><button id="review">Повторить ошибки</button></dialog>
-<script src="deck.js"></script><script src="music/list.js"></script><script src="reload.js"></script><script src="game.js"></script></body></html>
+<script src="deck.js"></script><script src="music/list.js"></script><script src="reload.js"></script><script src="practice.js"></script><script src="game.js"></script></body></html>
