@@ -41,12 +41,16 @@
 <article><div class="line"><b id="num"></b><span id="subject"></span></div><div id="question"></div><button id="reveal">Сверить ответ</button></article>
 <footer><button id="bad">✕ &nbsp;Не ответил</button><button id="good">✓ &nbsp;Ответил</button></footer>
 </main>
-<div id="status" role="status" hidden></div><div id="flash"></div>
+<div id="status" role="status" hidden></div><div id="flash"></div><div id="damage" aria-hidden="true"></div>
+<aside id="readingLine" hidden>
+ <div>НИКИТА <span id="labIndex"></span></div>
+ <strong id="labNames" aria-live="polite"></strong>
+</aside>
 <dialog id="labReaction" aria-labelledby="labQuote">
  <button class="closeBottom" autofocus aria-label="Дальше">
   <span class="lecturerFace" aria-hidden="true"></span>
   <span class="speech"><span class="speaker">НИКИТА</span>
-   <strong id="labQuote">ТЫ ЕБАНУТЫЙ<span>?!?!?!</span></strong>
+   <strong id="labQuote"></strong>
    <span class="advance">ДАЛЬШЕ ▼</span>
   </span>
  </button>

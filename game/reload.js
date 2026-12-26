@@ -45,16 +45,26 @@ function loadFrame(angle,x,y,tilt,cartridge){
  }
  c.putImageData(pixels,0,0);return frame
 }
-const loadFrames=[
+const poses=[
  [0,67,156,-.14],[.21,70,152,-.08],[.48,73,146,-.04],
  [.48,66,119,-.04,1],[.48,80,109,-.04,1],[.48,93,115,-.04,1],
  [.48,100,124,-.04,1],[.48,103,135,-.04],[.48,97,139,-.04],
  [.44,77,151,-.04],[.17,71,157,-.1],[0,70,157,-.15],[0,70,157,-.09]
-].map(a=>loadFrame(...a));
+];
+const loadFrames=[];
+let preparing;
+function prepareReload(){
+ return preparing??=(async()=>{
+  for(const args of poses){
+   await new Promise(resolve=>setTimeout(resolve,16));
+   loadFrames.push(loadFrame(...args))
+  }
+ })()
+}
 async function reloadGun(){
  message(round?'ПЕРЕЗАРЯДКА':'ЗАРЯДКА');
  pose(2);cock();await wait(320);
- pose(1);man.classList.add('loading');
+ await prepareReload();pose(1);man.classList.add('loading');
  const sprite=$('loadSprite'),c=sprite.getContext('2d');sprite.hidden=false;
  for(let i=0;i<loadFrames.length;i++){
   c.clearRect(0,0,224,224);c.drawImage(loadFrames[i],0,0);

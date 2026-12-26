@@ -92,9 +92,16 @@ function cock(){noise(.095,3400,.6);noise(.12,1250,.72,.14);noise(.05,6700,.34,.
 let hp,round,ammo,pool,pile,card,misses,busy=false;
 const man=$('man'),statusBox=$('status'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const idleSheet=new Image();
-idleSheet.src='idle.png';
+idleSheet.fetchPriority='low';idleSheet.src='idle.png';
 const sheets=['dealer.png','idle.png','forms.png','verdict.png','reading.png','surprise.png'];
-const artwork=sheets.slice(2).map(src=>{const img=new Image();img.src=src;return img});
+const decoded=new Map();
+function prepareImage(src){
+ if(!decoded.has(src)){
+  const img=new Image();img.src=src;
+  decoded.set(src,img.decode().then(()=>true,()=>false))
+ }
+ return decoded.get(src)
+}
 const gestures=[
  [[1,110],[4,1050],[1,120]],
  [[5,1450],[1,180]],
@@ -173,7 +180,9 @@ function smile(){
 async function declaration(){
  labs.reset();previewHP();
  pose(1);
- await artwork[0].decode().catch(()=>{});
+ await prepareImage('forms.png');
+ prepareImage('reading.png');prepareImage('surprise.png');
+ prepareReload();
  if(!reduce){
   pose(8);noise(.35,1700,.23);await wait(640);
   pose(9);noise(.28,2600,.24);await wait(540)
@@ -194,7 +203,7 @@ const reactions=[
  'Ровно половина. Любишь баланс, я смотрю.',
  'Четыре?! А две остальные кому дал списать?',
  'Пять?! Погоди. А что случилось с шестой?',
- 'ТЫ ЕБАНУТЫЙ'
+ 'ВСЕ ШЕСТЬ?!'
 ];
 async function reactToLabs(count){
  const panel=$('labReaction'),shock=count===6;
@@ -202,15 +211,16 @@ async function reactToLabs(count){
  $('labQuote').textContent=reactions[count];
  if(shock){
   const marks=document.createElement('span');
-  marks.textContent='?!?!?!';$('labQuote').append(marks)
+  marks.textContent='5?!';$('labQuote').append(document.createElement('br'),'И ХОЧЕШЬ ОЦЕНКУ\u00a0',marks)
  }
  const face=[20,23,20,23,21,22,22][count];
  panel.querySelector('.lecturerFace').style.backgroundPosition=(face%2?'82%':'17%')+' '+(face>21?'74%':'9%');
- const ready=await artwork[3].decode().then(()=>true,()=>false);
+ const ready=await prepareImage('surprise.png');
  if(ready&&!reduce&&count>=4){
   pose(20);await wait(420);
   if(count>=5){pose(21);await wait(320)}
  }
+ $('readingLine').hidden=true;
  pose(ready?face:10);
  if(shock&&!reduce){
   noise(.22,155,.63);noise(.075,1850,.32);
@@ -223,8 +233,20 @@ async function reactToLabs(count){
  });
  clearTimeout(grin)
 }
+async function countLabs(available){
+ const names=['Первая…','Вторая…','Третья…','Четвёртая…','Пятая…','Шестая?!'];
+ const line=$('readingLine');
+ line.hidden=false;
+ for(const [i,name] of names.entries()){
+  if(available)pose(reduce?18:[16,17,18,17,18,18][i]);
+  $('labIndex').textContent=(i+1)+' / 6';
+  $('labNames').textContent=names.slice(0,i+1).join(' ');
+  if(!reduce&&i%2===0)noise(.16,1900,.1);
+  await wait([600,540,470,410,660,350][i])
+ }
+}
 async function readLabs(count){
- const available=await artwork[2].decode().then(()=>true,()=>false);
+ const available=await prepareImage('reading.png');
  if(!reduce){
   pose(9);noise(.35,2400,.24);
   await labs.animate([
@@ -234,13 +256,17 @@ async function readLabs(count){
   ],{duration:320,easing:'steps(6)'}).finished
  }
  labs.hidden=true;labs.inert=false;labs.onsubmit=null;
- if(available&&!reduce){
-  pose(16);await wait(340);
-  pose(17);noise(.26,2000,.14);await wait(580);
-  pose(18);await wait(420)
+ if(count===6){
+  await countLabs(available)
+ }else{
+  if(available&&!reduce){
+   pose(16);await wait(340);
+   pose(17);noise(.26,2000,.14);await wait(580);
+   pose(18);await wait(420)
+  }
+  pose(available?(count>0&&count<4?19:18):8);
+  await wait(reduce?500:950);
  }
- pose(available?(count>0&&count<4?19:18):8);
- await wait(reduce?500:950);
  await reactToLabs(count);
  if(!reduce){
   noise(.22,1800,.18);
@@ -284,14 +310,26 @@ function deal(){
  $('question').style.fontSize=card.q.length>83?'clamp(15px,2.4dvh,22px)':'';
  $('play').hidden=false;statusBox.hidden=true;busy=false;pose(0);noise(.23,2100,.24)
 }
-async function reset(list){
+async function reset(list,initialization){
  stopHints();busy=true;music(false);$('play').hidden=true;$('menu').disabled=true;
  pool=list;pile=[];ammo=[];round=0;misses=[];
- await declaration();await reloadGun();$('menu').disabled=false;deal()
+ await declaration();
+ prepareImage('player.png');
+ await reloadGun();
+ if(initialization){
+  message('ЗАГРУЗКА SQL…');
+  const error=await initialization;
+  if(error){
+   $('back').click();$('menu').disabled=false;
+   $('loading').textContent='База недоступна. Повтори загрузку через сайт. '+error.message;
+   $('loading').hidden=false;return
+  }
+  statusBox.hidden=true
+ }
+ $('menu').disabled=false;deal()
 }
 function message(s){statusBox.textContent=s;statusBox.hidden=false}
-const weapon=new Image();
-weapon.src='player.png';
+
 function gunFrame(n){
  $('gun').hidden=n<0;
  $('gun').dataset.frame=n
@@ -301,7 +339,7 @@ async function ending(won){
  statusBox.hidden=true;pose(won?1:10);
  document.body.classList.add(won?'won':'lost');
  $('seal').textContent=mark;
- await artwork[1].decode().catch(()=>{});
+ await prepareImage('verdict.png');
  if(!reduce){
   await wait(540);
   pose(12);noise(.46,1700,.28);await wait(640);
@@ -335,7 +373,8 @@ async function fire(correct){
  }else{pose(2);await wait(480);pose(3)}
  await wait(670);
  if(hit){
- hp[target]--;health();noise(.13,6800,.95);noise(.46,880,1.8);noise(1,240,2.3);
+ hp[target]--;health();if(hp[target]===2)prepareImage('verdict.png');
+ noise(.13,6800,.95);noise(.46,880,1.8);noise(1,240,2.3);
  if(!reduce){
  $('flash').animate([{background:'#ffde9e',opacity:.83},{background:correct?'#ffe2a6':'#b00',opacity:.42,offset:.21},{opacity:0}],440);
  $('scene').animate({transform:['translateY(0)','translateY(4%)','translate(-1%,-2%)','translateY(1%)','translateY(0)']},310);
@@ -343,7 +382,7 @@ async function fire(correct){
   gunFrame(3);
   man.animate([{transform:'none'},{transform:'translateY(9%) rotate(9deg)'},{transform:'none'}],{duration:480,easing:'steps(6)'})
  }
- else $('flash').animate([{boxShadow:'inset 0 0 19vw #b30c00'},{boxShadow:'inset 0 0 0 transparent'}],1200)
+ else $('damage').animate([{opacity:1},{opacity:0}],1200)
  }
  if(correct)pose(1);
  message(correct?'БОЕВОЙ  /  НИКИТА −1':'БОЕВОЙ  /  ВЫ −1')
@@ -385,15 +424,9 @@ document.onkeydown=e=>{
  if(e.code==='KeyR')$('reveal').click()
 };
 $('begin').onclick=restart;
-$('beginSQL').onclick=async()=>{
- const note=$('loading');
- $('title').querySelectorAll('button').forEach(b=>b.disabled=true);
- note.hidden=false;note.textContent='Загружаю учебную базу…';
- try{
-  await practice.load();
-  note.hidden=true;practical=true;$('topic').parentElement.hidden=true;restart()
- }catch(err){note.textContent='База недоступна. Повтори загрузку через сайт. '+err.message}
- finally{$('title').querySelectorAll('button').forEach(b=>b.disabled=false)}
+$('beginSQL').onclick=()=>{
+ $('loading').hidden=true;practical=true;$('topic').parentElement.hidden=true;
+ reset(practice.tasks,practice.load().catch(err=>err))
 };
 $('options').onclick=$('menu').onclick;
 $('back').onclick=$('exit').onclick=()=>{

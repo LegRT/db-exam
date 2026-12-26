@@ -71,7 +71,7 @@ header{top:2%}section{padding:6px}#question{font-size:clamp(17px,5vw,24px)}main{
 #room:before,#room:after,#crt,#fan{position:absolute;content:""}
 #room:before{inset:0;background:radial-gradient(ellipse at 50% 12%,#ffc26a88,transparent 11%),radial-gradient(ellipse at 50% 64%,#ffb45033,transparent 29%);animation:tungsten 8.9s steps(2) infinite}
 @keyframes tungsten{0%,29%,34%,80%,85%,100%{opacity:.68}30%,33%,83%{opacity:.12}32%,82%{opacity:1}}
-#room:after{inset:0;background:radial-gradient(ellipse 10% 18% at 89.2% 17%,#ff3917bb,#ff0a0055 38%,transparent);mix-blend-mode:screen;animation:lamp 3.4s steps(8) infinite}
+#room:after{inset:-1% .8% 65% 79.2%;background:radial-gradient(ellipse 50% 50% at center,#ff3917bb,#ff0a0055 38%,transparent);mix-blend-mode:screen;animation:lamp 3.4s steps(8) infinite}
 @keyframes lamp{0%,22%,100%{opacity:.1}48%,64%{opacity:.95}}
 #gun{position:absolute;width:min(87dvh,108vw);aspect-ratio:1;bottom:-5dvh;left:50%;translate:-50%;background:url(player.png) 0 0/200% 200% no-repeat;clip-path:inset(0 2% 0 0);animation:raise .36s steps(5)}
 @keyframes raise{from{transform:translate(15%,54%) rotate(18deg)}}
@@ -86,8 +86,8 @@ body:is(.won,.lost) :is(header,#hud){opacity:0}
 @keyframes rotateBlades{to{transform:rotate(360deg)}}
 #crt{inset:36.55% 83.8% 48.25% 9.18%;clip-path:polygon(2% 2%,93% 12%,98% 20%,100% 92%,96% 98%,9% 100%,4% 94%,0 9%);background:repeating-linear-gradient(#16000022 0 1px,transparent 1px 3px),#090000;animation:signal 6.9s steps(3) infinite}
 @keyframes signal{0%,32%,38%,86%,100%{opacity:.12}33%,36%{opacity:.47}35%,80%{opacity:.04}89%{opacity:.29}}
-#crt:after{content:'';position:absolute;inset:0;background:linear-gradient(184deg,transparent 37%,#e4362280 48%,transparent 53%) 0 0/100% 215%;animation:scan 4.7s steps(48) infinite}
-@keyframes scan{to{background-position:0 192%}}
+#crt:after{content:'';position:absolute;inset:0 0 auto;height:430%;background:linear-gradient(184deg,transparent 37%,#e4362280 48%,transparent 53%) 0 0/100% 50%;animation:scan 4.7s steps(48) infinite}
+@keyframes scan{to{transform:translateY(-51.35%)}}
 #hud{top:21%;left:5%;right:5%}
 #count{font-size:.86em;letter-spacing:1px;color:#ff9173}
 #him{justify-content:end;gap:clamp(2px,.32vw,5px)}
@@ -147,15 +147,15 @@ body:is(.won,.lost) #man{animation:none;container-type:inline-size}
 @media(prefers-reduced-motion:reduce){#room:before,#room:after,#crt:after{animation:none}}
 
 /* Dialogue at the table */
-#labReaction{inset:auto 0 max(5dvh,env(safe-area-inset-bottom)) 0;margin:0 auto;width:min(92vw,880px);padding:0;overflow:visible;background:#100b09;border:4px solid #edc38e;box-shadow:0 0 0 5px #140906,0 12px 40px #000b}
+#readingLine,#labReaction{inset:auto 0 max(5dvh,env(safe-area-inset-bottom)) 0;margin:0 auto;width:min(92vw,880px);padding:0;overflow:visible;background:#100b09;border:4px solid #edc38e;box-shadow:0 0 0 5px #140906,0 12px 40px #000b}
 #labReaction::backdrop{background:linear-gradient(transparent 45%,#08020088)}
 #labReaction button{margin:0;display:flex;align-items:center;text-align:left;gap:3%;padding:clamp(10px,2.2dvh,23px) 3%;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px);border:0;outline-offset:6px}
-#labReaction .lecturerFace{width:min(20%,20dvh);aspect-ratio:1;flex:none;background:url(surprise.png) 83% 77%/430% 430%;image-rendering:pixelated;box-shadow:0 0 0 2px #805035}
+#labReaction[open] .lecturerFace{width:min(20%,20dvh);aspect-ratio:1;flex:none;background:url(surprise.png) 83% 77%/430% 430%;image-rendering:pixelated;box-shadow:0 0 0 2px #805035}
 #labReaction .speech{flex:1;display:grid;gap:1dvh}
 #labReaction .speaker,#labReaction .advance{font-size:clamp(11px,1.8dvh,16px);letter-spacing:.15em;color:#d9a971}
 #labReaction .advance{text-align:right}
 #labQuote{font:900 min(5.8vw,7.8dvh,55px)/1.12 'Courier New',monospace;color:#fff0cd;text-shadow:3px 3px #8e2417}
-#labQuote span{color:#ff6241;display:inline-block}
+#labQuote span{color:#ff6241}
 @media(prefers-reduced-motion:no-preference){
  #labReaction[open]{animation:labSlam .36s steps(9) both}
  #labReaction[open] .advance{animation:labBlink 1s steps(2) infinite}
@@ -183,3 +183,10 @@ body:is(.won,.lost) #man{animation:none;container-type:inline-size}
 #sqlExam #giveUp{color:#eba38d}
 @media(max-height:500px){#play{width:min(640px,95vw)}#title h1{font-size:8dvh}.home #title{max-height:95dvh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){#aside{animation:none}}
+
+#readingLine{position:fixed;z-index:4;padding:clamp(12px,2.4dvh,26px) 4%;min-height:min(160px,24dvh)}
+#readingLine div{display:flex;justify-content:space-between;color:#e3b47a;letter-spacing:.15em;margin-bottom:1.4dvh}
+#labNames{font-size:clamp(17px,3.8vw,30px);line-height:1.28}
+#labReaction.shock #labQuote{text-wrap:balance;font-size:min(5.6vw,7.2dvh,51px)}
+@media(max-height:460px){#labReaction.shock #labQuote{font-size:min(4vw,6.6dvh)}}
+#damage{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 19vw #b30c00}

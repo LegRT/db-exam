@@ -19,11 +19,9 @@ const practice=(()=>{
  }
  async function load(){
   if(worker)return;
-  const response=await fetch('../index.html',{signal:AbortSignal.timeout(60000)});
+  const response=await fetch('course.json',{signal:AbortSignal.timeout(30000)});
   if(!response.ok)throw Error('HTTP '+response.status);
-  const html=await response.text();
-  const assets=JSON.parse(html.split('id="assets">')[1].split('</script>')[0]);
-  const data=JSON.parse(html.match(/const RAW=([^\r\n]+);/)[1]);
+  const data=await response.json();
   const lessons=data.courses.split(/\r?\n/).filter(l=>l&&!l.startsWith('@')).map(l=>l.split('|'));
   const list=data.labs.trim().split(/\r?\n/).filter(Boolean)
    .map(l=>l.split('|').map(v=>v.replaceAll('\\n','\n')))
@@ -34,13 +32,11 @@ const practice=(()=>{
    }));
   if(!list.length)throw Error('Задачи не найдены');
   el('ddl').textContent=data.schema;
-  const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(assets.worker),c=>c.charCodeAt(0))],{type:'text/javascript'}));
   try{
-   worker=new Worker(url);
-   await ask({init:[...assets.blobs,data.schema,data.extra]});
+   worker=new Worker('sql-loader.js');
+   await ask({init:[data.schema,data.extra]});
    if(!tasks.length)tasks.push(...list)
   }catch(err){dispose();throw err}
-  finally{URL.revokeObjectURL(url)}
  }
  function prepare(c){
   task=c;graded=false;correct=false;
