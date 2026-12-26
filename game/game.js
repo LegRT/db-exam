@@ -163,7 +163,12 @@ function previewHP(){
  maxHP=5+checked;hp=[5,maxHP];health();
  $('bonus').textContent='Лектор — '+maxHP+' HP'
 }
-labs.onchange=()=>{previewHP();noise(.08,2650,.25)};
+labs.onchange=e=>{
+ previewHP();noise(.08,2650,.25);
+ if(e.target.checked&&!labs.querySelector('input[name="lab"]:not(:checked)')){
+  $('labReaction').showModal()
+ }
+};
 function smile(){
  pose(10);
  if(!reduce)blinkTimer=setTimeout(()=>{

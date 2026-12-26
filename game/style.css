@@ -1,3 +1,14 @@
+#labReaction{width:min(420px,92vw);text-align:center;padding:0 24px 24px;background:radial-gradient(ellipse at top,#482719,#150c09 75%)}
+#labReaction .lecturerFace{width:min(100%,36dvh);aspect-ratio:1;margin:auto;background:url(forms.png) 0 100%/200% 200%;mix-blend-mode:lighten;mask-image:linear-gradient(black 68%,transparent)}
+#labReaction .speaker{letter-spacing:.24em;color:#efa77c;font-size:14px}
+#labReaction p{margin:5px 0 14px;font-style:italic}
+#labReaction h2{margin:0 0 8px;font:bold clamp(26px,7vw,38px)/1.2 Georgia}
+@media(prefers-reduced-motion:no-preference){
+ #labReaction[open] .lecturerFace{animation:doubleTake .65s steps(5) both}
+ #labReaction[open] h2{animation:quip .2s .35s both}
+}
+@keyframes doubleTake{0%{transform:translateY(6%) scale(.92)}35%{transform:translateY(-3%) scale(1.09)}100%{transform:rotate(-4deg)}}
+@keyframes quip{from{opacity:0;transform:translateY(6px)}}
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;background:#060403;color:#f5dfb8;font:bold 16px 'Courier New',monospace;height:100dvh;overflow:hidden;--h:1dvh}
 #scene,#room,#flash,body:after{position:absolute;inset:0;pointer-events:none}

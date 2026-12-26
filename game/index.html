@@ -42,6 +42,13 @@
 <footer><button id="bad">✕ &nbsp;Не ответил</button><button id="good">✓ &nbsp;Ответил</button></footer>
 </main>
 <div id="status" role="status" hidden></div><div id="flash"></div>
+<dialog id="labReaction" aria-labelledby="labQuote" aria-describedby="labMood">
+ <div class="lecturerFace" aria-hidden="true"></div>
+ <div class="speaker">ЛЕКТОР</div>
+ <p id="labMood">Вскидывает брови и усмехается.</p>
+ <h2 id="labQuote">Ты ебанутый?</h2>
+ <button class="primary closeBottom" autofocus>Вернуться к анкете</button>
+</dialog>
 <dialog id="settings"><button class="close" aria-label="Закрыть">×</button><h2>ПЕРЕСДАЧА</h2>
 <p>Проговори ответ и оцени себя. Ответил верно — стреляешь ты. Ошибся — стреляет лектор. Боевой снимает одну жизнь, холостой никому не вредит.</p>
 <label>Темы экзамена<select id="topic"></select></label><button class="primary" id="restart">Начать заново</button>
