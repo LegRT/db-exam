@@ -2,11 +2,40 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пересдача • Базы данных</title>
 <link rel="stylesheet" href="style.css">
 <body class="home">
-<div id="scene"><div id="room"><div id="fan"></div><div id="crt"></div></div><div id="man"><canvas id="loadSprite" width="224" height="224" hidden></canvas></div>
-<div id="gun" hidden></div></div><div id="finale" hidden><div id="record">ЗАЧЁТНАЯ КНИЖКА<hr>Базы данных<strong>ЗАЧЁТ</strong></div><div id="failed">НЕЗАЧЁТ</div></div>
+<div id="scene"><div id="room">
+<svg id="fan" viewBox="0 0 160 160" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="metal" x1="0" x2="1" y2=".6">
+   <stop stop-color="#18100d"/><stop offset=".54" stop-color="#50291c"/><stop offset=".91" stop-color="#21130f"/><stop offset="1" stop-color="#9f4827"/>
+  </linearGradient>
+  <radialGradient id="recess"><stop offset=".48" stop-opacity="0"/><stop offset=".84" stop-opacity=".42"/><stop offset="1" stop-opacity=".99"/></radialGradient>
+  <g id="blade"><path d="M75 78 Q66 52 38 25 Q57 3 98 7 Q112 14 99 40 L84 78Z" fill="url(#metal)"/><path d="M39 25 Q57 4 97 8" stroke="#985131" stroke-width="2" fill="none"/></g>
+ </defs>
+ <g id="rotor"><use href="#blade"/><use href="#blade" transform="rotate(72 80 80)"/><use href="#blade" transform="rotate(144 80 80)"/><use href="#blade" transform="rotate(216 80 80)"/><use href="#blade" transform="rotate(288 80 80)"/></g>
+ <circle cx="80" cy="80" r="80" fill="url(#recess)"/>
+ <path d="M10 41L80 80 140 27M80 80L88 158" stroke="#0a0605" fill="none" stroke-width="6"/>
+ <circle cx="80" cy="80" r="18" fill="#130c09" stroke="#050303" stroke-width="4"/><circle cx="80" cy="80" r="7" fill="url(#metal)"/>
+ <path d="M67 68Q78 55 95 69" fill="none" stroke="#7b351d" stroke-width="2"/>
+</svg><div id="crt"></div></div><div id="man"><canvas id="loadSprite" width="224" height="224" hidden></canvas></div>
+<div id="gun" hidden></div></div>
+<div id="finale" hidden>
+ <div id="record"><div>ЗАЧЁТНАЯ КНИЖКА<hr><span>Дисциплина</span>Базы данных</div>
+ <div><span>Результат экзамена</span><strong id="seal"></strong><small>Подпись лектора</small><em>М.</em></div></div>
+</div>
 <header><div class="brand">ПЕРЕСДАЧА<small>БАЗЫ ДАННЫХ</small></div>
 <nav><button id="sound" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="menu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M2 5H22M2 12H22M2 19H22"/></svg></button></nav></header>
-<div id="hud"><section>ВЫ<div id="you"></div></section><section>ЛЕКТОР<div id="him"></div></section></div>
+<div id="hud"><section>ВЫ<div id="you"></div></section><section>ЛЕКТОР <span id="count"></span><div id="him"></div></section></div>
+<form id="labs" hidden autocomplete="off">
+ <article>
+  <div class="line"><b>КАФЕДРА БД</b><span>Перед экзаменом</span></div>
+  <fieldset><legend>Какие лабораторные ты списал?</legend>
+   <p>Если сделал всё сам, оставь клетки пустыми.</p>
+   <div id="choices"></div>
+  </fieldset>
+  <div class="summary">Каждая отметка даёт лектору +1 HP. <output id="bonus" aria-live="polite"></output></div>
+ </article>
+ <button class="primary" type="submit">Отдать лист</button>
+</form>
 <div id="title"><h1>ПЕРЕСДАЧА</h1><div>БАЗЫ ДАННЫХ</div><button id="begin" class="primary">Начать экзамен</button><button id="options">Настройки звука</button><a href="../index.html">← К обучению</a></div><main id="play" hidden>
 <div id="ammo"></div>
 <article><div class="line"><b id="num"></b><span id="subject"></span></div><div id="question"></div><button id="reveal">Сверить ответ</button></article>

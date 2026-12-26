@@ -13,7 +13,8 @@ bg.loop=true;
 let home=true,intro=false;
 function music(inMenu){
  $('finale').hidden=true;
- document.body.classList.remove('won','lost');
+ delete man.dataset.mark;
+ document.body.classList.remove('won','lost','closing');
  home=inMenu;intro=!home;document.body.classList.toggle('home',home);
  bg.pause();bg.loop=home;
  current=home?'music/01.mp3':builtIn[0];
@@ -92,6 +93,8 @@ let hp,round,ammo,pool,pile,card,misses,busy=false;
 const man=$('man'),statusBox=$('status'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const idleSheet=new Image();
 idleSheet.src='idle.png';
+const sheets=['dealer.png','idle.png','forms.png','verdict.png'];
+const artwork=sheets.slice(2).map(src=>{const img=new Image();img.src=src;return img});
 const gestures=[
  [[1,110],[4,1050],[1,120]],
  [[5,1450],[1,180]],
@@ -100,7 +103,7 @@ const gestures=[
 ];
 let idleTimer,queue=[],previous=-1;
 function frame(n){
- man.style.backgroundImage=n>=4?'url("idle.png")':'';
+ man.style.backgroundImage='url("'+sheets[Math.floor(n/4)]+'")';
  man.style.backgroundPosition=(n%2?'100%':'0')+' '+(n%4>1?'100%':'0')
 }
 function pose(n){
@@ -134,10 +137,59 @@ function resumeIdle(){
 document.addEventListener('visibilitychange',resumeIdle);
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('toggle',resumeIdle));
 pose(0);
+const labs=$('labs');
+let maxHP=5,blinkTimer;
+for(let n=1;n<=6;n++){
+ const label=document.createElement('label'),box=document.createElement('input');
+ box.type='checkbox';box.name='lab';box.value=n;
+ box.setAttribute('aria-label','Лабораторная № '+n);
+ label.append('№ '+n,box);$('choices').append(label)
+}
 function health(){
- ['you','him'].forEach((id,j)=>$(id).replaceChildren(...Array.from({length:5},(_,i)=>{
- const h=document.createElement('i');if(i>=hp[j])h.className='dead';return h
- })))
+ $('count').textContent=hp[1]+'/'+maxHP;
+ ['you','him'].forEach((id,j)=>{
+  const capacity=j?maxHP:5;
+  $(id).setAttribute('aria-label',hp[j]+' из '+capacity+' HP');
+  $(id).replaceChildren(...Array.from({length:capacity},(_,i)=>{
+   const h=document.createElement('i');
+   if(i>=hp[j])h.className='dead';
+   if(i>=5)h.classList.add('extra');
+   return h
+  }))
+ })
+}
+function previewHP(){
+ const checked=labs.querySelectorAll(':checked').length;
+ maxHP=5+checked;hp=[5,maxHP];health();
+ $('bonus').textContent='Лектор — '+maxHP+' HP'
+}
+labs.onchange=()=>{previewHP();noise(.08,2650,.25)};
+function smile(){
+ pose(10);
+ if(!reduce)blinkTimer=setTimeout(()=>{
+  pose(11);blinkTimer=setTimeout(smile,145)
+ },2400+Math.random()*1900)
+}
+async function declaration(){
+ labs.reset();previewHP();
+ pose(1);
+ await artwork[0].decode().catch(()=>{});
+ if(!reduce){
+  pose(8);noise(.35,1700,.23);await wait(640);
+  pose(9);noise(.28,2600,.24);await wait(540)
+ }
+ smile();labs.hidden=false;
+ await new Promise(resolve=>{
+  labs.onsubmit=e=>{
+   e.preventDefault();previewHP();labs.onsubmit=null;
+   labs.hidden=true;clearTimeout(blinkTimer);resolve()
+  }
+ });
+ if(!reduce){
+  pose(9);noise(.26,2400,.24);await wait(280);
+  pose(8);await wait(580);
+  pose(maxHP>5?10:0);await wait(420)
+ }
 }
 function deal(){
  if(!pile.length)pile=shuffle(pool);
@@ -153,7 +205,8 @@ function deal(){
 }
 async function reset(list){
  busy=true;music(false);$('play').hidden=true;$('menu').disabled=true;
- hp=[5,5];pool=list;pile=[];ammo=[];round=0;misses=[];health();await reloadGun();$('menu').disabled=false;deal()
+ pool=list;pile=[];ammo=[];round=0;misses=[];
+ await declaration();await reloadGun();$('menu').disabled=false;deal()
 }
 function message(s){statusBox.textContent=s;statusBox.hidden=false}
 const weapon=new Image();
@@ -163,16 +216,29 @@ function gunFrame(n){
  $('gun').dataset.frame=n
 }
 async function ending(won){
- statusBox.hidden=true;pose(1);
+ const mark=won?'ЗАЧЁТ':'НЕЗАЧЁТ';
+ statusBox.hidden=true;pose(won?1:10);
  document.body.classList.add(won?'won':'lost');
+ $('seal').textContent=mark;
+ await artwork[1].decode().catch(()=>{});
+ if(!reduce){
+  await wait(540);
+  pose(12);noise(.46,1700,.28);await wait(640);
+  pose(13);await wait(won?550:850);
+  pose(14);noise(.16,560,1.4);noise(.08,2400,.47,.02);
+  $('scene').animate({transform:['translateY(0)','translateY(1.2%)','translateY(0)']},170);
+  await wait(300);
+ }
+ pose(15);man.dataset.mark=mark;
+ if(!reduce)await wait(1050);
  $('finale').hidden=false;
  if(!reduce){
-  if(won){
-   noise(.4,1700,.24,.25);noise(.15,560,1.3,1.15);noise(.08,2400,.45,1.16)
-  }else{
-   noise(.5,150,1.4);noise(.45,130,1.2,.65);noise(.33,105,1,1.38)
-  }
-  await wait(won?2250:2550)
+  noise(.48,1850,.29);await wait(740);
+  delete man.dataset.mark;pose(won?5:10);
+  await wait(1380);
+  document.body.classList.add('closing');
+  if(!won){noise(.48,170,1.15);noise(.4,125,.9,.57)}
+  await wait(won?680:1250)
  }
  finish()
 }
