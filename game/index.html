@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пересдача • Базы данных</title>
+<link rel="stylesheet" href="style.css">
+<body class="home">
+<div id="scene"><div id="room"></div><div id="man"><canvas id="loadSprite" width="224" height="224" hidden></canvas></div>
+<svg id="gun" viewBox="0 0 400 400" hidden>
+<defs><linearGradient id="steel"><stop stop-color="#18100d"/><stop offset=".14" stop-color="#a54123"/><stop offset=".18" stop-color="#342522"/><stop offset=".46" stop-color="#796557"/><stop offset=".52" stop-color="#ead5a9"/><stop offset=".58" stop-color="#66564a"/><stop offset=".81" stop-color="#221c19"/><stop offset="1" stop-color="#080506"/></linearGradient></defs>
+<g fill="url(#steel)" stroke="#100908" stroke-width="4"><path d="M170 40Q185 24 200 40L200 400H30Z"/><path d="M200 40Q215 24 230 40L370 400H200Z"/><path d="M195 38H205L215 400H185Z"/><path d="M69 304Q200 278 331 304L380 400H20Z"/></g><path fill="#f45326" d="M197 27h6v10h-6z"/></svg></div>
+<header><div class="brand">ПЕРЕСДАЧА<small>БАЗЫ ДАННЫХ</small></div>
+<nav><button id="sound" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="menu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M2 5H22M2 12H22M2 19H22"/></svg></button></nav></header>
+<div id="hud"><section>ВЫ<div id="you"></div></section><section>ЛЕКТОР<div id="him"></div></section></div>
+<div id="title"><h1>ПЕРЕСДАЧА</h1><div>БАЗЫ ДАННЫХ</div><button id="begin" class="primary">Начать экзамен</button><button id="options">Настройки звука</button><a href="../index.html">← К обучению</a></div><main id="play" hidden>
+<div id="ammo"></div>
+<article><div class="line"><b id="num"></b><span id="subject"></span></div><div id="question"></div><button id="reveal">Сверить ответ</button></article>
+<footer><button id="bad">✕ &nbsp;Не ответил</button><button id="good">✓ &nbsp;Ответил</button></footer>
+</main>
+<div id="status" role="status" hidden></div><div id="flash"></div>
+<dialog id="settings"><button class="close" aria-label="Закрыть">×</button><h2>ПЕРЕСДАЧА</h2>
+<p>Проговори ответ и оцени себя. Ответил верно — стреляешь ты. Ошибся — стреляет лектор. Боевой снимает одну жизнь, холостой никому не вредит.</p>
+<label>Темы экзамена<select id="topic"></select></label><button class="primary" id="restart">Начать заново</button>
+<button id="back">В главное меню</button><label>Музыка<input type="range" id="volume" value="36"></label>
+<label>Эффекты<input type="range" id="effects" value="55"></label>
+<button id="pick">Выбрать свои треки</button><input id="files" type="file" accept="audio/*" multiple hidden><p id="track"></p>
+<a href="https://legrt.github.io/db-exam/#topics" target="_blank" rel="noopener">Открыть конспект ↗</a><p><a href="../index.html">← Вернуться к обучению</a></p></dialog>
+<dialog id="answer"><button class="close" aria-label="Закрыть">×</button><h3 id="prompt"></h3><p id="text"></p><button class="primary closeBottom">К оценке</button></dialog>
+<dialog id="end"><h2 id="result"></h2><p id="stats"></p><div id="errors"></div><button class="primary" id="again">Новая партия</button><button id="exit">В главное меню</button><button id="review">Повторить ошибки</button></dialog>
+<script src="deck.js"></script><script src="music/list.js"></script><script src="reload.js"></script><script src="game.js"></script></body></html>

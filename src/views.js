@@ -16,7 +16,7 @@ function shell(){
  if(!side.innerHTML.includes('class="logo"')){
   const logoMark=!A.chiks?.['1007']?`<span class="mark">${icon('Database')}</span>`:mascot('1007','logo-chick','Открыть мини-игру').replace('<img ','<img data-act="flappy" title="Нажми для сюрприза" ')
   const logo=isLight()?`<div class="logo"><button class="cat-logo" type="button" data-act="catparty" aria-label="Запустить марш котов" title="Запустить марш котов"><img src="${A.cats[0]}" alt=""></button><a href="#plan" class="logo-title">Базы данных<small>Экзамен · 28 декабря</small></a></div>`:`<a href="#plan" class="logo">${logoMark}<span>Базы данных<small>Экзамен · 28 декабря</small></span></a>`
-  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,4).map(item).join('')}<div class="navlabel">Тренировка</div><a class="nav" href="./game/index.html">${icon('Play')}Начать экзамен</a>${nav.slice(4,8).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(8).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
  }else{
   for(const a of $$('#side a.nav'))a.classList.toggle('sel',a.getAttribute('href')==='#'+active)
  }
