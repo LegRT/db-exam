@@ -13,7 +13,7 @@ function toggleTheme(){
  refreshKeep()
 }
 function method(){
- return lead('Как заниматься за неделю','Воспроизведение по памяти и распределённые повторы — основа плана. Время блоков и пороги ниже выбраны для этой недели. Они не гарантируют конкретную оценку.')+
+ return lead('Как заниматься','Чередуй воспроизведение по памяти с практикой и возвращайся к сложным вопросам через несколько дней.')+link('plan','Открыть недельный план','btn mb','CalendarDays')+
  `<div class="stack">${panel('<h2>Один учебный цикл</h2>'+flow([['Вспомни','3 минуты'],['Разберись','12 минут'],['Реши','15 минут'],['Объясни','3 минуты'],['Исправь','2 минуты']])+`<p>Закрой текст и запиши всё, что помнишь о понятии. Открой простую формулировку, затем строгую. Нарисуй схему по памяти. Предскажи ответ на новых данных и проверь его запросом или контрпримером.</p><p>Для устного ответа используй четыре шага. Сначала точное определение. Затем механизм, пример и граница применимости. Зафиксируй одну конкретную ошибку, повтори исправленный ответ без подсказки.</p>${callout('Пример. Сначала дай определение суперключа. Затем для R(A,B,C) с A→B и B→C вычисли A⁺. Объясни, почему AB тоже суперключ, и почему AB не кандидат. Наконец, добавь C→A и перечисли кандидаты заново.')}${fold('Контрольный ответ','Изначально A⁺=ABC, из AB можно убрать B. После C→A все три одиночных множества {A}, {B}, {C} — потенциальные ключи.')}`)}
  ${panel(`<h2>Как распределить время</h2><p>Каждый день начни с 10–15 минут воспроизведения вчерашнего материала. Карточку с ошибкой верни через несколько вопросов, затем через день и ещё через три. Для субботних и воскресных тем запланируй дополнительную короткую проверку до экзамена вручную, даже если интервал ещё не истёк.</p><p>Чередуй похожие понятия парами. 3НФ и BCNF, WHERE и HAVING, ROWS и RANGE, MVCC и WAL, GIN и GiST. Каждые 40–50 минут делай перерыв. Если есть лишь час, оставь 10 минут на повтор, 20 на определения и пример, 20 на задачу, 10 на устную проверку. Перенеси углубления в журнал.</p>${tab(['День','Время без пауз','Проверка'],days.map((d,i)=>[shortDays[i]+' '+(21+i)+'.12',fmt(d.mins),d.tasks.at(-1)[1]]))}${examMorning()}`)}
  ${panel('<h2>На чём основан план</h2><p>Исследования учебных приёмов поддерживают самотестирование и распределение попыток во времени. Практическое следствие для подготовки — отвечать до просмотра текста, проверять себя и заново извлекать материал после паузы. Конкретный интервал 1 и 3 дня — удобное расписание под дедлайн.</p>'+linksFor(['study','active','space']))}</div>`
@@ -82,11 +82,11 @@ function searchModal(){
  const el=$('#modal');el.innerHTML=`<div class="split mb"><h2>Поиск по материалам</h2>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div><input id="find" type="search" placeholder="Например, аномалия, jsonb, GIN, RANK…" value="${esc(cacheSearch)}" autocomplete="off"><div class="hits mt" id="hits"></div>`
  el.showModal();$('#find').focus();$('#find').select();findItems(cacheSearch)
 }
-const routeViews={plan:home,bank,glossary,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,errors,sources,theory:theoryView}
+const routeViews={home:startPage,algorithms:algorithmCatalog,plan:home,bank,glossary,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,errors,sources,theory:theoryView}
 function render(keep=false){
  clearInterval(examTick)
  const p=location.hash.slice(1).split('/')
- route=Object.hasOwn(routeViews,p[0])?p[0]:'plan'
+ route=Object.hasOwn(routeViews,p[0])?p[0]:'home'
  const max={theory:bookNames.length,plan:7,topic:11,courses:7,bank:11,lab:labs.length,cards:11,exam:11}[route]||0
  id=+p[1]>0&&+p[1]<=max&&Number.isInteger(+p[1])?+p[1]:route==='plan'?today():route==='cards'||route==='exam'||route==='bank'?0:1
  anchor=/^(?:(?:c|lesson|lecture|project|word|json|guide|q|n|g|s|a)[0-9-]+|sim[a-z]+-\d+|stores)$/.test(p[2])?p[2]:''
