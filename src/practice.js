@@ -61,12 +61,13 @@ function setDbTheme(th){
 function datasetSwitcher(){
  return `<div class="mb"><div class="sm strong mb" style="margin-bottom:6px">Тематика БД</div><div class="wrap" role="group" aria-label="Выбор тематики базы данных">${Object.entries(DB_THEMES).map(([k,v])=>`<button type="button" class="chip${dbTheme===k?' sel':''}" data-act="dataset:${k}" title="${esc(v.desc)}">${esc(v.label)}</button>`).join('')}</div><p class="desc">${esc(DB_THEMES[dbTheme].desc)}</p></div>`
 }
+const gavelBtn=(cls='btn')=>btn('obj:open','<svg aria-hidden="true" class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.12 2.12 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>ПРОТЕСТУЮ! (Суд по БД)',cls)
 function labPanel(n){
  const l=labs[n-1]
  const curAns=labAnswer(l)
  const choices=t=>labs.filter(v=>v.jsn?t===3:v.from?t===2:v.demo===t).map(v=>`<option value="${v.id}" ${v.id===n?'selected':''}>${pad(v.id)} · ${esc(v.name)}${done('lab-'+v.id)?' ✓':''}</option>`).join('')
  return lead('SQL-практика','Настоящий PostgreSQL 19 в памяти вкладки. Данные учебные, запросы выполняются локально.')+
- `<div class="wrap mb">${btn('detective:start','SQL-детектив · 3 улики','btn','Search')}${btn('match:start','Найди пару','btn','Sparkles')}</div>`+
+ `<div class="wrap mb">${gavelBtn()}${btn('detective:start','SQL-детектив · 3 улики','btn','Search')}${btn('match:start','Найди пару','btn','Sparkles')}</div>`+
  `<div class="labgrid"><div class="stack">${panel(`<select aria-label="Задача" id="labpick">${[false,true,2,3].map(t=>'<optgroup label="'+(t===3?'JSONB с нуля':t===2?'Запросы из уроков':t?'Эксперименты':'Задачи с проверкой')+'">'+choices(t)+'</optgroup>').join('')}</select>
  <div class="split mt">${tag(l.from?'Пример из урока':l.demo?'Эксперимент':'Задача '+n+' из 16')}<span id="labgrade">${l.from?link(l.from,'К уроку','textlink','BookOpen'):done('lab-'+n)?tag(l.demo?'Выполнено':'Решено','mint'):link('topic/'+l.t,'Тема '+l.t,'textlink')}</span></div>
  <h2 class="mt">${esc(l.name)}</h2><p>${esc(labText(l,'task'))}</p>
@@ -153,7 +154,7 @@ function playCards(){
 }
 function cardView(n){
  newDrill(n)
- return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}<div class="wrap">${practiceBar('cards',n)}${btn('mill:start','Кто хочет сдать БД?','btn','Trophy')+btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${playCards()}</div><div class="split">${link('method','Как устроены повторения','textlink','Clock3')}<span class="sm muted kbd-hint"><kbd>Space</kbd> ответ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> оценка</span></div></div>`
+ return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}<div class="wrap">${practiceBar('cards',n)}${gavelBtn()+btn('mill:start','Кто хочет сдать БД?','btn','Trophy')+btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${playCards()}</div><div class="split">${link('method','Как устроены повторения','textlink','Clock3')}<span class="sm muted kbd-hint"><kbd>Space</kbd> ответ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> оценка</span></div></div>`
 }
 function rateCard(n){
  const d=drill,c=d.queue.shift()
@@ -179,7 +180,7 @@ function examCard(){
 }
 function examView(n){
  newExam(n)
- return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}<div class="wrap">${practiceBar('exam',n)}${btn('mill:start','Кто хочет сдать БД?','btn primary','Trophy')+btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
+ return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}<div class="wrap">${practiceBar('exam',n)}${gavelBtn('btn primary')+btn('mill:start','Кто хочет сдать БД?','btn','Trophy')+btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
 }
 function redrawExam(){ $('#round').innerHTML=examCard();updateTimer();$('#round').scrollIntoView({block:'start'}) }
 function rateExam(n){

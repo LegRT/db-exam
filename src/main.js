@@ -203,6 +203,7 @@ document.addEventListener('click',e=>{
  case 'cheat':openCheat();break
  case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
  case 'match':openMatch();break
+ case 'obj':handleObjAction(b.dataset.act);break
  case 'mill':{
   const parts=b.dataset.act.split(':'),sub=parts[1]
   if(sub==='start')openMillionaire()

@@ -15,7 +15,7 @@ function startPage(){
  practicumBanner()+'<div class="start-grid">'+entries.map(([url,ic,title,meta,desc],i)=>{
   const href=i===5?url:'#'+url
   return '<a class="start-tile" href="'+href+'"><div class="start-top"><span>'+icon(ic,23)+'</span><small>'+esc(meta)+'</small>'+icon('ArrowUpRight',18)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></a>'
- }).join('')+'</div><div class="start-links">'+shortcuts.map(([href,t,ic])=>link(href,t,'btn',ic)).join('')+'</div>'+(portal?'':backupPanel())+'</div>'
+ }).join('')+'</div><div class="start-links">'+gavelBtn('btn')+' '+shortcuts.map(([href,t,ic])=>link(href,t,'btn',ic)).join('')+'</div>'+(portal?'':backupPanel())+'</div>'
 }
 function algorithmCatalog(){
  const all=Object.values(studies)
