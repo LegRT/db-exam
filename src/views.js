@@ -1,4 +1,4 @@
-const nav=[['home','Главная','PanelsTopLeft'],['topics','Темы экзамена','BookOpen'],['algorithms','Алгоритмы','Workflow'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['glossary','Словарь','BookMarked']]
+const nav=[['home','Главная','PanelsTopLeft'],['topics','Темы экзамена','BookOpen'],['algorithms','Алгоритмы','Workflow'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['practicum','Практикум','FlaskConical'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['glossary','Словарь','BookMarked']]
 function updateErrorCount(){
  const badge=$('#errorCount'),count=mistakes().length
  badge.textContent=count||''
@@ -11,12 +11,12 @@ function updateSaveStatus(){
 function shell(){
  const active=route==='bank'?'exam':route==='topic'?'topics':route
  const current=nav.find(a=>a[0]===active)
- const item=([k,t,ic])=>link(k,t+(k==='topics'?'<span class="count">11</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
+ const item=([k,t,ic])=>link(k,t+(k==='practicum'?'<span class="lab-new">NEW</span>':k==='topics'?'<span class="count">11</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
  const side=$('#side')
  if(!side.innerHTML.includes('class="logo"')){
   const logoMark=!A.chiks?.['1007']?`<span class="mark">${icon('Database')}</span>`:mascot('1007','logo-chick','Открыть мини-игру').replace('<img ','<img data-act="flappy" title="Нажми для сюрприза" ')
   const logo=isLight()?`<div class="logo"><button class="cat-logo" type="button" data-act="catparty" aria-label="Запустить марш котов" title="Запустить марш котов"><img src="${A.cats[0]}" alt=""></button><a href="#home" class="logo-title">Базы данных<small>Подготовка к экзамену</small></a></div>`:`<a href="#home" class="logo">${logoMark}<span>Базы данных<small>Подготовка к экзамену</small></span></a>`
-  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,5).map(item).join('')}<div class="navlabel">Тренировка</div><a class="nav" href="./game/index.html">${icon('Play')}Экзамен с Никитой</a>${nav.slice(5,9).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(9).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,5).map(item).join('')}<div class="navlabel">Тренировка</div><a class="nav" href="./game/index.html">${icon('Play')}Экзамен с Никитой</a>${nav.slice(5,10).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(10).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
  }else{
   for(const a of $$('#side a.nav'))a.classList.toggle('sel',a.getAttribute('href')==='#'+active)
  }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SQL-практикум · SQLWars</title>
+  <link rel="stylesheet" href="lab.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <div id="shell">
+    <header>
+      <h1><span class="green">&gt;&gt;</span> SQL<span class="green">_LAB</span></h1>
+      <nav id="modes"></nav>
+      <div id="progress"></div>
+      <button id="close" class="icon" title="Закрыть практикум" aria-label="Закрыть практикум" hidden></button>
+    </header>
+    <section id="exam" hidden></section>
+    <div id="lab">
+      <div id="navigation">
+        <div id="selector"></div>
+        <div id="bottom"></div>
+      </div>
+      <article id="statement"></article>
+      <main>
+      <section id="workspace">
+        <section class="panel" id="code">
+          <div class="bar" id="tools"></div>
+          <div id="editor"></div>
+          <div id="controls"></div>
+        </section>
+        <div id="split" role="separator" aria-label="Высота редактора" tabindex="0"></div>
+        <section class="panel" id="results">
+          <div class="bar" id="resultbar"></div>
+          <div id="output" aria-live="polite"></div>
+        </section>
+      </section>
+        <aside>
+          <div class="panel" id="support"></div>
+          <div class="panel" id="reference">
+            <nav id="tabs"></nav>
+            <div id="info"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+  <dialog id="modal"><div id="popup"></div></dialog>
+  <input id="upload" type="file" accept=".sql,.txt" hidden>
+</body>
+</html>

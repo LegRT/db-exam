@@ -6,6 +6,8 @@
 
 ## Возможности
 
+**[Практикум SQL Lab](https://legrt.github.io/db-exam/#practicum)** включает 56 задач PostgreSQL, 22 практических кейса, 112 вопросов и 163 карточки по 11 темам. В песочнице можно создавать и удалять базы, менять таблицы, выдавать права и разбирать планы запросов. [Открыть без установки](https://legrt.github.io/db-exam/sqlwars-lab/SQLWars.html) · [Скачать расширение для SQLWars](https://legrt.github.io/db-exam/sqlwars-lab/SQLWars-Lab.zip) · [Инструкция](sqlwars-lab/README.md).
+
 | Раздел | Что можно сделать |
 | --- | --- |
 | [Темы экзамена](https://legrt.github.io/db-exam/#topics) | Разобрать 11 тем по определениям, интерактивным схемам и примерам из проектов. Перейти от понятия к конкретному фрагменту лекции. |
@@ -58,7 +60,7 @@ WHERE id = 11;
 
 ## Офлайн-режим
 
-Распакуйте [DB-Exam.zip](https://github.com/LegRT/db-exam/raw/refs/heads/main/DB-Exam.zip) и откройте `index.html` в браузере. Внутри файла уже есть учебные материалы, иллюстрации и SQL-движок. Интернет нужен только для перехода по внешним ссылкам.
+Распакуйте [DB-Exam.zip](https://github.com/LegRT/db-exam/raw/refs/heads/main/DB-Exam.zip) и откройте `index.html` в браузере. Сохраните рядом папку `sqlwars-lab` из архива. В ней лежат изображения для практикума, расширение Chrome и автономная страница с PostgreSQL. Интернет нужен только для перехода по внешним ссылкам.
 
 ## Личный прогресс
 
@@ -81,6 +83,8 @@ node build.cjs
 node test.cjs
 node test-cats.cjs
 ```
+
+Каталог практикума собирается из тех же заданий, что и расширение. При изменении заданий сначала пересоберите [SQL Lab](sqlwars-lab/README.md), затем запустите сборку сайта. Для проверки страницы в Chromium выполните `cd sqlwars-lab && node site-test.mjs`. Обновите офлайн-архив из корня проекта командой `zip -X DB-Exam.zip README.md index.html sqlwars-lab/SQLWars.html sqlwars-lab/SQLWars-Lab.zip sqlwars-lab/media/*`.
 
 При изменении материалов сохраняйте номера строк в `src/notes.txt` и `src/manuscript.txt`. От них зависят ссылки в карточках. Новые карточки добавляйте в конец `src/extra-cards.txt` и `src/titles.txt`. Ссылка `+N` ведёт к разделу номер N в разборе соответствующей темы. Порядок вопросов и заданий влияет на идентификаторы прогресса.
 

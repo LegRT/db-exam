@@ -59,6 +59,7 @@ function findItems(term){
  const q=normalize(term),match=s=>normalize(s).includes(q)
  let result=[]
  const put=(url,c,t)=>result.push(link(url,'<small>'+esc(c)+'</small>'+esc(t),'hit'))
+ if(q&&match('Практикум SQL Lab SQLWars'))put('practicum','SQL Lab','Практикум по всем темам')
  guideSearch(q,match,put)
  for(const t of topic)if(match(t.title+' '+t.alias+' '+t.goal))put('topic/'+t.id,'Тема '+t.id,t.title)
  briefs.forEach((v,i)=>{if(match(v.join(' ')))put('topic/'+(i+1),'Опорный ответ',v[0])})
@@ -82,7 +83,7 @@ function searchModal(){
  const el=$('#modal');el.innerHTML=`<div class="split mb"><h2>Поиск по материалам</h2>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div><input id="find" type="search" placeholder="Например, аномалия, jsonb, GIN, RANK…" value="${esc(cacheSearch)}" autocomplete="off"><div class="hits mt" id="hits"></div>`
  el.showModal();$('#find').focus();$('#find').select();findItems(cacheSearch)
 }
-const routeViews={home:startPage,algorithms:algorithmCatalog,plan:home,bank,glossary,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,errors,sources,theory:theoryView}
+const routeViews={home:startPage,practicum:practicumPage,algorithms:algorithmCatalog,plan:home,bank,glossary,topics:topicsView,topic:topicView,courses:courseView,compare,lab:labPanel,exam:examView,cards:cardView,method,errors,sources,theory:theoryView}
 function render(keep=false){
  clearInterval(examTick)
  const p=location.hash.slice(1).split('/')
@@ -189,6 +190,8 @@ document.addEventListener('click',e=>{
  if(!b)return
  const [action,param]=b.dataset.act.split(':')
  switch(action){
+ case 'lab-example':showLabExample(param);break
+ case 'lab-zoom':zoomLabExample(param);break
  case 'catparty':startCatParty();break
  case 'theme':toggleTheme();break
  case 'export':downloadTopicMd(+param);break
@@ -277,3 +280,4 @@ window.addEventListener('scroll',updateReadBar,{passive:true})
 window.addEventListener('resize',updateReadBar,{passive:true})
 render()
 updateReadBar()
+announcePracticum()

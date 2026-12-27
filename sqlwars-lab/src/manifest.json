@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "SQLWars · Практикум",
+  "description": "Упражнения по 11 темам и локальная песочница PostgreSQL на SQLWars. Базы и прогресс хранятся в браузере.",
+  "version": "1.1.0",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": { "default_title": "Открыть SQL-практикум в отдельной вкладке" },
+  "background": { "service_worker": "action.js" },
+  "content_scripts": [{
+    "matches": ["https://sqlwars.ru/*", "https://www.sqlwars.ru/*"],
+    "js": ["inject.js"],
+    "run_at": "document_idle"
+  }],
+  "web_accessible_resources": [{
+    "resources": ["lab.html"],
+    "matches": ["https://sqlwars.ru/*","https://www.sqlwars.ru/*"]
+  }],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors https://sqlwars.ru https://www.sqlwars.ru"
+  }
+}

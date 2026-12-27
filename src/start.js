@@ -12,7 +12,7 @@ function startPage(){
  const shortcuts=[['errors','Журнал ошибок','NotebookPen'],['glossary','Словарь','BookMarked'],['compare','JSONB и MongoDB','Columns3'],['bank','Банк вопросов','FileQuestion']]
  if(portal)shortcuts.push(['exercises','Задания с разборами','ListChecks'],['library','Библиотека курса','Library'])
  return '<div class="start-page"><div class="hero"><div class="copy"><div class="eyebrow">Подготовка к экзамену</div><h1>Базы данных</h1><p>Все '+topic.length+' тем курса, от моделей данных до функций и триггеров.</p><div class="actions">'+link('topics','Темы экзамена '+icon('ArrowRight'),'btn primary')+link('theory','Конспект и лекции','btn','BookOpen')+'</div></div>'+illustration(1)+'</div>'+
- '<div class="start-grid">'+entries.map(([url,ic,title,meta,desc],i)=>{
+ practicumBanner()+'<div class="start-grid">'+entries.map(([url,ic,title,meta,desc],i)=>{
   const href=i===5?url:'#'+url
   return '<a class="start-tile" href="'+href+'"><div class="start-top"><span>'+icon(ic,23)+'</span><small>'+esc(meta)+'</small>'+icon('ArrowUpRight',18)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></a>'
  }).join('')+'</div><div class="start-links">'+shortcuts.map(([href,t,ic])=>link(href,t,'btn',ic)).join('')+'</div>'+(portal?'':backupPanel())+'</div>'
