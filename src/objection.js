@@ -4,9 +4,9 @@
 
 const OBJ_STORAGE_KEY='db-prep-objection-v1'
 const OBJ_WITNESSES={
- senior:{name:'Сеньор Кряк',role:'Самоуверенный DBA-архитектор',pitch:265},
- student:{name:'Студент Писк',role:'Отличник на устной защите',pitch:370},
- arch:{name:'Тимлид Чирик',role:'Архитектор стартапа «WebScale»',pitch:315}
+ senior:{name:'Никита',role:'Экзаменатор · БД',pitch:265},
+ student:{name:'Птенчик-студент',role:'Отличник на устной защите',pitch:370},
+ arch:{name:'Кот-архитектор',role:'Подозреваемый стартапа «WebScale»',pitch:315}
 }
 
 const OBJ_CASES=[
@@ -783,181 +783,25 @@ const objGavelSvg='<svg aria-hidden="true" class="i" width="18" height="18" view
 const objVolOnSvg='<svg aria-hidden="true" class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
 const objVolOffSvg='<svg aria-hidden="true" class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
 
-// Expressive 2D vector SVG chick sprites matching the repository's plump teardrop yellow chick design.
-function prosecutorChickSvg(pose='idle'){
- const point=pose==='object',press=pose==='press',hurt=pose==='hurt',win=pose==='win'
- const tilt=hurt?-9:press?6:point?4:0
- const uid='pr_'+pose
- const eyes=hurt
-  ?`<path d="M58 63 L70 69 L58 74" stroke="#4D2908" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M98 63 L86 69 L98 74" stroke="#4D2908" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
-  :win
-  ?`<path d="M55 70 Q64 60 73 70" stroke="#4D2908" stroke-width="4.2" stroke-linecap="round" fill="none"/>
-    <path d="M85 69 Q93 60 101 69" stroke="#4D2908" stroke-width="4.2" stroke-linecap="round" fill="none"/>`
-  :`<ellipse cx="64" cy="69" rx="10.5" ry="11.5" fill="#FFFFFF" stroke="#4D2908" stroke-width="3.2"/>
-    <circle cx="67" cy="69" r="5.6" fill="#4D2908"/>
-    <ellipse cx="93" cy="68" rx="9" ry="10.5" fill="#FFFFFF" stroke="#4D2908" stroke-width="3.2"/>
-    <circle cx="95.5" cy="68" r="5" fill="#4D2908"/>
-    <path d="${point||press?'M52 54 L75 60':'M53 56 L73 59'}" stroke="#4D2908" stroke-width="4" stroke-linecap="round"/>
-    <path d="${point||press?'M103 53 L83 59':'M102 56 L84 58'}" stroke="#4D2908" stroke-width="4" stroke-linecap="round"/>`
- const beak=point||press
-  ?`<path d="M75 76 Q89 74 95 82 Q88 92 75 88 Z" fill="#F99D2B" stroke="#4D2908" stroke-width="3.2" stroke-linejoin="round"/>
-    <path d="M77 83 Q86 93 92 85" fill="#7D2126" stroke="#4D2908" stroke-width="2.6" stroke-linejoin="round"/>`
-  :hurt
-  ?`<path d="M74 82 Q83 77 91 83 Q83 89 74 85 Z" fill="#F49322" stroke="#4D2908" stroke-width="3.2" stroke-linejoin="round"/>`
-  :`<path d="M74 78 Q88 76 94 82 Q86 88 74 85 Z" fill="#F99D2B" stroke="#4D2908" stroke-width="3.2" stroke-linejoin="round"/>`
- const wing=point
-  ?`<g class="obj-wing-point"><ellipse cx="122" cy="88" rx="19" ry="10" transform="rotate(-14 122 88)" fill="#FAD832" stroke="#E76901" stroke-width="3.5"/></g>
-    <path d="M136 62 L152 54 M140 78 L156 76 M135 95 L151 101" stroke="var(--obj-accent,#FF2EF1)" stroke-width="2.6" stroke-linecap="round"/>`
-  :press
-  ?`<ellipse cx="109" cy="108" rx="16" ry="9.5" transform="rotate(18 109 108)" fill="#FAD832" stroke="#E76901" stroke-width="3.5"/>`
-  :win
-  ?`<ellipse cx="44" cy="64" rx="15" ry="9" transform="rotate(-52 44 64)" fill="#FAD832" stroke="#E76901" stroke-width="3.5"/>`
-  :`<ellipse cx="46" cy="98" rx="13" ry="9" transform="rotate(24 46 98)" fill="#FAD832" stroke="#E76901" stroke-width="3.5"/>`
- return `<svg class="obj-chick-svg pros pose-${pose}" viewBox="0 0 160 142" role="img" aria-label="Птенчик-прокурор">
-  <defs>
-   <radialGradient id="${uid}_g" cx="46%" cy="22%" r="74%">
-    <stop offset="0%" stop-color="#FDFDE1"/>
-    <stop offset="60%" stop-color="#FAD832"/>
-    <stop offset="100%" stop-color="#ED960F"/>
-   </radialGradient>
-  </defs>
-  <g transform="rotate(${tilt} 76 92)">
-   <path d="M62 28 C54 14 66 9 74 21 C74 10 86 8 88 23 C114 31 126 57 124 88 C122 114 102 126 75 126 C46 126 28 112 28 86 C28 57 42 36 62 28 Z" fill="url(#${uid}_g)" stroke="#E76901" stroke-width="4" stroke-linejoin="round"/>
-   <path d="M44 107 Q76 121 108 107 L114 123 Q76 132 38 123 Z" fill="#9D174D" stroke="#500724" stroke-width="3" stroke-linejoin="round"/>
-   <path d="M68 105 L84 105 L89 123 L76 128 L63 123 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2.4" stroke-linejoin="round"/>
-   <circle cx="101" cy="114" r="5" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
-   ${eyes}
-   ${beak}
-   ${wing}
-  </g>
-  <rect x="6" y="122" width="148" height="18" rx="4" fill="var(--obj-desk,#2A1C2E)" stroke="var(--obj-accent,#FF2EF1)" stroke-opacity=".45" stroke-width="2"/>
-  <rect x="18" y="116" width="38" height="7" rx="2" fill="#F5A6F0" stroke="#701A75" stroke-width="1.8"/>
- </svg>`
+// Original repository chicks (A.chiks), exam sprites (game/surprise.png), and mugshot cat.
+function objChickImg(id,alt,cls){
+ const src=A.chiks?.[id]?'data:image/svg+xml;base64,'+A.chiks[id]:''
+ return src?`<img class="${cls}" src="${src}" alt="${esc(alt)}" draggable="false">`:''
 }
-
+function prosecutorChickSvg(pose='idle'){
+ const map={idle:'1557',press:'1643',object:'1658',hurt:'1651',win:'815'}
+ const id=map[pose]||'1557'
+ return `<div class="obj-portrait obj-pros pose-${pose}">${objChickImg(id,'Птенчик-прокурор','obj-portrait-img is-chick')}<div class="obj-desk-bar"></div></div>`
+}
 function witnessChickSvg(archetype='senior',mood='smug'){
- const sweat=mood==='sweat',broken=mood==='broken'
- const tilt=broken?11:sweat?-4:3
- const uid='wt_'+archetype+'_'+mood
- const feathers=broken
-  ?`<path d="M24 34 Q16 26 25 22 Q31 28 24 34 Z" fill="#FAD832" stroke="#E76901" stroke-width="2.2"/>
-    <path d="M134 42 Q144 35 138 28 Q129 33 134 42 Z" fill="#FAD832" stroke="#E76901" stroke-width="2.2"/>`
-  :''
- const hatOrHair=archetype==='student'
-  ?(broken
-   ?`<g transform="rotate(26 112 26)"><polygon points="82,22 114,12 142,24 110,34" fill="#1E293B" stroke="#475569" stroke-width="2.6"/><path d="M138 24 L144 38" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round"/></g>`
-   :`<g transform="rotate(-6 84 22)"><polygon points="52,22 86,11 118,22 84,32" fill="#1E293B" stroke="#475569" stroke-width="2.6"/><path d="M114 22 L119 36" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round"/></g>`)
-  :archetype==='senior'
-  ?`<g transform="${broken?'rotate(-22 86 24)':'rotate(4 86 24)'}">
-     <rect x="60" y="21" width="18" height="9" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2"/>
-     <rect x="84" y="21" width="18" height="9" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2"/>
-     <path d="M78 25 L84 25" stroke="#38BDF8" stroke-width="2.2"/>
-    </g>`
-  :''
-
- const eyes=broken
-  ?`<circle cx="63" cy="69" r="12" fill="#FFFFFF" stroke="#4D2908" stroke-width="3.2"/>
-    <circle cx="62" cy="69" r="3" fill="#4D2908"/>
-    <circle cx="62" cy="69" r="7" fill="none" stroke="#4D2908" stroke-width="1.8" stroke-dasharray="4 3"/>
-    <circle cx="94" cy="70" r="12.5" fill="#FFFFFF" stroke="#4D2908" stroke-width="3.2"/>
-    <circle cx="95" cy="70" r="3" fill="#4D2908"/>
-    <circle cx="95" cy="70" r="7.2" fill="none" stroke="#4D2908" stroke-width="1.8" stroke-dasharray="4 3"/>
-    <path d="M49 50 L71 44 M109 51 L87 44" stroke="#4D2908" stroke-width="3.8" stroke-linecap="round"/>`
-  :sweat
-  ?`<ellipse cx="64" cy="69" rx="10" ry="11.5" fill="#FFFFFF" stroke="#4D2908" stroke-width="3.2"/>
-    <circle cx="61.5" cy="70" r="3.9" fill="#4D2908"/>
-    <ellipse cx="93" cy="69" rx="11" ry="12" fill="#FFFFFF" stroke="#4D2908" stroke-width="3.2"/>
-    <circle cx="90" cy="70" r="4.1" fill="#4D2908"/>
-    <path d="M51 52 Q63 45 74 53" stroke="#4D2908" stroke-width="3.6" stroke-linecap="round" fill="none"/>
-    <path d="M83 53 Q94 45 106 52" stroke="#4D2908" stroke-width="3.6" stroke-linecap="round" fill="none"/>`
-  :`<g clip-path="url(#${uid}_el)">
-     <ellipse cx="64" cy="69" rx="9.8" ry="10.5" fill="#FFFFFF"/>
-     <circle cx="61" cy="70" r="5.2" fill="#4D2908"/>
-     <path d="M52 57 L76 57 L76 65.5 L52 63.8 Z" fill="#FAD832"/>
-    </g>
-    <ellipse cx="64" cy="69" rx="9.8" ry="10.5" fill="none" stroke="#4D2908" stroke-width="3.2"/>
-    <path d="M55 64 L73 65.5" stroke="#4D2908" stroke-width="3.2" stroke-linecap="round"/>
-    <g clip-path="url(#${uid}_er)">
-     <ellipse cx="93" cy="68" rx="10.8" ry="11.2" fill="#FFFFFF"/>
-     <circle cx="90" cy="69" r="5.5" fill="#4D2908"/>
-     <path d="M80 55 L106 55 L106 64.5 L80 61.8 Z" fill="#FAD832"/>
-    </g>
-    <ellipse cx="93" cy="68" rx="10.8" ry="11.2" fill="none" stroke="#4D2908" stroke-width="3.2"/>
-    <path d="M83 62 L103 64.4" stroke="#4D2908" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M83 50 Q95 44 106 52" stroke="#4D2908" stroke-width="3.8" stroke-linecap="round" fill="none"/>`
-
- const archSpecs=archetype==='arch'
-  ?`<g transform="${broken?'rotate(17 79 69) translate(2,3)':''}">
-     <circle cx="64" cy="69" r="12.6" fill="none" stroke="#A855F7" stroke-width="2.5"/>
-     <circle cx="93" cy="69" r="13" fill="none" stroke="#A855F7" stroke-width="2.5"/>
-     <path d="M76.6 69 L80 69" stroke="#A855F7" stroke-width="2.5"/>
-     ${broken?'<path d="M88 61 L97 76" stroke="#F87171" stroke-width="2"/>':''}
-    </g>`
-  :''
-
- const beak=broken
-  ?`<path d="M64 81 Q77 73 89 82 Q85 103 75 103 Q65 102 64 81 Z" fill="#7D2126" stroke="#4D2908" stroke-width="3.2" stroke-linejoin="round"/>
-    <path d="M64 82 Q77 73 89 82 Q77 89 64 82 Z" fill="#F99D2B" stroke="#4D2908" stroke-width="3"/>`
-  :sweat
-  ?`<path d="M64 84 Q71 79 77 84 Q83 89 90 83 Q83 92 64 88 Z" fill="#F99D2B" stroke="#4D2908" stroke-width="3.1" stroke-linejoin="round"/>`
-  :`<path d="M62 81 Q76 76 89 82 Q79 91 65 86 Z" fill="#F99D2B" stroke="#4D2908" stroke-width="3.2" stroke-linejoin="round"/>
-    <path d="M86 80 Q92 77 94 82" stroke="#4D2908" stroke-width="2.8" stroke-linecap="round" fill="none"/>`
-
- const sweatDrops=sweat
-  ?`<g class="obj-sweat-drops">
-     <path d="M115 50 C115 50 121 59 118 64 C115 68 109 65 111 59 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
-     <path d="M41 56 C41 56 35 64 38 69 C41 73 46 70 45 64 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
-     <path d="M123 72 C123 72 128 79 125 83 C122 86 118 83 120 79 Z" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.8"/>
-    </g>`
-  :''
-
- const accessory=archetype==='senior'
-  ?`<polygon points="75,107 82,107 85,122 78.5,127 72,122" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.2"/>`
-  :archetype==='arch'
-  ?`<rect x="68" y="109" width="22" height="13" rx="3" fill="#0F172A" stroke="#A855F7" stroke-width="2"/>
-    <line x1="72" y1="115" x2="86" y2="115" stroke="#F5A6F0" stroke-width="2"/>`
-  :`<path d="M68 110 L89 108 L87 121 L66 122 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>`
-
- const wings=broken
-  ?`<ellipse cx="34" cy="78" rx="14" ry="8.5" transform="rotate(-38 34 78)" fill="#FAD832" stroke="#E76901" stroke-width="3.4"/>
-    <ellipse cx="126" cy="76" rx="14" ry="8.5" transform="rotate(38 126 76)" fill="#FAD832" stroke="#E76901" stroke-width="3.4"/>`
-  :sweat
-  ?`<ellipse cx="45" cy="96" rx="13" ry="8.5" transform="rotate(-18 45 96)" fill="#FAD832" stroke="#E76901" stroke-width="3.4"/>
-    <ellipse cx="114" cy="96" rx="13" ry="8.5" transform="rotate(18 114 96)" fill="#FAD832" stroke="#E76901" stroke-width="3.4"/>`
-  :`<ellipse cx="44" cy="100" rx="13.5" ry="8.5" transform="rotate(16 44 100)" fill="#FAD832" stroke="#E76901" stroke-width="3.4"/>
-    <ellipse cx="115" cy="97" rx="13.5" ry="8.5" transform="rotate(-24 115 97)" fill="#FAD832" stroke="#E76901" stroke-width="3.4"/>`
-
- const deskProp=archetype==='senior'
-  ?`<g transform="${broken?'rotate(18 128 116)':''}"><rect x="118" y="108" width="16" height="15" rx="3" fill="#F8FAFC" stroke="#475569" stroke-width="2"/><path d="M134 112 Q140 115 134 120" stroke="#475569" stroke-width="2" fill="none"/></g>`
-  :''
-
- return `<svg class="obj-chick-svg wit mood-${mood}" viewBox="0 0 160 142" role="img" aria-label="Птенчик-свидетель (${mood})">
-  <defs>
-   <radialGradient id="${uid}_g" cx="52%" cy="22%" r="74%">
-    <stop offset="0%" stop-color="#FDFDE1"/>
-    <stop offset="60%" stop-color="#FAD832"/>
-    <stop offset="100%" stop-color="#ED960F"/>
-   </radialGradient>
-   <clipPath id="${uid}_el"><ellipse cx="64" cy="69" rx="9.6" ry="10.3"/></clipPath>
-   <clipPath id="${uid}_er"><ellipse cx="93" cy="68" rx="10.6" ry="11"/></clipPath>
-  </defs>
-  ${feathers}
-  <g transform="rotate(${tilt} 80 92)">
-   <path d="M98 28 C106 14 94 9 86 21 C86 10 74 8 72 23 C46 31 34 57 36 88 C38 114 58 126 85 126 C114 126 132 112 132 86 C132 57 118 36 98 28 Z" fill="url(#${uid}_g)" stroke="#E76901" stroke-width="4" stroke-linejoin="round"/>
-   ${accessory}
-   ${eyes}
-   ${archSpecs}
-   ${beak}
-   ${wings}
-   ${hatOrHair}
-   ${sweatDrops}
-  </g>
-  <rect x="10" y="122" width="140" height="18" rx="4" fill="var(--obj-stand,#1D2233)" stroke="#64748B" stroke-opacity=".55" stroke-width="2"/>
-  <path d="M32 122 L38 103 L44 101" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-  <circle cx="46" cy="100" r="3.5" fill="#334155" stroke="#CBD5E1" stroke-width="1.6"/>
-  ${deskProp}
- </svg>`
+ if(archetype==='senior'&&A.objSprites?.[mood]){
+  return `<div class="obj-portrait obj-wit mood-${mood}"><img class="obj-portrait-img is-photo" src="${A.objSprites[mood]}" alt="Свидетель (${mood})" draggable="false"><div class="obj-desk-bar"></div></div>`
+ }
+ if(archetype==='arch'&&A.objSprites?.cat){
+  return `<div class="obj-portrait obj-wit is-cat mood-${mood}"><img class="obj-portrait-img is-photo" src="${A.objSprites.cat}" alt="Кот-свидетель (${mood})" draggable="false"><div class="obj-desk-bar"></div></div>`
+ }
+ const cmap={smug:'1395',sweat:'993',broken:'1651'}
+ return `<div class="obj-portrait obj-wit mood-${mood}">${objChickImg(cmap[mood]||'863','Свидетель ('+mood+')','obj-portrait-img is-chick')}<div class="obj-desk-bar"></div></div>`
 }
 
 function stopObjTimers(){

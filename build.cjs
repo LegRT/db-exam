@@ -42,6 +42,9 @@ if(process.argv[2]==='--worker'){
 const lectureCount=data.lectures.split('\n').length
 assets.refs=Object.fromEntries(Object.entries(assets.refs).filter(([id])=>+id<=lectureCount))
 assets.slides=assets.slides.slice(0,lectureCount)
+if(fs.existsSync('src/objection_sprites.json')){
+ assets.objSprites=JSON.parse(src('objection_sprites.json'))
+}
 if(fs.existsSync('chiks')){
  assets.chiks={}
  for(const file of fs.readdirSync('chiks').sort()){
