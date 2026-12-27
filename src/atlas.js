@@ -254,9 +254,11 @@ function walkLink(id,i,title){
  return link('topic/'+cards[id].t+'/c'+id+(i?'-'+i:''),esc(title),'btn')
 }
 function topicAdditions(c,training){
+ if(c.id===57)return simulator('lsm')+simLinks(c)
+ if(c.id===64)return simulator('ssi')+ssiGuide()
  const note=topicNotes[c.id],walk=indexWalks[c.id]
  if(c.id===17)return storageComparison()
- return (note?'<div class="study-note"><h3>'+esc(note[0])+'</h3><p>'+esc(note[1])+'</p></div>':'')+(walk?walkWidget(c.id,!training&&route==='topic'&&c.id===Number(anchor.slice(1))&&walk[walkKind]?walkKind:0):'')
+ return simLinks(c)+(note?'<div class="study-note"><h3>'+esc(note[0])+'</h3><p>'+esc(note[1])+'</p></div>':'')+(walk?walkWidget(c.id,!training&&route==='topic'&&c.id===Number(anchor.slice(1))&&walk[walkKind]?walkKind:0):'')
 }
 function walkDirectory(){
  return panel('<h2>Как работает индекс</h2><p class="sm muted">Выбери пример и пройди по шагам. Цвет выделяет подходящие значения, пунктир отмечает кандидатов, зачёркнутые значения отброшены.</p><div class="walk-directory">'+[48,49,50,51,52,53,54,130,131,47,55,56,57,58,143,16,12].flatMap(id=>indexWalks[id].map(([n],i)=>walkLink(id,i,n.split(' · ')[0]))).join('')+'</div><p class="sm muted">Схемы упрощены. Конкретный план выбирает оптимизатор. Отдельно показаны методы доступа, способы построения индексов и приёмы работы с ними.</p><div class="links">'+ext('https://www.postgresql.org/docs/current/indexes-types.html','PostgreSQL')+ext('https://github.com/pgvector/pgvector','pgvector')+ext('https://www.mongodb.com/docs/manual/core/index-ttl/','MongoDB TTL')+'</div>')

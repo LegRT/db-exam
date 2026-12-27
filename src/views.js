@@ -360,6 +360,7 @@ function topicView(n){
  const gloss=t.concepts.map((c,i)=>`<details id="c${c.id}" ${i===0||anchor==='c'+c.id?'open':''}><summary>${tag(pad(i+1),'gray')} ${esc(c.name)}</summary><div>${flashPanel(c)}<div class="actions">${toggle('err-card-'+c.id,'В журнале','Добавить в журнал')}</div></div></details>`).join('')
  return lead(t.title,esc(t.goal),'Тема '+pad(n)+' / 11')+`<div class="columns"><div class="stack">
  ${panel('<div id="diagram">'+diagram(n,visualChoice)+'</div>','diagram')}
+ ${simDirectory(n)}
  ${n===5?walkDirectory():""}
  ${theoryLinks(n)}
  ${n===2?panel(link("compare","JSONB с нуля · разбор заказа в PostgreSQL","textlink","SquareTerminal")):""}

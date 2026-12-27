@@ -1,0 +1,53 @@
+.simulator,.sim-list,.ssi-notes{--tone:var(--pur,#ff99ea);--back:var(--surface,#fff);--soft:var(--tint,#2b1d30);color:var(--ink);text-align:left;line-height:1.55;min-width:0}
+.simulator{border:1px solid var(--stroke);border-radius:16px;background:var(--back);padding:clamp(12px,2vw,20px);margin:14px 0;container-type:inline-size}
+.simulator header{position:static;background:none;display:block;margin:0 0 12px;padding:0;border:0;height:auto}
+.simulator header span,.sim-caption small{display:block;color:var(--tone);font-size:.77rem;letter-spacing:.065em;font-weight:800;text-transform:uppercase}
+.simulator h3,.simulator h4,.ssi-notes h3{margin:4px 0 8px;line-height:1.35;font-weight:750;color:var(--ink);font-size:1.1rem}
+.simulator label{display:flex;align-items:center;gap:12px;letter-spacing:normal;text-transform:none;font-size:.86rem;color:var(--muted)}
+.simulator select{width:100%;margin:0;min-width:0;font:inherit;color:var(--ink);background:var(--back);border:1px solid var(--stroke);border-radius:10px;padding:9px}
+.sim-list,.sim-steps,.sim-tools{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.sim-list a.btn{min-height:34px;height:auto;white-space:normal;font-size:.87rem;line-height:1.4;padding:8px 11px;text-align:left}
+.simulator button{font:inherit;font-weight:700;color:var(--ink);background:transparent;cursor:pointer;border:1px solid var(--stroke);padding:7px 12px;border-radius:10px;font-size:.9rem;line-height:1.45}
+.sim-steps button{color:var(--muted);font-size:.79rem;padding:4px 8px}
+.simulator button:is(:hover,[aria-pressed=true]){color:var(--tone);border-color:var(--tone);background:var(--soft)}
+.simulator button[data-go=next]{background:var(--tone);border-color:var(--tone);color:var(--back);margin-left:auto}
+.simulator button:disabled{opacity:.42;cursor:default}
+.simulator input[type=range]{accent-color:var(--tone);width:100%;display:block;height:16px;padding:0;border:0;margin:6px 0 14px;cursor:pointer}
+.sim-caption{padding:14px 15px;border-radius:12px;background:var(--soft)}
+.simulator .sim-caption p,.ssi-notes p{color:var(--ink);margin:0;font-size:.97rem;line-height:1.6}
+.sim-board{margin-top:12px}
+.sim-lane{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--stroke);min-height:50px}
+.sim-lane b{font-size:.86rem;line-height:1.35}
+.sim-lane>div{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.sim-lane i{font-size:.89rem;color:var(--muted)}
+.sim-lane span{padding:5px 8px;font:600 .88rem/1.45 var(--mono);border:1px solid var(--stroke);border-radius:7px;overflow-wrap:anywhere}
+.sim-lane .sim-new{border-color:var(--tone)}
+.sim-lane .focus-cell{background:var(--tone);color:var(--back);border-color:var(--tone)}
+.sim-lane .candidate{border:1px dashed var(--tone);color:var(--tone)}
+.sim-lane .discarded{color:var(--muted);text-decoration:line-through}
+.simulator .sim-source{font-size:.82rem;color:var(--muted);margin:12px 0 0}
+.sim-graph{display:block;width:min(100%,400px);height:auto;color:var(--tone);margin:10px auto}
+.sim-graph text{fill:currentColor;font:700 15px var(--mono);text-anchor:middle}
+.ssi-notes{padding:12px 0}
+.ssi-notes p{margin:0 0 14px}
+.ssi-notes b{color:var(--tone)}
+@media(prefers-reduced-motion:no-preference){.sim-lane .sim-new{animation:sim-pop .22s ease-out}@keyframes sim-pop{from{transform:translateY(-4px);opacity:.5}}}
+@container(max-width:425px){
+ .simulator label{display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+ .sim-tools{display:grid;grid-template-columns:auto auto 1fr auto;gap:4px}
+ .sim-tools button{font-size:.8rem;padding:8px 5px}
+ .sim-lane{grid-template-columns:1fr;gap:4px}
+ .sim-lane span{font-size:.84rem}
+ .sim-caption{padding:10px}
+}
+.simulator label{white-space:nowrap}
+.simulator label select{flex:1}
+.simulator .sim-steps button[aria-pressed=true]{background:var(--tone);color:var(--back)}
+.simulator .sim-board .sim-lane span.focus-cell{font-weight:750}
+.simulator .sim-tools button{white-space:nowrap}
+@container(max-width:310px){.sim-tools{display:flex}.sim-tools button{flex:1}}
+.sim-path{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.86rem;font-weight:650;margin:12px 0 0}
+.sim-path span{border:1px solid var(--stroke);border-radius:8px;padding:4px 8px}
+.sim-path .now{color:var(--tone);background:var(--soft);border-color:var(--tone)}
+.sim-path i{color:var(--muted)}
+@container(max-width:375px){.sim-path{font-size:.77rem;gap:3px}.sim-path span{padding:4px}}

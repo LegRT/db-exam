@@ -89,7 +89,7 @@ function render(keep=false){
  route=Object.hasOwn(routeViews,p[0])?p[0]:'plan'
  const max={theory:bookNames.length,plan:7,topic:11,courses:7,bank:11,lab:labs.length,cards:11,exam:11}[route]||0
  id=+p[1]>0&&+p[1]<=max&&Number.isInteger(+p[1])?+p[1]:route==='plan'?today():route==='cards'||route==='exam'||route==='bank'?0:1
- anchor=/^(?:(?:c|lesson|lecture|project|word|json|guide|q|n|g|s|a)[0-9-]+|stores)$/.test(p[2])?p[2]:''
+ anchor=/^(?:(?:c|lesson|lecture|project|word|json|guide|q|n|g|s|a)[0-9-]+|sim[a-z]+-\d+|stores)$/.test(p[2])?p[2]:''
  const example=route==='topic'&&anchor.match(/^(c\d+)-(\d+)$/)
  walkKind=example?Number(example[2]):0
  if(example)anchor=example[1]

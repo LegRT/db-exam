@@ -14,6 +14,41 @@ const kbSource=fs.readFileSync('10_KB.md','utf8').replaceAll('\r','').split('\n'
 const env={console,assert,kbSource,listeners,retired,atob,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(type,fn){listeners[type]=fn}},localStorage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},indexedDB:{deleteDatabase(k){retired.push(k);return {set onsuccess(fn){fn()}}}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
 const check=String.raw`
 ;(async()=>{
+ {
+  let total=0,steps=0
+  for(const t of topic)assert.ok(simDirectory(t.id).includes('sim-list'),t.title)
+  for(const s of Object.values(studies)){
+   s.cases.forEach((v,i)=>{
+    const frames=s.build(i)
+    assert.ok(frames.length>=3&&simulator(s.key,i).includes(esc(v)),s.key)
+    for(const [j,f] of frames.entries()){
+     const html=simFrame(frames,j)
+     assert.ok(html.includes(esc(f.action))&&!/undefined|NaN/.test(html),s.key+' '+i+' '+j)
+     steps++
+    }
+    total++
+   })
+  }
+  const last=(name,mode)=>Object.fromEntries(studies[name].build(mode).at(-1).lanes)
+  for(const [i,result] of ['25 ₽','30 ₽','нет','50 ₽','нет'].entries())assert.equal(last('lsm',i)['После'][0],result)
+  assert.deepEqual(last('lsm',5)['Ответ'],['B·25','C·30','D·40'])
+  assert.deepEqual(studies.lsm.build(3).find(f=>f.phase==='Сбой').lanes[1][1],[])
+  assert.deepEqual(last('memtable',0)['Обход слева направо'],['A·10','B·25','C·30'])
+  assert.ok(studies.ssi.build(0).some(f=>f.action.includes('40001')))
+  assert.ok(!studies.ssi.build(1).some(f=>f.action.includes('40001')))
+  assert.deepEqual(studies.ssi.build(6).at(-1).edges,['12rw','23rw'])
+  assert.ok(theoryView(6).includes('Как отличить RW, WR и WW'))
+  assert.ok(theoryView(5).includes('simlsm-0'))
+  for(let i=0;i<4;i++)assert.deepEqual(last('joins',i)['Пары'],['Ира · чай','Ира · мёд','Макс · сок'])
+  for(const i of [0,2,3])assert.deepEqual(last('sort',i)['Результат'],['1','2','4','6','7','9'])
+  assert.deepEqual(last('decompose',2)['Лишние'],['111'])
+  assert.deepEqual(last('decompose',3)['Лишние'],[])
+  assert.deepEqual(last('gin',0)['Ответ'],['3','4'])
+  assert.deepEqual(last('gin',1)['Ответ'],['1','2','3','4','5'])
+  assert.deepEqual(last('near',1)['Ближайшие'],['P (3,4) · 5 км','R (0,7) · 7 км'])
+  for(const i of [1,2])assert.deepEqual(last('range',i)['Даты'].slice().sort(),['17','18','21'])
+  console.log('OK · сценариев '+total+', шагов '+steps+', все 11 тем')
+ }
  for(const c of cards.filter(c=>c.sourceOnly))assert.ok(topicNotes[c.id]||indexWalks[c.id],c.name)
  for(const card of cards.filter(c=>c.t===5))assert.ok(indexWalks[card.id]?.length,card.name)
  for(const [cardId,examples] of Object.entries(indexWalks)){
