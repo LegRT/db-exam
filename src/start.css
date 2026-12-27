@@ -51,3 +51,12 @@
 #side .nav-more[open] summary .i:last-child{transform:rotate(180deg)}
 #side .nav-more a{padding-left:22px}
 #terms summary .tag{flex:none;white-space:nowrap}
+
+.start-tile.arcades a{display:flex;align-items:center;justify-content:space-between;font-size:1.04rem;gap:6px;line-height:1.35;font-weight:750;color:var(--ink);padding:10px 0}
+.start-tile.arcades a+a{border-top:1px solid var(--stroke);padding-bottom:0}
+.start-tile.arcades a:hover,.start-tile.arcades a:focus-visible{color:var(--start-color)}
+.start-tile.arcades .i{flex:none}
+@media(max-width:680px){
+ .start-grid .arcades{padding-right:14px}
+ .start-grid .arcades .start-top{min-height:26px}
+}

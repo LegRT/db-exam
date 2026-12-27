@@ -84,6 +84,10 @@ const check=String.raw`
  assert.match(labPage,/download="SQLWars-Lab.zip"/)
  const homeLinks=[...startPage().matchAll(/href="([^"]+)"/g)].map(m=>m[1])
  assert.equal(new Set(homeLinks).size,homeLinks.length)
+ for(const game of ['./game/index.html','./rollback/index.html']){
+  assert(homeLinks.includes(game))
+  assert($('#side').innerHTML.includes('href="'+game+'"'))
+ }
  assert(!startPage().includes('lab-banner'))
  for(const dest of ['topics','theory','cards','practicum','algorithms','courses','exam'])assert(homeLinks.includes('#'+dest),dest)
  for(const [key] of nav)assert($('#side').innerHTML.includes('href="#'+key+'"'),key)

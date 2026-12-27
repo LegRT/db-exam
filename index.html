@@ -1520,6 +1520,15 @@ tbody tr.bad-row td:first-child{box-shadow:inset 3px 0 0 #e06a6a}
 #side .nav-more[open] summary .i:last-child{transform:rotate(180deg)}
 #side .nav-more a{padding-left:22px}
 #terms summary .tag{flex:none;white-space:nowrap}
+
+.start-tile.arcades a{display:flex;align-items:center;justify-content:space-between;font-size:1.04rem;gap:6px;line-height:1.35;font-weight:750;color:var(--ink);padding:10px 0}
+.start-tile.arcades a+a{border-top:1px solid var(--stroke);padding-bottom:0}
+.start-tile.arcades a:hover,.start-tile.arcades a:focus-visible{color:var(--start-color)}
+.start-tile.arcades .i{flex:none}
+@media(max-width:680px){
+ .start-grid .arcades{padding-right:14px}
+ .start-grid .arcades .start-top{min-height:26px}
+}
 @font-face{font-family:LabOrbitron;src:url(./sqlwars-lab/media/orbitron.woff2) format('woff2');font-weight:400 900;font-display:swap}
 .lab-page,.lab-viewer{
  --aqua:#00fff7;--lime:#43ff6b;--pink:#ff66ee;--terminal:ui-monospace,"SFMono-Regular",Consolas,monospace;
@@ -4662,7 +4671,7 @@ function shell(){
  if(!side.innerHTML.includes('class="logo"')){
   const logoMark=!A.chiks?.['1007']?`<span class="mark">${icon('Database')}</span>`:mascot('1007','logo-chick','Открыть мини-игру').replace('<img ','<img data-act="flappy" title="Нажми для сюрприза" ')
   const logo=isLight()?`<div class="logo"><button class="cat-logo" type="button" data-act="catparty" aria-label="Запустить марш котов" title="Запустить марш котов"><img src="${A.cats[0]}" alt=""></button><a href="#home" class="logo-title">Базы данных<small>Подготовка к экзамену</small></a></div>`:`<a href="#home" class="logo">${logoMark}<span>Базы данных<small>Подготовка к экзамену</small></span></a>`
-  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${group('home','topics','theory','algorithms')}<div class="navlabel">Тренировка</div>${group('cards','practicum','lab','exam')}<a class="nav" href="./game/index.html">${icon('Play')}Экзамен с Никитой</a>${group('errors')}<details class="nav-more"><summary class="nav">${icon('Library')}Материалы${icon('ChevronDown')}</summary>${group('courses','compare','glossary','method','sources')}</details><div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${group('home','topics','theory','algorithms')}<div class="navlabel">Тренировка</div>${group('cards','practicum','lab','exam')}<a class="nav" href="./game/index.html">${icon('Play')}Экзамен с Никитой</a><a class="nav" href="./rollback/index.html">${icon('Target')}ROLLBACK</a>${group('errors')}<details class="nav-more"><summary class="nav">${icon('Library')}Материалы${icon('ChevronDown')}</summary>${group('courses','compare','glossary','method','sources')}</details><div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
  }else{
   for(const a of $$('#side a.nav'))a.classList.toggle('sel',a.getAttribute('href')==='#'+active)
  }
@@ -7068,6 +7077,7 @@ function startPage(){
  const shortcuts=portal?[['exercises','Задания с разборами','ListChecks'],['library','Библиотека курса','Library']]:[]
  return '<div class="start-page"><div class="hero"><div class="copy"><div class="eyebrow">Подготовка к экзамену</div><h1>Базы данных</h1><p>Все '+topic.length+' тем курса, от моделей данных до функций и триггеров.</p><div class="actions">'+link('topics','Темы экзамена '+icon('ArrowRight'),'btn primary')+link('theory','Конспект и лекции','btn','BookOpen')+'</div></div>'+illustration(1)+'</div>'+
  '<div class="start-grid">'+entries.map(([url,ic,title,meta,desc],i)=>{
+  if(!portal&&i===5)return '<div class="start-tile arcades"><div class="start-top"><span>'+icon('Play',23)+'</span><small>Игры</small></div><a href="'+url+'">'+title+icon('ArrowUpRight',18)+'</a><a href="./rollback/index.html">ROLLBACK · Шутер'+icon('ArrowUpRight',18)+'</a></div>'
   const href=i===5?url:'#'+url
   return '<a class="start-tile" href="'+href+'"><div class="start-top"><span>'+icon(ic,23)+'</span><small>'+esc(meta)+'</small>'+icon('ArrowUpRight',18)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></a>'
  }).join('')+'</div>'+(portal?'<div class="start-links">'+shortcuts.map(([href,t,ic])=>link(href,t,'btn',ic)).join('')+'</div>':backupPanel())+'</div>'

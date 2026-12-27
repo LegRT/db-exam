@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e15">
+<title>ROLLBACK · Арена изоляции</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+<main id="arena">
+ <canvas id="screen" aria-label="Арена в серверной"></canvas>
+ <div id="shade"></div>
+ <div id="scan"></div>
+ <a href="../index.html#home" id="back" class="metal">← К тренажёру</a>
+ <div id="tools">
+  <button id="sound" class="metal" aria-label="Звук" aria-pressed="true" title="Звук (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path id="mute" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+  <button id="full" class="metal" aria-label="Полный экран" title="Полный экран"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+  <button id="pause" class="metal" aria-label="Пауза" title="Пауза (Esc)" hidden>Ⅱ</button>
+ </div>
+ <section id="home">
+  <div class="overline"><i></i> Арена изоляции</div>
+  <h1 aria-label="Rollback"><canvas id="logo" aria-hidden="true"></canvas></h1>
+  <p>Пять волн аномалий в серверной. Переключай уровни изоляции и защити базу.</p>
+  <div class="buttons"><button class="primary" id="start">▶ &nbsp;В бой</button><button class="metal" id="help">Как играть</button></div>
+  <div class="record">Рекорд <b id="best"></b></div>
+ </section>
+ <div id="hud" hidden>
+  <div id="scoreboard" class="plate"><span>Волна <b id="round"></b></span><span id="score"></span></div>
+  <canvas id="map" width="102" height="102" aria-label="Радар"></canvas>
+  <div id="aim"></div><div id="target"></div><div id="notice"></div>
+  <div id="status">
+   <div id="hp" class="plate"><span>✚</span> <b id="life"></b><div id="gauge"></div></div>
+   <div id="modes"></div>
+  </div>
+  <div id="stick"><div></div></div>
+  <button id="fire" aria-label="Стрелять">◎</button>
+  <div id="hint">WASD · ходьба &nbsp; / &nbsp; Мышь или ← → · поворот &nbsp; / &nbsp; ЛКМ или пробел · огонь</div>
+ </div>
+ <aside id="talk" class="plate" aria-live="polite"><div id="face"></div><div><strong>Никита</strong><span id="quip"></span></div></aside>
+ <section id="modal" hidden>
+  <div class="panel">
+   <div class="overline"><i></i> Rollback</div>
+   <h2 id="heading"></h2>
+   <div id="desc"></div>
+   <div class="buttons"><button id="resume" class="primary"></button><button id="manual" class="metal">Как играть</button><button id="leave" class="metal">В меню</button></div>
+  </div>
+ </section>
+</main>
+<script src="rules.js"></script>
+<script src="art.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+</body></html>
