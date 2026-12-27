@@ -109,7 +109,10 @@ const gestures=[
  [[1,140],[0,180],[1,120]]
 ];
 let idleTimer,queue=[],previous=-1;
+// Only props may cross the desk edge. All other poses stay behind it.
+const deskProps={9:'sheet',12:'stamp',13:'book',14:'book',15:'book',16:'lift'};
 function frame(n){
+ $('seat').dataset.prop=deskProps[n]||'';
  man.style.backgroundImage='url("'+sheets[Math.floor(n/4)]+'")';
  man.style.backgroundPosition=(n%2?'100%':'0')+' '+(n%4>1?'100%':'0')
 }

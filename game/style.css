@@ -1,9 +1,22 @@
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;background:#060403;color:#f5dfb8;font:bold 16px 'Courier New',monospace;height:100dvh;overflow:hidden;--h:1dvh}
 #scene,#room,#flash,body:after{position:absolute;inset:0;pointer-events:none}
-#scene{overflow:hidden}
-#room{background:radial-gradient(ellipse,#0000 32%,#09010177 75%,#060202d9),linear-gradient(#0003,#0000 55%,#09030199),url(hall.png) center/100% 100%}
-#man{position:absolute;top:15%;left:50%;width:54dvh;height:53dvh;margin-left:-27dvh;background:url(dealer.png) 0 0/108dvh 106dvh;mix-blend-mode:lighten;transform-origin:bottom;animation:breathe 4s steps(5) infinite}
+/* hall.png is 1672 × 941. Keep the back edge of the desk stationary
+   while the lecturer breathes, leans forward or recoils inside the seat. */
+#scene{--room-height:96dvh;--actor-width:54dvh;--actor-height:53dvh;overflow:hidden}
+#seat{position:absolute;inset:0 0 auto;height:calc(var(--room-height) * 634 / 941);overflow:hidden;pointer-events:none}
+#seat:is([data-prop=sheet],[data-prop=lift],[data-prop=book],[data-prop=stamp]){overflow:visible}
+/* The lifting sheet occupies the centre of reading.png's first frame. */
+#seat[data-prop=lift] #man{clip-path:polygon(0 0,100% 0,100% var(--contact),62% var(--contact),62% 100%,34% 100%,34% var(--contact),0 var(--contact))}
+/* Dark contact shadows prevent the wood showing through the book and stamp. */
+#seat:is([data-prop=sheet],[data-prop=book],[data-prop=stamp]):before{
+ content:"";position:absolute;top:100%;left:50%;translate:-50%;width:var(--actor-width);height:calc(var(--actor-height) * .075);
+ background:var(--stamp-shadow,linear-gradient(transparent,transparent)),radial-gradient(ellipse 36% 72% at 48% 22%,#080200ee 55%,transparent)
+}
+#seat[data-prop=stamp]{--stamp-shadow:radial-gradient(ellipse 8.5% 56% at 7.8% 12%,#080100 68%,transparent)}
+#seat[data-prop=sheet]:before{opacity:.62}
+#room{height:var(--room-height);background:radial-gradient(ellipse,#0000 32%,#09010177 75%,#060202d9),linear-gradient(#0003,#0000 55%,#09030199),url(hall.png) center/100% 100%}
+#man{--contact:93%;position:absolute;top:100%;left:50%;width:var(--actor-width);height:var(--actor-height);translate:-50% calc(-1 * var(--contact));background:url(dealer.png) 0 0/200% 200% no-repeat;mix-blend-mode:lighten;transform-origin:50% var(--contact);animation:breathe 4s steps(5) infinite}
 @keyframes breathe{50%{transform:scaleY(1.014)}}
 body:after{content:'';position:fixed;background:repeating-linear-gradient(#1903000d 0 2px,#0002 2px 3px);z-index:5}
 header,#hud,.line,footer,nav,#ammo{display:flex;align-items:center;justify-content:space-between}
@@ -42,16 +55,12 @@ dialog button:not(.close),select{width:100%;margin-top:12px}
 .close{position:absolute;right:5px;top:5px;font:26px Arial;background:none;border:none;box-shadow:none}
 h2,h3{margin:6px 26px 15px 0}label{display:block;margin:20px 0 4px}input{float:right;accent-color:#c63c23}a{color:#efa77c}details{margin:12px 0}summary{cursor:pointer;color:#f3a681}
 @media(max-aspect-ratio:6/5){
-#room{background-size:cover,cover,100% 100%}#hud{top:11%;left:2%;right:2%;font-size:13px}#man{top:17%;width:min(95vw,49dvh);height:min(95vw,49dvh);margin-left:0;translate:-50%;background-size:200% 200%}
+#scene{--room-height:min(96dvh,calc(26dvh + 130vw));--actor-width:min(95vw,49dvh);--actor-height:var(--actor-width)}
+#room{width:auto;aspect-ratio:1672/941;left:50%;right:auto;translate:-50%;background-size:cover,cover,100% 100%}
+#hud{top:11%;left:2%;right:2%;font-size:13px}
 header{top:2%}section{padding:6px}#question{font-size:clamp(17px,5vw,24px)}main{bottom:3%}#ammo{letter-spacing:0;gap:6px}.line{font-size:12px}}
 @media(max-height:550px) and (orientation:landscape){main{width:66vw;bottom:2%}#hud{left:1%;right:1%;top:32%}i{width:1.7vw}#question{font-size:16px}#ammo{padding:3px 10px}article{padding:4px 3%}footer{margin-top:5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#flash{display:none}}
-#room{height:96%}
-#man{top:16%}
-@media(max-aspect-ratio:6/5){
-#room{height:min(96dvh,calc(26dvh + 130vw));width:auto;aspect-ratio:1672/941;left:50%;right:auto;translate:-50%}
-#man{top:17%}
-}
 
 
 #title{display:none}
