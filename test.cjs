@@ -82,7 +82,17 @@ const check=String.raw`
  assert.equal(new Set(RAW.labTasks.map(t=>t.topic)).size,topic.length)
  for(const example of labExamples)assert.ok(labPreview(example).includes('SQLWars.html#task/'+example.id))
  assert.match(labPage,/download="SQLWars-Lab.zip"/)
- for(const dest of ['topics','theory','cards','lab','practicum','algorithms','courses','exam','errors','bank','glossary','compare'])assert.ok(startPage().includes('href="#'+dest+'"'),dest)
+ const homeLinks=[...startPage().matchAll(/href="([^"]+)"/g)].map(m=>m[1])
+ assert.equal(new Set(homeLinks).size,homeLinks.length)
+ for(const game of ['./game/index.html','./rollback/index.html']){
+  assert(homeLinks.includes(game))
+  assert($('#side').innerHTML.includes('href="'+game+'"'))
+ }
+ assert(!startPage().includes('lab-banner'))
+ for(const dest of ['topics','theory','cards','practicum','algorithms','courses','exam'])assert(homeLinks.includes('#'+dest),dest)
+ for(const [key] of nav)assert($('#side').innerHTML.includes('href="#'+key+'"'),key)
+ assert(routeViews.exam(0).includes('href="#bank/0"'))
+ assert.equal(algorithmCatalog().split('class="catalog-item"').length-1,Object.keys(studies).length)
  for(const s of Object.values(studies))assert.ok(algorithmCatalog().includes(simHref(s,s.topics[0])),s.title)
  assert.match(home(1),/Резервная копия/)
  assert.match(home(1),/data-act="export"/)
@@ -101,7 +111,27 @@ const check=String.raw`
   }
  }
  assert.equal(notes.length,1134)
- assert.equal(practiceCards.length,147)
+ assert.equal(practiceCards.length,142)
+ assert.equal(topic.flatMap(t=>t.concepts).length,cards.length-cardAliases.size)
+ for(const [old,id] of cardAliases){
+  assert.equal(cards[old].t,cards[id].t)
+  assert(!practiceCards.includes(cards[old]))
+  assert(practiceCards.includes(cards[id]))
+  assert(flashPanel(cards[id]).includes(esc(topicNotes[old][0])))
+ }
+ data['due-126']={v:2,at:3}
+ data['due-152']={v:1,at:2}
+ assert.equal(get('due-152'),2)
+ data['err-card-126']={v:true,at:1}
+ data['err-card-152']={v:true,at:2}
+ assert.equal(mistakes().filter(([key])=>key==='err-card-152'||key==='err-card-126').length,1)
+ set('err-card-152',false)
+ assert(!get('err-card-126'))
+ for(const k of ['due-126','due-152','err-card-126','err-card-152'])delete data[k]
+ findItems('TIMESTAMP')
+ const hits=[...$('#hits').innerHTML.matchAll(/class="hit" href="([^"]+)"/g)].map(m=>m[1])
+ assert(hits.includes('#topic/3/c152')&&!hits.includes('#topic/3/c126'))
+ assert.equal(new Set(hits).size,hits.length)
  assert.equal(cards[158].t,8)
  assert(cards.slice(158).every(c=>practiceCards.includes(c)))
  assert([139,140,114,115].every(i=>!practiceCards.includes(cards[i])))
@@ -218,7 +248,10 @@ const check=String.raw`
  for(const row of checkQuestions)assert(pages[+noteUrl(row.row).split('/')[1]-1].includes(esc(row.ans)),row.q)
  for(const t of topic){
   assert.equal(excerpts[t.id-1].length,t.concepts.filter(c=>!c.sourceOnly&&!c.extra).length)
-  checkLinks(topicView(t.id))
+  const page=topicView(t.id)
+  checkLinks(page)
+  for(const path of ['bank','exam','cards'])assert.equal(page.split('href="#'+path+'/'+t.id+'"').length,2)
+  assert([...t.questions,...cases.filter(q=>q.t===t.id),...checkQuestions.filter(q=>q.t===t.id)].every(q=>oral.some(x=>x.t===t.id&&x.q===q.q)))
   assert(t.concepts.every(c=>c.source&&(c.sourceOnly?excerptPanel(c):c.ex&&c.strict&&c.plain)))
   assert(t.questions.every(q=>q.q&&q.ans&&q.follow&&q.more))
   assert(t.labs.every(n=>labs[n-1]))

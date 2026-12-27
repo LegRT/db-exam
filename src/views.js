@@ -1,4 +1,4 @@
-const nav=[['home','Главная','PanelsTopLeft'],['topics','Темы экзамена','BookOpen'],['algorithms','Алгоритмы','Workflow'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['practicum','Практикум','FlaskConical'],['lab','SQL-практика','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['glossary','Словарь','BookMarked']]
+const nav=[['home','Главная','PanelsTopLeft'],['topics','Темы экзамена','BookOpen'],['algorithms','Алгоритмы','Workflow'],['courses','Курс SQLWars','Layers'],['compare','JSONB и MongoDB','Columns3'],['practicum','SQL Lab','FlaskConical'],['lab','SQL-редактор','SquareTerminal'],['cards','Карточки','BookMarked'],['exam','Пробный экзамен','GraduationCap'],['errors','Журнал ошибок','NotebookPen'],['theory','Конспект и лекции','BookOpen'],['sources','Источники','Library'],['method','Как заниматься','Lightbulb'],['glossary','Словарь','BookMarked']]
 function updateErrorCount(){
  const badge=$('#errorCount'),count=mistakes().length
  badge.textContent=count||''
@@ -11,15 +11,18 @@ function updateSaveStatus(){
 function shell(){
  const active=route==='bank'?'exam':route==='topic'?'topics':route
  const current=nav.find(a=>a[0]===active)
- const item=([k,t,ic])=>link(k,t+(k==='practicum'?'<span class="lab-new">NEW</span>':k==='topics'?'<span class="count">11</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
+ const item=([k,t,ic])=>link(k,t+(k==='topics'?'<span class="count">'+topic.length+'</span>':k==='errors'?'<span class="count" id="errorCount"></span>':''),'nav '+(active===k?'sel':''),ic)
  const side=$('#side')
+ const group=(...keys)=>keys.map(k=>item(nav.find(([key])=>key===k))).join('')
  if(!side.innerHTML.includes('class="logo"')){
   const logoMark=!A.chiks?.['1007']?`<span class="mark">${icon('Database')}</span>`:mascot('1007','logo-chick','Открыть мини-игру').replace('<img ','<img data-act="flappy" title="Нажми для сюрприза" ')
   const logo=isLight()?`<div class="logo"><button class="cat-logo" type="button" data-act="catparty" aria-label="Запустить марш котов" title="Запустить марш котов"><img src="${A.cats[0]}" alt=""></button><a href="#home" class="logo-title">Базы данных<small>Подготовка к экзамену</small></a></div>`:`<a href="#home" class="logo">${logoMark}<span>Базы данных<small>Подготовка к экзамену</small></span></a>`
-  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${nav.slice(0,5).map(item).join('')}<div class="navlabel">Тренировка</div><a class="nav" href="./game/index.html">${icon('Play')}Экзамен с Никитой</a>${nav.slice(5,10).map(item).join('')}<div class="navlabel">Материалы</div>${nav.slice(10).map(item).join('')}<div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
+  side.innerHTML=`${logo}${btn('menu',icon('X'),'close mobile','','aria-label="Закрыть меню"')}<div class="navlabel">Обучение</div>${group('home','topics','theory','algorithms')}<div class="navlabel">Тренировка</div>${group('cards','practicum','lab','exam')}<a class="nav" href="./game/index.html">${icon('Play')}Экзамен с Никитой</a><a class="nav" href="./rollback/index.html">${icon('Target')}ROLLBACK</a>${group('errors')}<details class="nav-more"><summary class="nav">${icon('Library')}Материалы${icon('ChevronDown')}</summary>${group('courses','compare','glossary','method','sources')}</details><div class="sidefoot"><div><i class="dot"></i><span id="saveStatus"></span></div></div>`
  }else{
   for(const a of $$('#side a.nav'))a.classList.toggle('sel',a.getAttribute('href')==='#'+active)
  }
+ const more=$('#side .nav-more')
+ if(more?.querySelector?.('a.sel'))more.open=true
  updateErrorCount();updateSaveStatus()
  const bar=$('#bar'),title=current?.[1]||(route==='plan'?'План на неделю':'Главная')
  if(!bar.innerHTML.includes('class="crumb"')){
@@ -101,7 +104,6 @@ function topicsView(){
  return lead('Карта тем',plural(practiceCards.length,'карточка','карточки','карточек')+'. Иди сверху вниз по уровням и отмечай готовность точками в углу карточки.')+confBar()+
  `<div class="skill-map">${tiers.map(([label,nums],i)=>{const vis=nums.filter(matchConf);if(!vis.length)return '';return `<section class="skill-tier"><div class="skill-tier-head"><span class="eyebrow">${label}</span><span class="sm muted">${vis.filter(k=>done('topic-'+k)).length} / ${vis.length}</span></div><div class="skill-row cols-${vis.length}">${vis.map(node).join('')}</div>${i<tiers.length-1?'<div class="skill-arrow" aria-hidden="true"><span></span></div>':''}</section>`}).join('')||panel('<p class="muted">В этом фильтре пока нет тем.</p>')}</div>`
 }
-function questionFold(q){return fold(esc(q.q),'<p>'+esc(q.ans)+'</p>'+callout('<b>Уточнение</b><p>'+esc(q.follow)+'</p>'+fold('Проверить себя',esc(q.more)),'teal'),false,'qa')}
 const dlIcon='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
 function stripMdImgs(rows){return rows.filter(l=>!/^\s*!\[.*\]\(.*\)\s*$/.test(l)).join('\n').trim()}
 function demoteHeadings(md,by=2){return md.replace(/^(#{1,5}) /gm,(_,h)=>'#'.repeat(Math.min(6,h.length+by))+' ')}
@@ -357,23 +359,19 @@ function downloadAllMd(){
 }
 function topicView(n){
  let t=topic[n-1],pr=t.project
- const gloss=t.concepts.map((c,i)=>`<details id="c${c.id}" ${i===0||anchor==='c'+c.id?'open':''}><summary>${tag(pad(i+1),'gray')} ${esc(c.name)}</summary><div>${flashPanel(c)}<div class="actions">${toggle('err-card-'+c.id,'В журнале','Добавить в журнал')}</div></div></details>`).join('')
+ const gloss=t.concepts.map((c,i)=>`<details id="c${c.id}" ${anchor==='c'+c.id?'open':''}><summary>${tag(pad(i+1),'gray')} ${esc(c.name)}</summary><div>${flashPanel(c)}<div class="actions">${toggle('err-card-'+c.id,'В журнале','Добавить в журнал')}</div></div></details>`).join('')
  return lead(t.title,esc(t.goal),'Тема '+pad(n)+' / 11')+`<div class="columns"><div class="stack">
  ${panel('<div id="diagram">'+diagram(n,visualChoice)+'</div>','diagram')}
  ${simDirectory(n)}
  ${n===5?walkDirectory():""}
  ${theoryLinks(n)}
- ${n===2?panel(link("compare","JSONB с нуля · разбор заказа в PostgreSQL","textlink","SquareTerminal")):""}
  ${briefView(n)}
  ${panel(`<div class="split"><h2>Определения</h2>${btn('expand','Раскрыть все','textlink','ListChecks')}</div><div class="gloss" id="terms">${gloss}</div>`)}
  ${panel(`<div id="project${n}" class="eyebrow">Пример из проекта</div><h2>${esc(pr[0])}</h2><p>${esc(pr[1])}</p><p>${esc(pr[2])}</p>${n===1?link('theory/11/a24','Пример из лекции 1','textlink','BookOpen'):n===2?link('compare','Сравнить JSONB и MongoDB','btn primary','Columns3'):''}<div class="mt">${callout('<b>'+esc(t.trap[0])+'</b><p>'+esc(t.trap[1])+'</p>','warn')}</div>`)}
- ${topicQuestions(n)}
- ${panel(`<h2 class="mb">Что могут спросить</h2>${t.questions.map(questionFold).join('')}${oral.filter(q=>q.rubezhka&&q.t===n).length?`<h3 class="mt mb">Вопросы с новой рубежки</h3>${oral.filter(q=>q.rubezhka&&q.t===n).map(questionFold).join('')}`:''}<div class="actions">${link('exam/'+n,'Ответить на время','btn primary','Timer')+link('cards/'+n,'Карточки темы','btn','Layers')}</div>`)}
- ${panel(`<h2>Практика по теме</h2><div class="stats">${t.labs.map(k=>link('lab/'+k,pad(k)+' · '+esc(labs[k-1].name),'textlink','SquareTerminal')).join('')}${courses.filter(c=>c.topics.includes(n)).map(c=>link('courses/'+c.id,'SQLWars · '+c.title,'textlink','BookOpen')).join('')}</div>`)}
- ${panel(`<h2>Проверить по источникам</h2><p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>link(chapterUrl(parseInt(r,10)),'Строки '+r.replace('-','–'),'textlink')).join('')}${t.pdf.map(i=>link('theory/'+(10+i),'Лекция '+i,'textlink')).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">Дополнения тренажёра. '+(n===10?'Первый разбор билета 10 посвящён фактам и выводу. Слайды 5–13 презентации 21 показывают векторный поиск и RAG. Модели Маятина вынесены в отдельный раздел.':'Подпрограммы и триггеры разобраны в лекции 10 Мацнева. Представления в конспекте относятся к соседнему потоку.')+'</p>':''}`)}
+ ${panel(`<h2>Практика по теме</h2>${topicPractice(n)}<div class="stats">${t.labs.map(k=>link('lab/'+k,pad(k)+' · '+esc(labs[k-1].name),'textlink','SquareTerminal')).join('')}${courses.filter(c=>c.topics.includes(n)).map(c=>link('courses/'+c.id,'SQLWars · '+c.title,'textlink','BookOpen')).join('')}</div>`)}
+ ${panel(fold('Источники по теме',`<p class="sm muted">Строки сводного конспекта. Слайды и уточнения по документации указаны отдельно.</p><div class="links">${t.ranges.map(r=>link(chapterUrl(parseInt(r,10)),'Строки '+r.replace('-','–'),'textlink')).join('')}</div><div class="mt">${linksFor(t.docs)}</div>${n===10||n===11?'<p class="desc">Дополнения тренажёра. '+(n===10?'Первый разбор билета 10 посвящён фактам и выводу. Слайды 5–13 презентации 21 показывают векторный поиск и RAG. Модели Маятина вынесены в отдельный раздел.':'Подпрограммы и триггеры разобраны в лекции 10 Мацнева. Представления в конспекте относятся к соседнему потоку.')+'</p>':''}`))}
  ${panel(`<h3>Объяснение своими словами</h3><textarea data-save="note-${n}" aria-label="Личная заметка" placeholder="Правило, свой пример, исключение…">${esc(get('note-'+n))}</textarea><div class="split">${toggle('topic-'+n)}${link(n<11?'topic/'+(n+1):'exam',n<11?'Дальше '+icon('ArrowRight'):'Пробный экзамен','textlink')}</div>`)}
- </div><div class="stack stick">${panel(`<h3>Все темы</h3>${listing(topic.map(t=>t.short),n,'topic')}`,'compact')}
- ${panel(`<div class="stack">${link('cards/'+n,'Карточки · '+practiceCount(n),'btn primary','BookMarked')+link('exam/'+n,'Проверить себя','btn','GraduationCap')+`<button type="button" class="btn" data-act="export:${n}">${dlIcon}<span>Скачать всё (.md)</span></button>`+toggle('topic-'+n)}</div>`,'compact')}</div></div>`
+ </div><div class="stack stick">${panel(`<h3>Все темы</h3>${listing(topic.map(t=>t.short),n,'topic')}`,'compact')}</div></div>`
 }
 const ordersDoc='{\n  "_id": 11, "clientId": 1, "status": "paid", "total": 900,\n  "meta":{"channel":"app", "tags":["vip","gift"], "delivery":{"days":2}},\n  "lines":[{"sku":"tea","qty":2},{"sku":"cup","qty":1}]\n}'
 const activeOrdersDoc=()=>typeof applyDbText==='function'?applyDbText(ordersDoc):ordersDoc
@@ -385,10 +383,10 @@ function courseView(n){
  ${c.id>4?`<div id="simulation">${simulateCourse(c.id,visualChoice)}</div>`:''}
  ${panel(`<div class="split"><h2>${c.title}</h2>${tag(cnt+' / '+c.lessons.length+' проверено','mint')}</div><div class="mt mb">${indicator(cnt,c.lessons.length)}</div>
  ${c.id===6?fold('Пример документа orders',code(activeOrdersDoc()),true):c.id===7?fold('Структура учебного графа',flow([['Lexeme','lemma'],['HAS_FORM','ребро'],['Form','representation']])+code('Lexeme → HAS_SENSE → Sense\\nLexeme → HAS_CATEGORY → Category\\nLexeme → IN_LANGUAGE → Language'.replaceAll('\\n','\n')),true):''}
- ${c.lessons.map((l,i)=>`<details id="lesson${l.key}" ${!i||anchor==='lesson'+l.key?'open':''}><summary>${tag(done('lesson-'+l.key)?'✓':pad(i+1),done('lesson-'+l.key)?'mint':'gray')} ${esc(l.title)}</summary><div><p>${esc(l.prompt)}</p>${code(l.snippet)}${fold('Сверить рассуждение',callout(esc(l.solution),'teal'))}<div class="actions">${toggle('lesson-'+l.key,'Повторено','Проверил себя')}${ext(l.url,'Оригинал')}${c.id<5?link('lab/'+l.editor,'В редактор','textlink','SquareTerminal')+link('lab/'+l.lab,'Задача '+l.lab,'textlink'):''}</div></div></details>`).join('')}`)}
+ ${c.lessons.map((l,i)=>`<details id="lesson${l.key}" ${(!anchor&&!i)||anchor==='lesson'+l.key?'open':''}><summary>${tag(done('lesson-'+l.key)?'✓':pad(i+1),done('lesson-'+l.key)?'mint':'gray')} ${esc(l.title)}</summary><div><p>${esc(l.prompt)}</p>${code(l.snippet)}${fold('Сверить рассуждение',callout(esc(l.solution),'teal'))}<div class="actions">${toggle('lesson-'+l.key,'Повторено','Проверил себя')}${ext(l.url,'Оригинал')}${c.id<5?link('lab/'+l.editor,'В редактор','textlink','SquareTerminal')+link('lab/'+l.lab,'Задача '+l.lab,'textlink'):''}</div></div></details>`).join('')}`)}
  ${c.id===7?arangoPractice():''}
  ${c.id===4?callout('<b>Обновление PostgreSQL 19</b><p>У LAG, LEAD, FIRST_VALUE, LAST_VALUE и NTH_VALUE появились RESPECT NULLS и IGNORE NULLS. По умолчанию пропуски учитываются. Для ответа на более старой версии уточни поддержку.</p>'+linksFor(['functions-window']),'teal'):''}
- </div><div class="stack">${panel(`<h3>${c.kind}</h3><p class="desc">${c.id>4?'Код предназначен для '+c.kind+'. Здесь можно прогнозировать результат и сверять объяснение. Встроенный исполнитель запускает только SQL.':'Запросы адаптированы к локальной базе магазина. На SQLWars учебная схема другая.'}</p><div class="stats">${ext('https://sqlwars.ru/course','Все главы SQLWars')+ext('https://sqlwars.ru/problems','Каталог задач')}${c.id===7?linksFor(['arango','collect']):c.id===6?linksFor(['mgel','mgagg']):link('lab/1','Открыть редактор','textlink','SquareTerminal')}</div>`)}
+ </div><div class="stack">${panel(`<h3>${c.kind}</h3><p class="desc">${c.id>4?'Код предназначен для '+c.kind+'. Здесь можно прогнозировать результат и сверять объяснение. Встроенный исполнитель запускает только SQL.':'Запросы адаптированы к локальной базе магазина. На SQLWars учебная схема другая.'}</p><div class="stats">${ext('https://sqlwars.ru/course','Все главы SQLWars')+ext('https://sqlwars.ru/problems','Каталог задач')}${c.id===7?linksFor(['arango','collect']):c.id===6?linksFor(['mgel','mgagg']):''}</div>`)}
  ${callout('Отметки тренажёра независимы от SQLWars. SQLWars может отметить прочитанным открытый на сайте урок. Для оригиналов нужен интернет и вход в аккаунт.')}</div></div>`
 }
 function compareStores(){

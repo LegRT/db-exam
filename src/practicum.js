@@ -6,28 +6,6 @@ const labExamples=[
  {id:'create-db',title:'Создание БД',prompt:'Создай базу academy отдельной командой. Проверка найдёт новую базу в системном каталоге PostgreSQL.'},
  {id:'grant',title:'Права доступа',prompt:'Создай роль analyst без входа. Разреши читать таблицу orders, сохрани запрет на запись и передачу прав.'}
 ]
-function practicumBanner(){
- return link('practicum',labCat+'<div><span class="lab-mini">SQL<span>_LAB</span></span><strong>Практикум</strong><small>'+RAW.labTasks.length+' задач с автопроверкой по всем темам экзамена</small></div><span class="lab-go">Открыть '+icon('ArrowRight')+'</span>','lab-banner lab-grid')
-}
-
-function announcePracticum(){
- const dlg=$('#modal'),key='db-prep-sql-lab-announced-v1'
- if(route!=='home'||dlg.open||typeof dlg.showModal!=='function')return
- try{if(localStorage.getItem(key))return}catch{}
- dlg.innerHTML=`<section class="lab-news lab-grid">
-   ${btn('close',icon('X'),'lab-dismiss','','aria-label="Закрыть"')}
-   <h2 id="lab-news-title"><span class="lab-kicker">НОВИНКА!</span> SQL <span>LAB!</span></h2>
-   <div class="lab-orbit">${labCat}</div>
-   <p>${RAW.labTasks.length} задач с автопроверкой по всем ${topic.length} темам экзамена. Решай прямо в SQLWars или открой SQL Lab в отдельной вкладке.</p>
-   ${link('practicum','В практикум '+icon('ArrowRight'),'lab-action lab-primary')}
-   ${btn('close','Позже','lab-later')}
- </section>`
- dlg.setAttribute('aria-labelledby','lab-news-title')
- dlg.addEventListener('close',()=>dlg.removeAttribute('aria-labelledby'),{once:true})
- dlg.showModal()
- try{localStorage.setItem(key,'1')}catch{}
-}
-
 function labTaskLink(id,label,cls){
  return `<a href="${labStandalone}#task/${esc(id)}" target="_blank" rel="noopener" class="${cls}">${esc(label)} ${icon('ArrowUpRight')}</a>`
 }

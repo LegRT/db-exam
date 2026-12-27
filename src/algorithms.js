@@ -401,10 +401,10 @@ function simDirectory(t){
  const list=Object.values(studies).filter(s=>s.topics.includes(t)).sort((a,b)=>Number(b.key==='ssi')-Number(a.key==='ssi'))
  if(!list.length)return ''
  const [key,mode]=anchor.slice(3).split('-'),current=list.find(s=>s.key===key)
- return panel('<h2>Алгоритмы по шагам</h2><div class="sim-list">'+list.map(s=>link(simHref(s,t),esc(s.title),'btn'+(current===s?' primary':''))).join('')+'</div>'+(current?'<div id="'+esc(anchor)+'">'+simulator(key,+mode)+(key==='ssi'?ssiGuide():'')+'</div>':''))
+ return panel(fold('Алгоритмы по шагам · '+list.length,'<div class="sim-list">'+list.map(s=>link(simHref(s,t),esc(s.title),'btn'+(current===s?' primary':''))).join('')+'</div>',list.length<=3&&!current)+(current?'<div id="'+esc(anchor)+'">'+simulator(key,+mode)+(key==='ssi'?ssiGuide():'')+'</div>':''))
 }
 function simLinks(c){
- const items=Object.values(studies).filter(s=>s.concepts.includes(c.id)&&!(s.key==='lsm'&&c.id===57)&&!(s.key==='ssi'&&c.id===64))
+ const items=Object.values(studies).filter(s=>s.concepts.some(id=>(cardAliases.get(id)??id)===c.id)&&!(s.key==='lsm'&&c.id===57)&&!(s.key==='ssi'&&c.id===64))
  if(!items.length)return ''
  return '<div class="sim-list">'+items.map(s=>link(simHref(s,s.topics.includes(c.t)?c.t:s.topics[0]),'▶ '+esc(s.title),'btn')).join('')+'</div>'
 }
