@@ -20,11 +20,11 @@ function method(){
 }
 function sources(){
  return lead('Карта источников','Конспект к рубежке, 11 текстовых лекций, два дополнения, три разбора тем и 11 презентаций доступны без сети. Ссылки на внешние сайты требуют интернета.')+
- `<div class="stack">${panel(`<h2>Материалы курса</h2><div class="wrap mt">${link('theory/1','Конспект к рубежке','btn primary')+link('theory/11','Все лекции')+`<button type="button" class="btn" data-act="exportall">${dlIcon}<span>Скачать всё (.md)</span></button>`}</div><p>Репозиторий A1bic, снимок 1be8802. Поиск по Ctrl + K открывает текст и слайды на сайте. Отдельный указатель GitHub ищет слова от трёх символов с 51-й строки сводного конспекта.</p>
+ `<div class="stack">${panel(`<h2>Материалы курса</h2><div class="wrap mt">${link('theory/1','Конспект к рубежке','btn primary')+`<button type="button" class="btn" data-act="exportall">${dlIcon}<span>Скачать всё (.md)</span></button>`}</div><p>Репозиторий A1bic, снимок 1be8802. Поиск по Ctrl + K открывает текст и слайды на сайте. Отдельный указатель GitHub ищет слова от трёх символов с 51-й строки сводного конспекта.</p>
  <div class="wrap">${ext(repo,'GitHub')+ext(repo+'/blob/'+commit+'/all_lectures.md','Сводный конспект')+ext('https://sqlwars.ru/course','SQLWars · 38 уроков')+ext('https://sqlwars.ru/problems','Каталог задач')}</div>
  <p class="desc">Ссылки на оригиналы требуют сети. Для фотографий использовалось распознавание текста, отдельные надписи могут быть нечитаемы. Цитаты из конспекта отделены от пояснений и тренировочных вопросов. В исходных записях есть опечатки и упрощения. Уточнения приведены ниже.</p>
  ${lectures.map(([title,ts,desc],i)=>`<div class="source" id="lecture${i+1}"><b>${pad(i+1)} · ${esc(title)}</b><p class="desc">${esc(desc)}</p><div class="wrap">${link('theory/'+(i+11),'Читать и смотреть','textlink','BookOpen')+`<button type="button" class="textlink" data-act="exportbook:${i+11}">${dlIcon}<span>.md</span></button>`+ext(ghPdf(i+1),'PDF')}${ext(ghLines(lectureStarts[i]),'Конспект')}${i<2?ext(repo+'/blob/'+commit+'/'+A.refs[i+1].split('/')[0]+'/'+encodeURIComponent(['L1 - Что такое данные ?.md','L2 - Абстрагирование данных, виды СУБД.md'][i]),'Дополнение'):''}${ids(ts).map(n=>link('topic/'+n,'Тема '+n,'tag gray')).join('')}</div></div>`).join('')}`)}
- ${panel('<h2>Разборы тем</h2>'+supplements.map(s=>'<div class="source">'+link('theory/'+s.book,esc(s.title),'textlink','BookOpen')+'<p class="desc">'+esc(s.intro)+'</p>'+linksFor(s.docs)+'</div>').join(''))}
+ ${panel('<h2>Разборы тем</h2>'+supplements.map(s=>'<div class="source">'+link('theory/'+s.book,esc(s.title),'textlink','BookOpen')+'<p class="desc">'+esc(s.intro)+'</p></div>').join(''))}
  ${panel(`<h2>Уточнения к сводному конспекту GitHub</h2>${tab(['Строки','Точная формулировка'],[
  ['378–414','Уникальны имена атрибутов. Селективность предиката — доля, кардинальность результата — число строк.'],
  ['424–469','Внешний ключ может ссылаться на подходящий альтернативный ключ. У integer диапазон от −2³¹ до 2³¹−1. decimal — точный тип.'],
@@ -57,14 +57,22 @@ function errors(){
 const normalize=s=>s.toLowerCase().replaceAll('ё','е').trim()
 function findItems(term){
  const q=normalize(term),match=s=>normalize(s).includes(q)
- let result=[]
- const put=(url,c,t)=>result.push(link(url,'<small>'+esc(c)+'</small>'+esc(t),'hit'))
+ if(!q){$('#hits').innerHTML='';return}
+ const result=[],seen=new Set()
+ const put=(url,c,t)=>{
+  if(seen.has(url))return
+  seen.add(url)
+  result.push(link(url,'<small>'+esc(c)+'</small>'+esc(t),'hit'))
+ }
  if(q&&match('Практикум SQL Lab SQLWars'))put('practicum','SQL Lab','Практикум по всем темам')
  guideSearch(q,match,put)
  for(const t of topic)if(match(t.title+' '+t.alias+' '+t.goal))put('topic/'+t.id,'Тема '+t.id,t.title)
  briefs.forEach((v,i)=>{if(match(v.join(' ')))put('topic/'+(i+1),'Опорный ответ',v[0])})
  for(const t of topic)if(match(t.project.join(' '))||match(t.trap.join(' ')))put('topic/'+t.id+'/project'+t.id,'Пример',t.project[0])
- for(const x of cards)if(match(x.name+' '+x.alias))put('topic/'+x.t+'/c'+x.id,'Понятие',x.name)
+ for(const x of cards)if(match(x.name+' '+x.alias)){
+  const card=cards[cardAliases.get(x.id)??x.id]
+  put('topic/'+card.t+'/c'+card.id,'Понятие',card.name)
+ }
  for(const x of labs)if(!x.from&&match(x.name+' '+x.task+' '+x.answer))put('lab/'+x.id,'SQL '+x.id,x.name)
  for(const c of courses)for(const l of c.lessons)if(match(l.title+' '+l.prompt+' '+l.snippet+' '+l.solution))put('courses/'+c.id+'/lesson'+l.key,c.title,l.title)
  for(const x of cards)if(!x.sourceOnly&&!match(x.name)&&match(x.plain+' '+x.strict+' '+x.ex))put('topic/'+x.t+'/c'+x.id,'Тема '+x.t,x.name)
@@ -94,6 +102,7 @@ function render(keep=false){
  const example=route==='topic'&&anchor.match(/^(c\d+)-(\d+)$/)
  walkKind=example?Number(example[2]):0
  if(example)anchor=example[1]
+ if(route==='topic'&&anchor.startsWith('c')&&cardAliases.has(+anchor.slice(1)))anchor='c'+cardAliases.get(+anchor.slice(1))
  if(!keep)visualChoice=0
  sqlOutput=''
  $('#root').classList?.toggle?.('no-enter',!!keep)
@@ -280,4 +289,3 @@ window.addEventListener('scroll',updateReadBar,{passive:true})
 window.addEventListener('resize',updateReadBar,{passive:true})
 render()
 updateReadBar()
-announcePracticum()

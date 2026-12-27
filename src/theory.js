@@ -124,7 +124,8 @@ function practiceSource(c){
   return notes.slice(a-1,b).some((line,i)=>practiceLine(line,a+i).trim())
  })
 }
-const practiceCards=cards.filter(practiceSource)
+for(const t of topic)t.concepts=t.concepts.filter(c=>!cardAliases.has(c.id))
+const practiceCards=cards.filter(c=>!cardAliases.has(c.id)&&practiceSource(c))
 const practiceCount=n=>practiceCards.filter(c=>c.t===n).length
 function excerptPanel(c,training=false){
  const [selection,slide]=c.source.split('@')
@@ -169,7 +170,7 @@ function excerptPanel(c,training=false){
 function theoryLinks(n){
  const sections=noteTopics[n-1],book=supplementFor(n)
  const entries=sections.map(k=>link(noteUrl(k),esc(plainText(notes[k-1])),'rail')).join('')
- const lessons=lectures.map(([title,ts],i)=>ids(ts).includes(n)?link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'chip'):'').join('')
+ const lessons=lectures.map(([title,ts],i)=>(ids(ts).includes(n)||topic[n-1].pdf.includes(i+1))?link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'chip'):'').join('')
  return panel('<div class="split"><h2>Теория по материалам курса</h2><div class="row" style="gap:14px;flex-wrap:wrap"><button type="button" class="textlink" data-act="export:'+n+'">'+dlIcon+'Скачать всё (.md)</button>'+link(noteUrl(sections[0]),n===10?'Дополнительно · Маятин':book?'Исходный конспект':'Читать конспект','textlink','BookOpen')+'</div></div>'+
  (book?'<div class="mt">'+link('theory/'+book.book,esc(book.title),'btn primary','BookOpen')+'<p class="desc">'+esc(book.intro)+'</p></div>':'')+'<div class="mt">'+fold('Разделы конспекта · '+sections.length,entries)+fold('Лекции и презентации','<div class="wrap">'+lessons+'</div>')+'</div>')
 }
@@ -232,7 +233,7 @@ function theoryView(n){
  const options=(titles,offset)=>titles.map((v,i)=>'<option value="'+(offset+i)+'" '+(n===offset+i?'selected':'')+'>'+pad(i+1)+' · '+esc(v)+'</option>').join('')
  const pick='<select class="mb" id="bookpick" aria-label="Конспект или лекция"><optgroup label="Конспект к рубежке">'+options(chapterNames,1)+'</optgroup><optgroup label="Лекции и презентации">'+options(lectures.map(l=>l[0]),11)+'</optgroup><optgroup label="Разборы тем">'+options(supplements.map(s=>s.title),supplements[0].book)+'</optgroup></select>'
  const related=book?[book.t]:isNote?noteTopics.flatMap((list,i)=>list.some(x=>x>=noteStarts[n-1]&&x<(noteStarts[n]||Infinity))?[i+1]:[]):ids(lectures[k-1][1])
- const rail=panel('<h3>Темы экзамена</h3>'+related.map(t=>link('topic/'+t,pad(t)+' · '+topic[t-1].short,'rail')).join('')+'<h3 class="mt">Конспект к рубежке</h3>'+listing(chapterNames,n,'theory')+'<h3 class="mt">Лекции и презентации</h3>'+lectures.map(([title],i)=>link('theory/'+(i+11),pad(i+1)+' · '+esc(title),'rail '+(n===i+11?'sel':''))).join('')+'<h3 class="mt">Разборы тем</h3>'+supplements.map(s=>link('theory/'+s.book,esc(s.title),'rail '+(n===s.book?'sel':''))).join(''),'compact')
+ const rail=related.length?panel('<h3>Темы экзамена</h3>'+related.map(t=>link('topic/'+t,pad(t)+' · '+topic[t-1].short,'rail')).join(''),'compact'):''
  const part=(rows,starts,num,prefix)=>{
   const start=starts[num-1],items=rows.slice(start-1,starts[num]?starts[num]-1:undefined)
   const links=items.flatMap((s,j)=>/^#+ /.test(s)?[link('theory/'+n+'/'+prefix+(start+j),esc(plainText(s)),'rail')]:[])
@@ -241,7 +242,7 @@ function theoryView(n){
  let body
  if(book){
   const t=topic[book.t-1]
-  body=part(book.rows,[1],1,'a')+panel('<h3>Источники и практика</h3>'+linksFor(book.docs)+'<div class="actions">'+link('topic/'+book.t,'К теме '+book.t)+link('cards/'+book.t,'Карточки темы','btn primary')+(book.t===11?t.labs.map(j=>link('lab/'+j,esc(labs[j-1].name))).join(''):'')+'</div>')
+  body=part(book.rows,[1],1,'a')+panel('<h3>Источники и практика</h3>'+linksFor(book.docs)+'<div class="actions">'+link('cards/'+book.t,'Карточки темы','btn primary')+(book.t===11?t.labs.map(j=>link('lab/'+j,esc(labs[j-1].name))).join(''):'')+'</div>')
  }
  else if(isNote)body=part(notes,noteStarts,n,'n')
  else{
@@ -262,7 +263,7 @@ function searchTheory(q,put){
    if(normalize([name,goal,...rows.flat(),sql].join(' ')).includes(q))put('topic/'+cards[id].t+'/c'+id+(i?'-'+i:''),'Пошаговый пример',name)
   })
  }
- for(const [id,note] of Object.entries(topicNotes))if(normalize(note.join(' ')).includes(q))put('topic/'+cards[id].t+'/c'+id,'Пояснение',note[0])
+ for(const [id,note] of Object.entries(topicNotes))if(normalize(note.join(' ')).includes(q))put('topic/'+cards[id].t+'/c'+(cardAliases.get(+id)??id),'Пояснение',note[0])
  function scan(rows,url,label){
   let block=0
   rows.forEach((s,i)=>{

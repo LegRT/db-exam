@@ -41,5 +41,11 @@ const clarifications={
 }
 function guidedCard(c,training){
  const extra=clarifications[c.id]
- return topicAdditions(c)+originalCard(c,training)+(extra?callout('<b>Как уточнить на экзамене</b><p>'+esc(extra)+'</p>','teal'):'')+termHelp(c.name+' '+(c.sourceOnly?c.alias:c.strict+' '+c.ex))+(c.id===12?link('compare','JSONB с нуля','textlink','BookOpen'):'')
+ const related=(mergedCards.get(c.id)||[]).map(id=>{
+  const original=cards[id]
+  if(training&&!practiceSource(original))return ''
+  const source=practiceSource(original)?'':excerptPanel(original)
+  return fold(esc(topicNotes[id][0]),'<p>'+esc(topicNotes[id][1])+'</p>'+source)
+ }).join('')
+ return topicAdditions(c,training)+originalCard(c,training)+related+(extra?callout('<b>Как уточнить на экзамене</b><p>'+esc(extra)+'</p>','teal'):'')+termHelp(c.name+' '+(c.sourceOnly?c.alias:c.strict+' '+c.ex))+(c.id===12?link('compare','JSONB с нуля','textlink','BookOpen'):'')
 }

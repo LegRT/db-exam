@@ -8,7 +8,7 @@ const kind=q=>q.practical?'Практика':q.optional?'Маятин · доп�
 const bankLink=q=>'bank/'+q.t+'/q'+q.id
 function bank(n){
  const qs=n?oral.filter(q=>q.t===n):oral
- const row=q=>'<details class="qa" id="q'+q.id+'" '+(anchor==='q'+q.id?'open':'')+'><summary>'+tag(kind(q),q.practical?'mint':'gray')+' '+esc(q.q)+'</summary><div>'+answerBlock(q)+(q.q2?fold('Ещё уточнение · '+esc(q.q2),esc(q.a2)):'')+'<div class="wrap mt">'+btn('single:'+q.id,'Ответить на время','btn','Timer')+link('topic/'+q.t,'Тема '+q.t,'textlink')+'</div></div></details>'
+ const row=q=>'<details class="qa" id="q'+q.id+'" '+(anchor==='q'+q.id?'open':'')+'><summary>'+tag(kind(q),q.practical?'mint':'gray')+' '+esc(q.q)+'</summary><div>'+answerBlock(q)+(q.q2?fold('Ещё уточнение · '+esc(q.q2),esc(q.a2)):'')+'<div class="wrap mt">'+btn('single:'+q.id,'Ответить на время','btn','Timer')+(q.source?link('topic/'+q.t,'Тема '+q.t,'textlink'):'')+'</div></div></details>'
  return '<div class="stack">'+lead('Банк вопросов','В каждом разборе есть ответ и уточнение. Дополнительные вопросы другого потока оставлены для самостоятельного чтения.')+
  '<div class="split">'+link('exam','К генератору билетов','btn primary','Shuffle')+tag(qs.length+' вопросов')+'</div>'+practiceBar('bank',n)+
  topic.filter(t=>!n||t.id===n).map(t=>panel('<h2 class="mb">'+pad(t.id)+' · '+esc(t.short)+'</h2>'+qs.filter(q=>q.t===t.id).map(row).join(''))).join('')+'</div>'

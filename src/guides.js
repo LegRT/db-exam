@@ -27,10 +27,10 @@ function checkInline(n){
  const q=checkByLine.get(n)
  return fold(esc(q.q),answerBlock(q),anchor==='n'+n,'qa')
 }
-function topicQuestions(n){
- const checked=checkQuestions.filter(q=>q.t===n)
- const practice=cases.filter(q=>q.t===n)
- return panel('<h2>Проверь себя</h2><p class="desc">Сформулируй ответ вслух и только потом раскрой разбор.</p>'+checked.map(q=>fold(esc(q.q)+(q.optional?' · дополнительно':''),answerBlock(q),anchor==='n'+q.row,'qa')).join('')+practice.map(q=>fold('Практика · '+esc(q.q),answerBlock(q),false,'qa')).join('')+'<div class="actions">'+link('bank/'+n,'Все вопросы темы','textlink','Library')+'</div>')
+function topicPractice(n){
+ const questions=oral.filter(q=>q.t===n).length
+ return '<div class="actions">'+link('cards/'+n,'Карточки · '+practiceCount(n),'btn primary','BookMarked')+
+  link('bank/'+n,'Банк вопросов · '+questions,'btn','Library')+link('exam/'+n,'Ответить на время','btn','Timer')+'</div>'
 }
 const arangoTasks=lines(RAW.arango)
 function arangoPractice(){

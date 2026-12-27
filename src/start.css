@@ -37,3 +37,17 @@
  .start-tile p{display:none}
  .start-links .btn{padding:8px 11px;font-size:.84rem}
 }
+
+.start-page .start-grid{margin-bottom:18px}
+#side .nav .count{display:inline-flex;flex:none;align-items:center;justify-content:center;min-width:2.4em;line-height:1.55;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+#side .nav .count[hidden]{display:none}
+#side .nav>.i{flex:none}
+#side .nav{gap:10px;overflow-wrap:normal}
+#side .nav-more{padding:0;border:0;background:none;margin:0}
+#side .nav-more summary{cursor:pointer;list-style:none}
+#side .nav-more summary::-webkit-details-marker{display:none}
+#side .nav-more summary::after{display:none}
+#side .nav-more summary .i:last-child{margin-left:auto}
+#side .nav-more[open] summary .i:last-child{transform:rotate(180deg)}
+#side .nav-more a{padding-left:22px}
+#terms summary .tag{flex:none;white-space:nowrap}

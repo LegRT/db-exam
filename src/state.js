@@ -73,9 +73,25 @@ function save(){
  catch{persist=false;toast('Хранилище недоступно. Экспортируй прогресс перед закрытием.')}
  if(previous!==persist)updateSaveStatus()
 }
-const get=(k,def='')=>data[k]?.v??def
+// Keep the original IDs in backups. Read the newest review of each merged card.
+const mergedCards=new Map([[151,[125]],[152,[126]],[35,[127,148]],[90,[149]],[156,[136]],[157,[138]]])
+const cardAliases=new Map(),progressAliases=new Map()
+for(const [id,old] of mergedCards){
+ for(const other of old)cardAliases.set(other,id)
+ for(const prefix of ['due-','err-card-']){
+  const keys=[id,...old].map(i=>prefix+i)
+  for(const key of keys)progressAliases.set(key,keys)
+ }
+}
+function progressEntry(key){
+ const keys=progressAliases.get(key)
+ if(!keys)return data[key]
+ return keys.reduce((best,k)=>data[k]&&(!best||data[k].at>best.at)?data[k]:best,undefined)
+}
+const get=(k,def='')=>progressEntry(k)?.v??def
 function set(k,v){
- data[k]={v,at:Math.max(stamp(),(data[k]?.at||0)+1)};save()
+ k=progressAliases.get(k)?.[0]??k
+ data[k]={v,at:Math.max(stamp(),(progressEntry(k)?.at||0)+1)};save()
  if(k.startsWith('err-'))updateErrorCount()
 }
 const done=k=>get(k)===true
@@ -89,7 +105,10 @@ for(const c of courses.filter(c=>c.id<5))for(const l of c.lessons){
 const labScore=()=>labs.filter(l=>!l.demo&&done('lab-'+l.id)).length
 const topicScore=()=>topic.filter(t=>done('topic-'+t.id)).length
 const due=()=>practiceCards.filter(c=>get('due-'+c.id,Infinity)<=stamp())
-const mistakes=()=>Object.entries(data).filter(([k,d])=>k.startsWith('err-')&&d.v).sort((a,b)=>b[1].at-a[1].at)
+function mistakes(){
+ const keys=new Set(Object.keys(data).filter(k=>k.startsWith('err-')).map(k=>progressAliases.get(k)?.[0]??k))
+ return [...keys].map(k=>[k,progressEntry(k)]).filter(([,d])=>d.v).sort((a,b)=>b[1].at-a[1].at)
+}
 const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(alarm);alarm=setTimeout(()=>el.classList.remove('show'),3700)}
 function download(name,s,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
