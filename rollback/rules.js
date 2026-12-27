@@ -2,14 +2,14 @@
 // Minimum protection in the SQL teaching model. The fourth enemy represents snapshot isolation's write skew.
 const guns=[
  {name:'Read Committed',short:'RC',color:'#60ffbe',wait:.19,start:Infinity,max:Infinity},
- {name:'Repeatable Read',short:'RR',color:'#ffad37',wait:.36,start:6,max:12},
- {name:'Serializable',short:'SER',color:'#d89aff',wait:.6,start:3,max:7}
+ {name:'Repeatable Read',short:'RR',color:'#ffad37',wait:.36,start:3,max:6},
+ {name:'Serializable',short:'SER',color:'#d89aff',wait:.6,start:2,max:4}
 ]
 const demons=[
- {name:'Dirty read',ru:'Грязное чтение',level:0,color:'#78fa53',speed:.79,hp:2},
- {name:'Non-repeatable read',ru:'Неповторяемое чтение',level:1,color:'#ff8435',speed:.88,hp:2},
- {name:'Phantom read',ru:'Фантомное чтение',level:2,color:'#ba7aff',speed:.7,hp:2},
- {name:'Write skew',ru:'Перекос записи',level:2,color:'#ff395e',speed:.98,hp:4}
+ {name:'Dirty read',ru:'Грязное чтение',level:0,color:'#78fa53',speed:.79,hp:2,ability:'После гибели оставляет лужу на 7 секунд. В грязи скорость падает на 55%.'},
+ {name:'Non-repeatable read',ru:'Неповторяемое чтение',level:1,color:'#ff8435',speed:.88,hp:2,ability:'При гибели распадается на двух быстрых мелких демонов. Обоим нужен RR или выше.'},
+ {name:'Phantom read',ru:'Фантомное чтение',level:2,color:'#ba7aff',speed:.7,hp:2,ability:'На две секунды становится прозрачным и неуязвимым. Лови момент, когда вернётся цвет.'},
+ {name:'Write skew',ru:'Перекос записи',level:2,color:'#ff395e',speed:.98,hp:4,ability:'После первого попадания бросается вперёд. Нужно два попадания SER.'}
 ]
 const waves=[
  [0,0,1,0,1],

@@ -263,3 +263,23 @@ function weapon(level){
  return g.canvas
 }
 const weapons=guns.map((_,i)=>weapon(i))
+
+// Tile the console with grain, casting seams and small scratches.
+function consoleMetal(){
+ const g=surface(128,96),[rect]=tools(g)
+ let seed=4771
+ function noise(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let y=0;y<96;y++){
+  const band=119-y*.45+10*noise()
+  for(let x=0;x<128;x++){
+   const l=Math.round(band+noise()*33)
+   rect('rgb('+l+','+(l-2)+','+(l-7)+')',x,y,1,1)
+  }
+ }
+ for(let i=0;i<50;i++){
+  const x=noise()*128|0,y=noise()*96|0,w=noise()*12|0
+  rect('#1a13132a',x,y,w,1);rect('#fff7df1c',x,y+1,w,1)
+ }
+ $('status').style.setProperty('--metal','url('+g.canvas.toDataURL()+') repeat-x center/auto 100%')
+}
+consoleMetal()

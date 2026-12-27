@@ -3,7 +3,7 @@ const screenCanvas=$('screen'),ctx=screenCanvas.getContext('2d',{alpha:false})
 const radar=$('map').getContext('2d')
 let W,H,F,pixels,frame,depth,mid
 function resize(){
- const ratio=innerWidth/innerHeight
+ const ratio=screenCanvas.clientWidth/Math.max(1,screenCanvas.clientHeight)
  W=screenCanvas.width=Math.min(850,Math.max(284,Math.round(390*ratio)))
  H=screenCanvas.height=Math.round(W/ratio)
  F=Math.max(H*.65,W*.59)
@@ -22,6 +22,29 @@ function project(x,y){
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
 function tint(c,b){
  return 0xff000000|(((c&0xff00ff)*b>>8)&0xff00ff)|(((c&0xff00)*b>>8)&0xff00)
+}
+// Draw each patch on the ground plane before walls occlude the floor.
+// In camera space a circle projects onto a short horizontal span at each depth.
+function drawMud(p){
+ const dx=p.x-player.x,dy=p.y-player.y
+ const ahead=dx*player.sin+dy*player.cos,right=dx*player.cos-dy*player.sin
+ const radius=p.radius*Math.min(1,p.life)
+ if(ahead+radius<=0)return
+ for(let row=mid+1;row<H;row++){
+  const z=F*.5/(row-mid+.5),v=z-ahead
+  if(Math.abs(v)>radius)continue
+  const len=Math.sqrt(radius*radius-v*v)*F/z,cx=W*.5+right*F/z
+  const x0=Math.max(0,Math.floor(cx-len)),x1=Math.min(W,Math.ceil(cx+len))
+  for(let i=x0;i<x1;i++){
+   const u=(i-cx)*z/F
+   const d=(u*u+v*v)/(radius*radius)
+   const speck=((Math.floor(u*17)*113^Math.floor(v*17)*197)&31)
+   const edge=d+.08*Math.sin(u*17+v*9)+.035*Math.cos(v*24)
+   if(edge>1)continue
+   pixels[row*W+i]=edge>.91?0xff106aa2:edge>.82?0xff28bdca:
+    speck===2?0xff75cbe4:speck<8?0xff134767:0xff185880
+  }
+ }
 }
 // Horizontal scanlines for the floor/ceiling, then one DDA ray per screen column.
 function room(){
@@ -56,6 +79,7 @@ function room(){
    }
   }
  }
+ if(state!=='menu')for(const p of puddles)drawMud(p)
  for(let i=0;i<W;i++){
   const scale=(i-W/2)/F,dx=sin+cos*scale,dy=cos-sin*scale
   const stepX=dx<0?-1:1,stepY=dy<0?-1:1,ix=1/Math.abs(dx||1e-8),iy=1/Math.abs(dy||1e-8)
@@ -85,10 +109,10 @@ function sprite(obj,clock){
  const ammo=obj.ammo,def=demons[obj.kind]
  const lunge=!ammo&&obj.attack>0&&obj.attack<.22&&!reduce?1.09:1
  const sz=Math.min(F/z,H*1.04)*lunge
- const w=Math.floor(sz*(ammo ? .4 : obj.kind===3 ? 1.13 : .94)),h=ammo?Math.floor(w*.82):w
+ const w=Math.floor(sz*(ammo ? .4 : obj.small ? .57 : obj.kind===3 ? 1.13 : .94)),h=ammo?Math.floor(w*.82):w
  const left=Math.round(x-w/2),base=Math.round(mid+sz*.5),y=Math.floor((ammo?base-h:mid-h*.5)+Math.sin(clock*3+obj.x)*sz*.035)
  if(left>W||left+w<0)return
- let start=Math.max(0,left),end=Math.min(W,left+w)
+ let start=Math.max(0,left-Math.ceil(w/2)),end=Math.min(W,left+Math.ceil(w*1.5))
  while(start<end&&depth[start]<z)start++
  while(end>start&&depth[end-1]<z)end--
  if(end<=start)return
@@ -103,19 +127,24 @@ function sprite(obj,clock){
   while(i<end&&depth[i]<z)i++
  }
  ctx.clip()
- ctx.fillStyle='#030010aa';ctx.beginPath();ctx.ellipse(x,base,sz*(ammo ? .22 : .37),sz*.047,0,0,7);ctx.fill()
+ ctx.fillStyle='#030010aa';ctx.beginPath();ctx.ellipse(x,base,sz*(ammo ? .22 : obj.small ? .23 : .37),sz*.047,0,0,7);ctx.fill()
  ctx.globalCompositeOperation='lighter'
- ctx.globalAlpha=ammo ? .8 : .46
+ ctx.globalAlpha=ammo ? .8 : obj.phased ? .2 : .46
  ctx.drawImage(ammo?lights[ammo]:art.glow,x-w,y-h*.45,w*2,h*2)
  ctx.globalCompositeOperation='source-over'
- ctx.globalAlpha=obj.kind===2 ? .86 : 1
+ ctx.globalAlpha=obj.phased ? .32 : 1
  const img=ammo?crates[ammo]:art.frames[Math.floor(clock*5+obj.y)%3]
  if(obj.flash>0)ctx.filter='brightness(210%)'
+ if(obj.phased){
+  ctx.fillStyle='#b687ff'
+  for(let i=0;i<6;i++)ctx.fillRect(left,y+Math.round(h*((clock*.9+i/6)%1)),w,1)
+  ctx.globalAlpha=.32
+ }
  ctx.drawImage(img,left,y,w,h)
  ctx.restore()
  if(!ammo&&state==='play'&&z<7&&depth[x]>=z){
   const line=Math.max(2,Math.floor(y+h*.06))
-  ctx.fillStyle='#100815';ctx.fillRect(x-14,line,28,3);ctx.fillStyle=def.color;ctx.fillRect(x-13,line+1,Math.ceil(26*obj.hp/def.hp),1)
+  ctx.fillStyle='#100815';ctx.fillRect(x-14,line,28,3);ctx.fillStyle=def.color;ctx.fillRect(x-13,line+1,Math.ceil(26*obj.hp/(obj.small?1:def.hp)),1)
  }
 }
 function drawMap(){
@@ -124,6 +153,8 @@ function drawMap(){
  g.clearRect(0,0,102,102);g.fillStyle='#485766'
  for(let i=0;i<N*N;i++)if(plan[Math.floor(i/N)][i%N]==='#')g.fillRect(i%N*6,Math.floor(i/N)*6,6,6)
  for(const o of drops)if(!(o.respawn>0)){g.fillStyle=guns[o.ammo].color;g.fillRect(o.x*6-2,o.y*6-2,4,4)}
+ g.fillStyle='#b39228'
+ for(const o of puddles){g.beginPath();g.arc(o.x*6,o.y*6,o.radius*6,0,7);g.fill()}
  g.fillStyle='#ff4757'
  for(const o of mobs){g.beginPath();g.arc(o.x*6,o.y*6,2.4,0,7);g.fill()}
  g.save();g.translate(player.x*6,player.y*6);g.rotate(-player.a)
@@ -154,7 +185,7 @@ function render(clock){
   ctx.fillRect(pt.x,mid+(s.height*F/pt.z),Math.ceil(4/pt.z),Math.ceil(5/pt.z))
  }
  const w=Math.min(W*.66,H*.58),h=w*.605,x=Math.round(W/2-w/2+Math.sin(bob)*4)
- const y=Math.round(H-h+Math.cos(bob*2)*2+kick*14-(W<H?H*.105:0))
+ const y=Math.round(H-h+Math.cos(bob*2)*2+kick*14)
  if(kick>.48){
   ctx.globalCompositeOperation='lighter'
   ctx.drawImage(lights[mode],W/2-w/2,y-w/2,w,w)
