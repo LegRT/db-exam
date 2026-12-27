@@ -929,6 +929,49 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 #root .walk-row>span .ix-match{background:#7E22CE;color:#FFFFFF;border-color:#A855F7}
 #root .walk-tabs button[aria-pressed=true]{background:rgba(255,46,241,.12);border-color:rgba(255,46,241,.48);color:#F5A6F0}
 #root .walk-row[aria-pressed=true],#root .walk-row:hover{border-color:rgba(255,46,241,.4);background:rgba(255,46,241,.06)}
+
+/* "Кто хочет сдать БД?" — Millionaire game show modal (dark obsidian + gold/violet) */
+#modal.mill-dlg{--mill-gold:#FBBF24;width:min(960px,95vw);padding:20px 22px;background:radial-gradient(65% 55% at 25% 0%,rgba(255,46,241,.11),transparent 65%),radial-gradient(50% 45% at 90% 100%,rgba(251,191,36,.08),transparent 65%),#0B0A12;border:1px solid rgba(251,191,36,.28);border-radius:16px;box-shadow:0 28px 80px rgba(0,0,0,.7)}
+.mill-top{margin-bottom:14px}
+.mill-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:start}
+.mill-life{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.mill-lbtn{padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);color:#FDE68A;font-size:12px;font-weight:700;cursor:pointer;transition:.15s ease}
+.mill-lbtn:hover:not(:disabled){background:rgba(251,191,36,.18);border-color:#FBBF24}
+.mill-lbtn.used,.mill-lbtn:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.mill-mute{margin-left:auto;border-color:var(--stroke-2);background:rgba(255,255,255,.04);color:var(--muted);text-decoration:none!important}
+.mill-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.mill-cur-amt{font-family:var(--mono);font-size:17px;color:#FBBF24}
+.mill-q{padding:18px 20px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.035);font-size:18px;font-weight:650;line-height:1.45;color:#FFFFFF;margin-bottom:14px}
+.mill-q code,.mill-opt code{font-family:var(--mono);font-size:.9em;background:rgba(255,46,241,.12);border:1px solid rgba(255,46,241,.28);border-radius:5px;padding:1px 5px;color:#FDE7FB}
+.mill-hint{padding:10px 14px;border-radius:10px;border-left:3px solid #FBBF24;background:rgba(251,191,36,.09);color:#FEF3C7;font-size:13.5px;line-height:1.5;margin-bottom:14px}
+.mill-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mill-opt{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:#ECECF4;text-align:left;font-size:14px;line-height:1.35;cursor:pointer;transition:.14s ease}
+.mill-opt>span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-family:var(--mono);font-size:12px;font-weight:800;color:#FBBF24;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.mill-opt b{font-weight:600;color:inherit}
+.mill-opt:hover:not(:disabled){border-color:rgba(255,46,241,.55);background:rgba(255,46,241,.1)}
+.mill-opt.sel{border-color:#FBBF24;background:rgba(251,191,36,.16);color:#FFFFFF;box-shadow:0 0 18px rgba(251,191,36,.22)}
+.mill-opt.lock{border-color:#FBBF24;background:rgba(251,191,36,.24);animation:millPulse .45s ease-in-out infinite alternate}
+.mill-opt.ok{border-color:#34D399;background:rgba(52,211,153,.2);color:#ECFDF5;box-shadow:0 0 18px rgba(52,211,153,.25)}
+.mill-opt.ok>span{background:#34D399;color:#052e16;border-color:#34D399}
+.mill-opt.bad{border-color:#F87171;background:rgba(248,113,113,.2);color:#FEF2F2}
+.mill-opt.bad>span{background:#F87171;color:#450a0a;border-color:#F87171}
+.mill-opt.hid{opacity:.14;pointer-events:none}
+@keyframes millPulse{from{box-shadow:0 0 8px rgba(251,191,36,.2)}to{box-shadow:0 0 24px rgba(251,191,36,.55)}}
+.mill-ex{padding:11px 14px;border-radius:10px;border:1px solid rgba(52,211,153,.38);background:rgba(52,211,153,.1);color:#D1FAE5;font-size:13.5px;line-height:1.45;margin-bottom:14px}
+.mill-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mill-best{margin-left:auto}
+.mill-ladder{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.35)}
+.mill-step{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;padding:4px 8px;border-radius:7px;font-family:var(--mono);font-size:11.5px;color:#8E91A5}
+.mill-step b{font-weight:650;color:#C4C7D8}
+.mill-step i{font-style:normal;font-size:10px;color:#FBBF24;opacity:.9}
+.mill-step.safe b{color:#FDE68A}
+.mill-step.done{opacity:.52}
+.mill-step.cur{background:linear-gradient(90deg,rgba(251,191,36,.25),rgba(255,46,241,.18));border:1px solid rgba(251,191,36,.55);color:#FFFFFF}
+.mill-step.cur b{color:#FFFFFF}
+.mill-end{text-align:center;padding:24px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mill-win{font-size:48px;color:#FEF3C7;text-shadow:0 0 8px #FFFFFF,0 0 18px #FBBF24,0 0 36px rgba(251,191,36,.65)}
+.mill-end-sub{max-width:460px;font-size:14.5px;line-height:1.55;color:#E4E4EE;margin:0}
+@media(max-width:740px){.mill-layout{grid-template-columns:1fr}.mill-ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.mill-step i{display:none}.mill-opts{grid-template-columns:1fr}}
 .tl-i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .tl-i.weak{background:#F87171}.tl-i.mid{background:#FBBF24}.tl-i.good{background:#34D399}
 .conf-chip.weak.sel{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.15);color:#FECACA}

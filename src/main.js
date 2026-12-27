@@ -203,6 +203,17 @@ document.addEventListener('click',e=>{
  case 'cheat':openCheat();break
  case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
  case 'match':openMatch();break
+ case 'mill':{
+  const parts=b.dataset.act.split(':'),sub=parts[1]
+  if(sub==='start')openMillionaire()
+  else if(sub==='sel')millSelect(+parts[2])
+  else if(sub==='lock')millLock()
+  else if(sub==='next')millNext()
+  else if(sub==='take')millTake()
+  else if(sub==='life')millLife(parts[2])
+  else if(sub==='mute'){millMute=!millMute;renderMillionaire()}
+  break
+ }
  case 'detective':{
   const sub=b.dataset.act.split(':')[1]
   if(sub==='start')openDetective()

@@ -153,7 +153,7 @@ function playCards(){
 }
 function cardView(n){
  newDrill(n)
- return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}<div class="wrap">${practiceBar('cards',n)}${btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${playCards()}</div><div class="split">${link('method','Как устроены повторения','textlink','Clock3')}<span class="sm muted kbd-hint"><kbd>Space</kbd> ответ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> оценка</span></div></div>`
+ return `<div class="study stack">${lead('Карточки','Сначала ответь вслух. После сверки сам выбери интервал. В общем круге сначала идут просроченные карточки, затем новые по плану дня.')}<div class="wrap">${practiceBar('cards',n)}${btn('mill:start','Кто хочет сдать БД?','btn','Trophy')+btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${playCards()}</div><div class="split">${link('method','Как устроены повторения','textlink','Clock3')}<span class="sm muted kbd-hint"><kbd>Space</kbd> ответ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> оценка</span></div></div>`
 }
 function rateCard(n){
  const d=drill,c=d.queue.shift()
@@ -179,7 +179,7 @@ function examCard(){
 }
 function examView(n){
  newExam(n)
- return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}<div class="wrap">${practiceBar('exam',n)}${btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
+ return `<div class="study stack">${lead('Пробный экзамен','Определение → механизм → пример → граница применимости.',primaryPool.length+' вопросов в генераторе · '+cases.length+' практических задач')}<div class="wrap">${practiceBar('exam',n)}${btn('mill:start','Кто хочет сдать БД?','btn primary','Trophy')+btn('sprint:start','Разминка','btn','Zap')+btn('match:start','Найди пару','btn','Sparkles')}</div><div id="round">${examSetup(n)}</div>${get('exam-'+n)?callout('Предыдущий результат — '+esc(get('exam-'+n))):''}</div>`
 }
 function redrawExam(){ $('#round').innerHTML=examCard();updateTimer();$('#round').scrollIntoView({block:'start'}) }
 function rateExam(n){

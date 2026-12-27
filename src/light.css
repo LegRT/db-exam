@@ -387,6 +387,44 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 .catalog-grid .catalog-item{padding:7px 9px;margin:0 -9px;border:0;border-radius:8px;font-size:13.5px}
 .catalog-grid .catalog-item:hover{background:#f2f0ff}
 @media(max-width:760px){#root .catalog-grid{columns:1}}
+
+/* "Кто хочет сдать БД?" — light theme */
+#modal.mill-dlg{--mill-gold:#b45309;width:min(960px,95vw);padding:20px 22px;background:#ffffff;border:1px solid #dcdff0;border-radius:16px;box-shadow:0 24px 60px rgba(28,36,68,.2)}
+.mill-top{margin-bottom:14px}
+.mill-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:start}
+.mill-life{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.mill-lbtn{padding:6px 12px;border-radius:999px;border:1px solid #d97706;background:#fffbeb;color:#92400e;font-size:12px;font-weight:700;cursor:pointer}
+.mill-lbtn.used,.mill-lbtn:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.mill-mute{margin-left:auto;border-color:#d5d9eb;background:#f5f6fc;color:#4a5270;text-decoration:none!important}
+.mill-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.mill-cur-amt{font-family:var(--mono);font-size:17px;color:#b45309}
+.mill-q{padding:18px 20px;border-radius:12px;border:1px solid #dfe2ef;background:#f8f9fe;font-size:18px;font-weight:650;line-height:1.45;color:#181f38;margin-bottom:14px}
+.mill-hint{padding:10px 14px;border-radius:10px;border-left:3px solid #d97706;background:#fffbeb;color:#78350f;font-size:13.5px;line-height:1.5;margin-bottom:14px}
+.mill-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mill-opt{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:11px;border:1px solid #d5d9eb;background:#ffffff;color:#1f2540;text-align:left;font-size:14px;line-height:1.35;cursor:pointer}
+.mill-opt>span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-family:var(--mono);font-size:12px;font-weight:800;color:#5846ca;border:1px solid #c7c1f5;background:#f1efff}
+.mill-opt:hover:not(:disabled){border-color:#5846ca;background:#f6f5ff}
+.mill-opt.sel{border-color:#d97706;background:#fffbeb;color:#78350f}
+.mill-opt.lock{border-color:#d97706;background:#fef3c7}
+.mill-opt.ok{border-color:#059669;background:#ecfdf5;color:#065f46}
+.mill-opt.ok>span{background:#059669;color:#ffffff;border-color:#059669}
+.mill-opt.bad{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+.mill-opt.bad>span{background:#dc2626;color:#ffffff;border-color:#dc2626}
+.mill-opt.hid{opacity:.14;pointer-events:none}
+.mill-ex{padding:11px 14px;border-radius:10px;border:1px solid #8ed4b3;background:#ecfdf5;color:#065f46;font-size:13.5px;line-height:1.45;margin-bottom:14px}
+.mill-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mill-best{margin-left:auto}
+.mill-ladder{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:12px;border:1px solid #e1e4f0;background:#f8f9fe}
+.mill-step{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;padding:4px 8px;border-radius:7px;font-family:var(--mono);font-size:11.5px;color:#687294}
+.mill-step b{font-weight:650;color:#28304d}
+.mill-step i{font-style:normal;font-size:10px;color:#b45309}
+.mill-step.safe b{color:#92400e}
+.mill-step.done{opacity:.5}
+.mill-step.cur{background:#fef3c7;border:1px solid #d97706;color:#78350f}
+.mill-end{text-align:center;padding:24px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mill-win{font-size:48px;color:#b45309}
+.mill-end-sub{max-width:460px;font-size:14.5px;line-height:1.55;color:#28304d;margin:0}
+@media(max-width:740px){.mill-layout{grid-template-columns:1fr}.mill-ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.mill-step i{display:none}.mill-opts{grid-template-columns:1fr}}
 .tl-i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .tl-i.weak{background:#dc2626}.tl-i.mid{background:#d97706}.tl-i.good{background:#059669}
 .conf-chip.weak.sel{border-color:#dc2626;background:#fef2f2;color:#991b1b}
