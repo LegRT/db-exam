@@ -14,6 +14,24 @@ const kbSource=fs.readFileSync('10_KB.md','utf8').replaceAll('\r','').split('\n'
 const env={console,assert,kbSource,listeners,retired,atob,document:{querySelector:el,querySelectorAll:()=>[],addEventListener(type,fn){listeners[type]=fn}},localStorage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},indexedDB:{deleteDatabase(k){retired.push(k);return {set onsuccess(fn){fn()}}}},location:{hash:''},window:{scrollTo(){},addEventListener(){}},clearInterval,clearTimeout,setInterval,setTimeout,URL,Blob}
 const check=String.raw`
 ;(async()=>{
+ for(const c of cards.filter(c=>c.sourceOnly))assert.ok(topicNotes[c.id]||indexWalks[c.id],c.name)
+ for(const card of cards.filter(c=>c.t===5))assert.ok(indexWalks[card.id]?.length,card.name)
+ for(const [cardId,examples] of Object.entries(indexWalks)){
+  for(const [i,[name,goal,rows]] of examples.entries()){
+   assert.ok(goal&&rows.length>=3,name)
+   for(let j=0;j<rows.length;j++){
+    const markup=walkWidget(+cardId,i,j)
+    assert.ok(markup.includes(esc(name))&&markup.includes(esc(rows[j][2])),name)
+    assert.ok(!markup.includes('undefined'))
+   }
+  }
+ }
+ assert.ok(theoryView(5).includes('walk-directory'))
+ assert.ok(theoryView(1).includes('storage-guide'))
+ assert.equal((flashPanel(cards[17]).match(/<article>/g)||[]).length,3)
+ assert.ok(flashPanel(cards[16]).includes('model-fields'))
+ console.log('OK · '+Object.values(indexWalks).flat().length+' пошаговых схем и сравнение хранилищ')
+
  assert.equal(get('note-global'),'Старая заметка')
  assert.equal(retired.join(','),storageKey+'-sync')
  assert(!localStorage.getItem(storageKey+'-sync-active')&&!localStorage.getItem(storageKey+'-sync-owner'))

@@ -71,6 +71,7 @@ function renderNotes(rows,start=1,prefix='n'){
    }
    i--
    out.push('<div class="scroll"><table>'+table.join('')+'</table></div>')
+   if(prefix==='n'&&start+i===108)out.push(fold('Дополнение · файл, объект и аналитическое хранилище',storageComparison()))
   }else if(/^#+\s/.test(line)){
    const h=line.startsWith('###')?'h3':'h2'
    out.push('<'+h+attr+'>'+inlineText(line.replace(/^#+\s+/,''))+'</'+h+'>')
@@ -147,6 +148,14 @@ function excerptPanel(c,training=false){
    let h=a-2
    while(source[h-1]?.startsWith('|'))h--
    rows.unshift(source[h])
+  }
+  if(!fromLecture&&a===b&&((a>=101&&a<=108)||(a>=549&&a<=554))&&rows.length===2){
+   const fields=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim())
+   const [head,body]=rows.map(fields)
+   if(head.length===body.length){
+    parts.push('<dl class="model-fields">'+head.map((h,i)=>'<dt>'+inlineText(h)+'</dt><dd>'+inlineText(body[i])+'</dd>').join('')+'</dl>')
+    continue
+   }
   }
   parts.push(renderNotes(rows,a,'excerpt'+c.id+'x'+a+'x'))
  }
@@ -242,9 +251,15 @@ function theoryView(n){
  }
  const navLinks='<div class="split">'+(n>1?link('theory/'+(n-1),'Назад','textlink','ArrowLeft'):'')+(n<bookNames.length?link('theory/'+(n+1),esc(bookNames[n])+icon('ArrowRight'),'textlink'):'')+'</div>'
  return lead(esc(bookNames[n-1]),book?esc(book.intro):isNote?'Конспект по БД к рубежке 11.12 · @AlexBest11. Пометки преподавателей и вопросы сохранены.':esc(lectures[k-1][2]),book?'Разбор темы '+pad(book.t):isNote?'Конспект · '+pad(n)+' / 10':'Лекция '+pad(k)+' / 11 · A1bic/database_lectures')+
- '<div class="columns"><div class="stack"><div>'+pick+'<div class="row" style="gap:16px;flex-wrap:wrap">'+link('sources','Источники и уточнения','textlink','BookOpen')+'<button type="button" class="textlink" data-act="exportbook:'+n+'">'+dlIcon+'Скачать .md</button></div></div>'+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
+ '<div class="columns"><div class="stack"><div>'+pick+'<div class="row" style="gap:16px;flex-wrap:wrap">'+link('sources','Источники и уточнения','textlink','BookOpen')+'<button type="button" class="textlink" data-act="exportbook:'+n+'">'+dlIcon+'Скачать .md</button></div></div>'+(n===5?walkDirectory():'')+body+navLinks+'</div><div class="stack stick">'+rail+'</div></div>'
 }
 function searchTheory(q,put){
+ for(const [id,items] of Object.entries(indexWalks)){
+  items.forEach(([name,goal,rows,sql],i)=>{
+   if(normalize([name,goal,...rows.flat(),sql].join(' ')).includes(q))put('topic/'+cards[id].t+'/c'+id+(i?'-'+i:''),'Пошаговый пример',name)
+  })
+ }
+ for(const [id,note] of Object.entries(topicNotes))if(normalize(note.join(' ')).includes(q))put('topic/'+cards[id].t+'/c'+id,'Пояснение',note[0])
  function scan(rows,url,label){
   let block=0
   rows.forEach((s,i)=>{

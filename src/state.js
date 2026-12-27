@@ -131,17 +131,18 @@ function flashPanel(c,training=false){return guidedCard(c,training)}
 function originalCard(c,training=false){
  const excerpt=excerptPanel(c,training)
  const extra=c.sourceOnly?'':`<label>Пояснение</label><p>${esc(c.plain)}</p><div class="strict"><label>Подробнее</label><p>${esc(c.strict)}</p></div>${callout('<b>На практике</b><p>'+esc(c.ex)+'</p>','teal')}`
+ if(c.id===17)return extra+fold('Исходная строка конспекта и ссылка на слайд',excerpt)
  if(definitions.has(c.id)){
   const definition=definitionPanel(c)
   if(c.sourceOnly)return definition
   const more=c.source.startsWith('+')?'<div class="wrap mt">'+excerpt+'</div>':fold('Сверить с материалами курса',excerpt)
-  return definition+fold('Пояснение и пример тренажёра',extra)+more
+  return definition+fold('Пояснение и пример тренажёра',extra,!training)+more
  }
  if(c.sourceOnly)return excerpt
  // These examples repeat material marked as exclusive to the other lecture stream.
  const onlySource=training&&['20-21','82-83,149','898-900'].includes(c.source.split('@')[0])
  if(onlySource)return excerpt
- return c.source.startsWith('-')?'<div class="wrap mb">'+tag('Дополнение тренажёра','gray')+excerpt+'</div>'+extra:excerpt+fold('Пояснение и пример тренажёра',extra)
+ return c.source.startsWith('-')?'<div class="wrap mb">'+tag('Дополнение тренажёра','gray')+excerpt+'</div>'+extra:excerpt+fold('Пояснение и пример тренажёра',extra,!training)
 }
 const indicator=(val,total)=>`<div class="meter"><b style="width:${val/total*100}%"></b></div>`
 const listing=(list,active,route)=>list.map((t,i)=>link(route+'/'+(i+1),'<b>'+pad(i+1)+'</b>'+esc(t),'rail '+(i+1===active?'sel':''))).join('')
