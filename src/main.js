@@ -194,7 +194,7 @@ document.addEventListener('click',e=>{
  case 'lab-zoom':zoomLabExample(param);break
  case 'catparty':startCatParty();break
  case 'theme':toggleTheme();break
- case 'export':downloadTopicMd(+param);break
+ case 'export':if(param)downloadTopicMd(+param);else backup();break
  case 'exportbook':downloadBookMd(+param);break
  case 'exportall':downloadAllMd();break
  case 'confset':{e.stopPropagation();const [,tid,val]=b.dataset.act.split(':');setConf(+tid,val);break}
@@ -256,12 +256,12 @@ document.addEventListener('click',e=>{
  case 'expand':{let open=$$('#terms > details').some(d=>!d.open);$$('#terms > details').forEach(d=>d.open=open);b.innerHTML=icon('ListChecks')+(open?'Свернуть все':'Раскрыть все');break}
  case 'simulate':visualChoice=+param;$('#simulation').innerHTML=simulateCourse(id,visualChoice);pulseSwap($('#simulation'));break
  case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,visualChoice);pulseSwap($('#diagram'));break
- case 'export':backup();break
+ case 'dataset':setDbTheme(param);break
  case 'import':$('#backup').value='';$('#backup').click();break
  case 'peek':case 'run':case 'verify':case 'rollback':query(action,param);break
  case 'resetdb':stopDb();sqlOutput='';startDb();break
  case 'clearcode':case 'putanswer':{
- const l=labs[id-1],s=action==='putanswer'||l.demo?l.answer:'';$('#editor').value=s;set('sql-'+id,s);$('#editor').focus();break}
+ const l=labs[id-1],s=action==='putanswer'||l.demo?labAnswer(l):'';$('#editor').value=s;set('sql-'+id,s);$('#editor').focus();break}
  case 'flip':drill.shown=true;$('#round').innerHTML=playCards();pulseSwap($('#round'));break
  case 'skip':drill.queue.push(drill.queue.shift());$('#round').innerHTML=playCards();pulseSwap($('#round'));break
  case 'againcards':newDrill(id);$('#round').innerHTML=playCards();pulseSwap($('#round'));break

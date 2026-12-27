@@ -1,21 +1,84 @@
 let worker=null,ready=false,dbState='',pending=null,kill,sqlOutput='',dbversion=''
+const DB_THEMES={
+ shop:{label:'Магазин',desc:'Базовая схема курса (по умолчанию)',map:null},
+ cats:{label:'Котость',desc:'Барсик, Мурка, рыбка и игрушки',map:{
+  'Ира':'Барсик','Макс':'Мурка','Лев':'Пушок','Майя':'Снежок','Лиза':'Рыжик',
+  'Казань':'Мурзаград','Тула':'Кисляндия','Пермь':'Мяубург',
+  'Магазин':'Котодом','Чай':'Вкусняшки','Посуда':'Игрушки','Кружки':'Мышки','Стекло':'Плюшевые','Зелёный':'Карась',
+  'tea':'fish','cup':'milk'
+ }},
+ mell:{label:'Меллстройность',desc:'Босс, щавель, пчёлки и чекушка №67',map:{
+  'Ира':'Босс','Макс':'Начальник','Лев':'Андрей','Майя':'Легенда','Лиза':'Пчёлка',
+  'Казань':'Бэмград','Тула':'Пчёлкино','Пермь':'Нормалдаки',
+  'Магазин':'Стримхата','Чай':'Мемы','Посуда':'Пчёлки','Кружки':'АбсолютСинема','Стекло':'МёдПоТелу','Зелёный':'ПлакиПлаки',
+  'tea':'schavel','cup':'cheku67'
+ }},
+ food:{label:'Продуктовость',desc:'Пекарня: кофе, круассаны и завтраки',map:{
+  'Ира':'Оля','Макс':'Дима','Лев':'Женя','Майя':'Катя','Лиза':'Аня',
+  'Казань':'Пекарск','Тула':'Сырбург','Пермь':'Томск',
+  'Магазин':'Продукты','Чай':'Напитки','Посуда':'Выпечка','Кружки':'Круассаны','Стекло':'Слоёное','Зелёный':'Матча',
+  'tea':'coffee','cup':'croissant'
+ }},
+ matsnev:{label:'Мацневость',desc:'Лекции, рубежка, индексы и WAL',map:{
+  'Ира':'Никита','Макс':'Студент','Лев':'Декан','Майя':'Староста','Лиза':'Куратор',
+  'Казань':'ИТМОград','Тула':'Нормалформы','Пермь':'Шардинг',
+  'Магазин':'КурсБД','Чай':'Лекции','Посуда':'Практика','Кружки':'Рубежка','Стекло':'Зачёт','Зелёный':'Автомат',
+  'tea':'index','cup':'wal'
+ }}
+}
+let dbTheme='shop'
+try{const saved=localStorage.getItem('db-prep-dataset');if(saved&&DB_THEMES[saved])dbTheme=saved}catch{}
+function applyDbMap(s,th=dbTheme){
+ const map=DB_THEMES[th]?.map
+ if(!map||!s)return s
+ let out=String(s)
+ for(const [k,v] of Object.entries(map)){
+  out=out.replaceAll(`'${k}'`,`'${v}'`)
+ }
+ return out
+}
+function applyDbText(s,th=dbTheme){
+ const map=DB_THEMES[th]?.map
+ if(!map||!s)return s
+ let out=String(s)
+ for(const [k,v] of Object.entries(map)){
+  if(k==='tea'||k==='cup')out=out.replace(new RegExp(`\\b${k}\\b`,'g'),v)
+  else out=out.replaceAll(k,v)
+ }
+ return out
+}
+const activeSchema=()=>applyDbMap(RAW.schema)
+const activeExtra=()=>applyDbMap(RAW.extra)
+const labAnswer=l=>applyDbMap(l.answer)
+const labText=(l,k)=>applyDbText(l[k])
+function setDbTheme(th){
+ if(!DB_THEMES[th]||th===dbTheme)return
+ dbTheme=th
+ try{localStorage.setItem('db-prep-dataset',th)}catch{}
+ stopDb();sqlOutput='';render();startDb()
+ if(typeof toast==='function')toast('Набор данных: '+DB_THEMES[th].label)
+}
+function datasetSwitcher(){
+ return `<div class="mb"><div class="sm strong mb" style="margin-bottom:6px">Тематика БД</div><div class="wrap" role="group" aria-label="Выбор тематики базы данных">${Object.entries(DB_THEMES).map(([k,v])=>`<button type="button" class="chip${dbTheme===k?' sel':''}" data-act="dataset:${k}" title="${esc(v.desc)}">${esc(v.label)}</button>`).join('')}</div><p class="desc">${esc(DB_THEMES[dbTheme].desc)}</p></div>`
+}
 function labPanel(n){
  const l=labs[n-1]
+ const curAns=labAnswer(l)
  const choices=t=>labs.filter(v=>v.jsn?t===3:v.from?t===2:v.demo===t).map(v=>`<option value="${v.id}" ${v.id===n?'selected':''}>${pad(v.id)} · ${esc(v.name)}${done('lab-'+v.id)?' ✓':''}</option>`).join('')
  return lead('SQL-практика','Настоящий PostgreSQL 19 в памяти вкладки. Данные учебные, запросы выполняются локально.')+
  `<div class="wrap mb">${btn('detective:start','SQL-детектив · 3 улики','btn','Search')}${btn('match:start','Найди пару','btn','Sparkles')}</div>`+
  `<div class="labgrid"><div class="stack">${panel(`<select aria-label="Задача" id="labpick">${[false,true,2,3].map(t=>'<optgroup label="'+(t===3?'JSONB с нуля':t===2?'Запросы из уроков':t?'Эксперименты':'Задачи с проверкой')+'">'+choices(t)+'</optgroup>').join('')}</select>
  <div class="split mt">${tag(l.from?'Пример из урока':l.demo?'Эксперимент':'Задача '+n+' из 16')}<span id="labgrade">${l.from?link(l.from,'К уроку','textlink','BookOpen'):done('lab-'+n)?tag(l.demo?'Выполнено':'Решено','mint'):link('topic/'+l.t,'Тема '+l.t,'textlink')}</span></div>
- <h2 class="mt">${esc(l.name)}</h2><p>${esc(l.task)}</p>
- ${fold(l.from?'Сверить рассуждение':'Подсказка',esc(l.hint))}
+ <h2 class="mt">${esc(l.name)}</h2><p>${esc(labText(l,'task'))}</p>
+ ${fold(l.from?'Сверить рассуждение':'Подсказка',esc(labText(l,'hint')))}
  <div class="split mt"><b>Редактор</b><span class="sm muted" id="dbstatus">${esc(dbState||'Запуск PostgreSQL…')}</span></div>
- <textarea id="editor" class="sql" aria-label="SQL-запрос" spellcheck="false" autocapitalize="off" placeholder="Напиши свой SELECT…">${esc(get('sql-'+n,l.demo?l.answer:n===1?'SELECT * FROM clients;':''))}</textarea>
+ <textarea id="editor" class="sql" aria-label="SQL-запрос" spellcheck="false" autocapitalize="off" placeholder="Напиши свой SELECT…">${esc(get('sql-'+n,l.demo?curAns:n===1?'SELECT * FROM clients;':''))}</textarea>
  <div class="wrap">${btn('run','Выполнить','btn '+(l.demo?'primary':''),'Play')}${l.demo?'':btn('verify','Проверить','btn primary','CheckCheck')}${btn('resetdb','Сбросить БД','btn','RefreshCw')}${btn('clearcode',l.demo?'Исходный код':'Очистить','textlink','RotateCcw')}</div>
  <p class="sm muted">Ctrl + Enter выполняет код. ${l.demo?'Измени параметры и повтори запуск.':'Проверка сравнивает значения и порядок строк на двух наборах. Алиасы не важны. Используй один SELECT или WITH. Проверь ORDER BY сам, он обязателен для гарантированного порядка.'}</p>
  <div id="output" aria-live="polite" class="output">${sqlOutput}</div>
- ${l.demo?'':fold('Разобрать решение',code(l.answer)+btn('putanswer','Вставить в редактор','btn','Code2')+'<p class="sm muted">Сначала попробуй написать самостоятельно. Повторный запуск эталона тоже засчитывается.</p>')}
+ ${l.demo?'':fold('Разобрать решение',code(curAns)+btn('putanswer','Вставить в редактор','btn','Code2')+'<p class="sm muted">Сначала попробуй написать самостоятельно. Повторный запуск эталона тоже засчитывается.</p>')}
  <div class="split mt">${n>1?link('lab/'+(n-1),'Назад','textlink','ArrowLeft'):''}${n<labs.length?link('lab/'+(n+1),(n===jsonStart-1?'К урокам JSONB ':n===23?'К примерам из уроков ':l.from?'Следующий пример ':'Следующая практика ')+icon('ArrowRight'),'textlink'):''}</div>`)}</div>
- <div class="stack schema">${panel(`<h3>Схема магазина</h3><p class="sm muted">Нажми на таблицу для просмотра. Текст в редакторе останется.</p>${Object.entries({clients:'id PK, name, city',orders:'id PK, client_id FK → clients, day, total, status, meta jsonb',items:'order_id FK → orders, sku, qty · PK (order_id, sku)',categories:'id PK, name, parent_id FK → categories'}).map(([k,v])=>`<div class="source">${btn('peek:'+k,k,'textlink','Table2')}<p class="desc">${v}</p></div>`).join('')}${fold('DDL и данные',code(RAW.schema))}`)}
+ <div class="stack schema">${panel(`${datasetSwitcher()}<h3>Схема · ${esc(DB_THEMES[dbTheme].label)}</h3><p class="sm muted">Нажми на таблицу для просмотра. Текст в редакторе останется.</p>${Object.entries({clients:'id PK, name, city',orders:'id PK, client_id FK → clients, day, total, status, meta jsonb',items:'order_id FK → orders, sku, qty · PK (order_id, sku)',categories:'id PK, name, parent_id FK → categories'}).map(([k,v])=>`<div class="source">${btn('peek:'+k,k,'textlink','Table2')}<p class="desc">${v}</p></div>`).join('')}${fold('DDL и данные',code(activeSchema()))}`)}
  ${panel(`<h3>Мои решения</h3><p class="sm">${labScore()} из 16 задач</p>${indicator(labScore(),16)}<p class="desc">Команда «Выполнить» сохраняет изменения в памяти до сброса или перезагрузки. Проверка откатывает незавершённую транзакцию и использует две чистые копии таблиц.</p>${link('compare','JSONB и MongoDB','textlink','Layers')}`)}
  ${panel(`<h3>Две сессии</h3><p class="desc">PGlite использует один сеанс. Для двух подключений есть сценарий в теме 6.</p>${link('topic/6','Открыть симуляцию','textlink')}`)}</div></div>`
 }
@@ -58,7 +121,7 @@ function startDb(){
    showDb();if(route==='lab'&&id===op.id){$('#output')?.scrollIntoView({block:'nearest'});if(done('lab-'+id)){const sc=$('.schema .meter');if(sc){sc.outerHTML=indicator(labScore(),16);$('.schema .panel:nth-child(2) p').textContent=labScore()+' из 16 задач'}}}
  }
  kill=setTimeout(()=>stopDb('Запуск занял больше минуты. Попробуй сбросить БД.'),60000)
- worker.postMessage({init:[...A.blobs,RAW.schema,RAW.extra]})
+ worker.postMessage({init:[...A.blobs,activeSchema(),activeExtra()]})
  }catch(e){stopDb(e.message)}
 }
 function query(kind,param){
@@ -69,7 +132,7 @@ function query(kind,param){
  if(kind==='verify'&&!/^(select|with)\b/i.test(sql.replace(/^\s*(--[^\n]*\n\s*)*/,'').trim()))return toast('Для проверки нужен один запрос SELECT или WITH')
  pending={kind,id};dbState='Выполнение…';sqlOutput='';showDb()
  kill=setTimeout(()=>stopDb('Превышено 20 секунд. Сеанс остановлен, нажми «Сбросить БД».'),20000)
- worker.postMessage({sql,ref:kind==='verify'?labs[id-1].answer:null})
+ worker.postMessage({sql,ref:kind==='verify'?labAnswer(labs[id-1]):null})
 }
 let drill=null,exam=null,examTick
 const practiceBar=(key,n)=>`<select id="practicepick" aria-label="Выбери тему"><option value="0">${key==='bank'?'Все темы · '+oral.length+' вопросов':key==='exam'?'Все темы · выбрать режим':'На сегодня · повтор и новые'}</option>${topic.map(t=>`<option value="${t.id}" ${n===t.id?'selected':''}>${pad(t.id)}. ${t.short}</option>`).join('')}</select>`
