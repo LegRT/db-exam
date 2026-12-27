@@ -1263,20 +1263,19 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 @media(max-height:820px){#side{padding-top:16px;padding-bottom:12px}.nav{padding-top:7px;padding-bottom:7px;margin-bottom:1px}.navlabel{margin-top:11px;margin-bottom:5px}.logo{margin-bottom:14px}.sidefoot{padding-top:10px}.sidefoot>div{padding-top:10px}}
 @media(max-width:600px){.notice{grid-template-columns:minmax(0,1fr);row-gap:6px;padding:14px 0}.notice::before{grid-row:auto;padding-top:0}.notice>*{grid-column:1}.word,.ticketChoices{grid-template-columns:minmax(0,1fr);gap:4px}.ticketChoices{gap:8px}.ticketChoice{padding:14px}.guide>div{padding:10px}.guide p{line-height:1.6}.guide .chip{font-size:12px}.task:has(details[open]) .duration{position:static}.task:has(details[open]){flex-wrap:wrap}.task:has(details[open]) .copy{flex-basis:80%}.gloss summary{font-size:14px}}
 
-.obj-portrait{position:relative;width:136px;height:136px;display:flex;align-items:flex-end;justify-content:center;border-radius:18px;overflow:hidden;background:#14141d;border:1.5px solid rgba(255,46,241,.4);box-shadow:0 10px 24px rgba(0,0,0,.48);flex-shrink:0}
-.obj-portrait-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .22s ease,filter .22s ease}
-.obj-portrait-img.is-chick{object-fit:contain;padding:8px 8px 14px;background:radial-gradient(circle at 50% 42%,rgba(255,46,241,.16),transparent 72%)}
+.obj-portrait{position:relative;width:140px;height:140px;display:flex;align-items:flex-end;justify-content:center;background:transparent;border:none;box-shadow:none;overflow:visible;flex-shrink:0}
+.obj-portrait-img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .22s ease,filter .22s ease;border-radius:14px}
+.obj-portrait-img.is-chick{padding:4px;background:transparent;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.obj-portrait-img.is-photo{object-fit:cover;border-radius:16px}
 .obj-portrait.pose-object .obj-portrait-img{transform:scale(1.08) rotate(-3deg)}
 .obj-portrait.pose-hurt .obj-portrait-img{transform:scale(.95) rotate(6deg);filter:grayscale(.25)}
 .obj-portrait.pose-win .obj-portrait-img{transform:scale(1.06)}
-.obj-portrait.mood-sweat{border-color:#38BDF8;box-shadow:0 0 18px rgba(56,189,248,.32)}
 .obj-portrait.mood-sweat .obj-portrait-img{transform:scale(1.05)}
-.obj-portrait.mood-broken{border-color:#FB7185;box-shadow:0 0 18px rgba(251,113,133,.36)}
 .obj-portrait.mood-broken .obj-portrait-img{transform:scale(.96) rotate(5deg);filter:contrast(1.12) saturate(.75)}
 .obj-portrait.is-cat.mood-sweat .obj-portrait-img{filter:saturate(1.22) brightness(1.07)}
 .obj-portrait.is-cat.mood-broken .obj-portrait-img{transform:scale(1.08) rotate(-8deg);filter:grayscale(.55) contrast(1.25)}
-.obj-desk-bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#2a1c2e,#43204f,#2a1c2e);border-top:1.5px solid rgba(255,46,241,.5)}
-@media (max-width:560px){.obj-portrait{width:98px;height:98px;border-radius:14px}}
+.obj-desk-bar{display:none}
+@media (max-width:560px){.obj-portrait{width:100px;height:100px}}
 .cat-logo{width:44px;height:44px;flex:none;border-radius:13px;overflow:hidden;border:2px solid #e5dcff;box-shadow:0 3px 11px #5442aa24;transition:transform .18s,box-shadow .18s}
 .cat-logo:hover{transform:rotate(-8deg) scale(1.09);box-shadow:0 5px 16px #5442aa3a}.cat-logo:active{transform:scale(.94)}
 .cat-logo img{display:block;width:100%;height:100%;object-fit:cover}
@@ -2000,18 +1999,18 @@ tbody tr.bad-row td:first-child{box-shadow:inset 3px 0 0 #e06a6a}
 .sidefoot>div{border-color:#e8e5e3;color:#69728a}
 .hero{background:linear-gradient(112deg,#fff3ea 5%,#f3edff 57%,#e9ecff);border-color:#ebe2ef}
 
-.obj-portrait{position:relative;width:136px;height:136px;display:flex;align-items:flex-end;justify-content:center;border-radius:18px;overflow:hidden;background:#f4f5fb;border:1.5px solid #cbd5e1;box-shadow:0 8px 20px rgba(23,32,56,.12);flex-shrink:0}
-.obj-portrait-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .22s ease,filter .22s ease}
-.obj-portrait-img.is-chick{object-fit:contain;padding:8px 8px 14px;background:radial-gradient(circle at 50% 42%,rgba(88,70,202,.12),transparent 72%)}
+.obj-portrait{position:relative;width:140px;height:140px;display:flex;align-items:flex-end;justify-content:center;background:transparent;border:none;box-shadow:none;overflow:visible;flex-shrink:0}
+.obj-portrait-img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .22s ease,filter .22s ease;border-radius:14px}
+.obj-portrait-img.is-chick{padding:4px;background:transparent;filter:drop-shadow(0 6px 14px rgba(23,32,56,.18))}
+.obj-portrait-img.is-photo{object-fit:cover;border-radius:16px}
 .obj-portrait.pose-object .obj-portrait-img{transform:scale(1.08) rotate(-3deg)}
 .obj-portrait.pose-hurt .obj-portrait-img{transform:scale(.95) rotate(6deg)}
 .obj-portrait.pose-win .obj-portrait-img{transform:scale(1.06)}
-.obj-portrait.mood-sweat{border-color:#0284c7;box-shadow:0 0 14px rgba(2,132,199,.25)}
-.obj-portrait.mood-broken{border-color:#dc2626;box-shadow:0 0 14px rgba(220,38,38,.25)}
+.obj-portrait.mood-sweat .obj-portrait-img{transform:scale(1.05)}
 .obj-portrait.mood-broken .obj-portrait-img{transform:scale(.96) rotate(5deg);filter:grayscale(.35)}
 .obj-portrait.is-cat.mood-broken .obj-portrait-img{transform:scale(1.08) rotate(-8deg);filter:grayscale(.55) contrast(1.2)}
-.obj-desk-bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#e2e8f0,#cbd5e1,#e2e8f0);border-top:1.5px solid #94a3b8}
-@media (max-width:560px){.obj-portrait{width:98px;height:98px;border-radius:14px}}
+.obj-desk-bar{display:none}
+@media (max-width:560px){.obj-portrait{width:100px;height:100px}}
 .cat-logo{width:44px;height:44px;flex:none;border-radius:13px;overflow:hidden;border:2px solid #e5dcff;box-shadow:0 3px 11px #5442aa24;transition:transform .18s,box-shadow .18s}
 .cat-logo:hover{transform:rotate(-8deg) scale(1.09);box-shadow:0 5px 16px #5442aa3a}.cat-logo:active{transform:scale(.94)}
 .cat-logo img{display:block;width:100%;height:100%;object-fit:cover}
