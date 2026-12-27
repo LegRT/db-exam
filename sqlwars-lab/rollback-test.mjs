@@ -110,10 +110,13 @@ try{
  await p.click('#resume');await p.keyboard.press('KeyP');await p.click('#leave')
  assert.equal(await p.locator('#best').innerText(),String(results.score).padStart(6,'0'))
  assert.equal(issues.length,0)
- const m=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ const m=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'})
  m.on('pageerror',err=>issues.push(err.message))
  await m.goto(base.replace(/index\.html$/,'rollback/index.html'))
  await m.tap('#start');await m.tap('#modes button:nth-child(2)');await m.waitForSelector('#target:not(:empty)');await m.tap('#fire');await m.waitForFunction(()=>document.getElementById('score').textContent==='000100',null,{timeout:2000})
+ for(const pose of ['center','left','center','right']){
+  await m.waitForFunction(value=>document.getElementById('portrait').dataset.pose===value,pose,{timeout:9000})
+ }
  console.log(await m.evaluate(()=>[state,mode,ammo,score]))
  await m.tap('#pause');await m.tap('#resume');await m.tap('#pause');await m.tap('#leave');await m.waitForSelector('#start')
  await m.close()

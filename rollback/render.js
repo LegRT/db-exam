@@ -103,6 +103,33 @@ function room(){
  }
  ctx.putImageData(frame,0,0)
 }
+// Screen-space drops stay within the same depth mask as the caster.
+// Only the puddle left on defeat affects movement.
+function dripMud(left,top,w,ground,time){
+ const px=Math.max(1,Math.round(w/84))
+ for(let i=0;i<3;i++){
+  const t=(time*.92+i*.36)%1
+  const x=left+Math.round(w*[.255,.51,.69][i])
+  const lip=top+Math.round(w*(i===1?.71:.64))
+  const y=Math.round(lip+(ground-lip)*Math.pow(t/.76,2))
+  ctx.fillStyle='#653515'
+  if(t<.76){
+   const h=Math.round(px*(2+5*t))
+   ctx.fillRect(x-px,y,4*px,h+px)
+   ctx.fillStyle='#c38b26';ctx.fillRect(x,y,2*px,h)
+   ctx.fillStyle='#f9de65';ctx.fillRect(x,y,px,px)
+  }else{
+   const u=(t-.76)/.24
+   ctx.globalAlpha=1-u
+   ctx.fillRect(x-5*px,ground,10*px,px*2)
+   ctx.fillStyle='#e7b141'
+   for(const side of [-1,1]){
+    ctx.fillRect(x+Math.round(side*px*9*u),ground-Math.round(px*18*u*(1-u)),2*px,2*px)
+   }
+   ctx.globalAlpha=1
+  }
+ }
+}
 function sprite(obj,clock){
  const {x,z}=obj.proj
  if(z<.14)return
@@ -133,14 +160,23 @@ function sprite(obj,clock){
  ctx.drawImage(ammo?lights[ammo]:art.glow,x-w,y-h*.45,w*2,h*2)
  ctx.globalCompositeOperation='source-over'
  ctx.globalAlpha=obj.phased ? .32 : 1
- const img=ammo?crates[ammo]:art.frames[Math.floor(clock*5+obj.y)%3]
+ const time=reduce?0:clock+(obj.y-obj.x)*.13+4
+ const beat=Math.floor(time*(obj.small||obj.rush>0?12:6))%4
+ const img=ammo?crates[ammo]:art.frames[beat===3?1:beat]
  if(obj.flash>0)ctx.filter='brightness(210%)'
  if(obj.phased){
   ctx.fillStyle='#b687ff'
   for(let i=0;i<6;i++)ctx.fillRect(left,y+Math.round(h*((clock*.9+i/6)%1)),w,1)
   ctx.globalAlpha=.32
  }
- ctx.drawImage(img,left,y,w,h)
+ if(obj.kind===2&&!reduce){
+  for(let row=0;row<84;row+=6){
+   const offset=Math.round(w*(obj.phased ? .05 : .017)*Math.sin(time*8+row*.16))
+   const start=Math.round(row*h/84),end=Math.round((row+6)*h/84)
+   ctx.drawImage(img,0,row,84,6,left+offset,y+start,w,end-start)
+  }
+ }else ctx.drawImage(img,left,y,w,h)
+ if(obj.kind===0&&!reduce)dripMud(left,y,w,base,time)
  ctx.restore()
  if(!ammo&&state==='play'&&z<7&&depth[x]>=z){
   const line=Math.max(2,Math.floor(y+h*.06))

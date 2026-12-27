@@ -56,12 +56,17 @@ const hudButtons=guns.map((gun,i)=>{
  $('modes').appendChild(b)
  return b
 })
+function animatePortrait(){
+ const t=clock%7
+ const pose=reduce?'center':t>=1.6&&t<2.6?'left':t>=4.7&&t<5.9?'right':'center'
+ const el=$('portrait')
+ if(el.dataset.pose!==pose)el.dataset.pose=pose
+}
 function updateHUD(){
  text('round',wave+'/'+waves.length);text('score',scoreText(score))
  text('life',hp+'%');text('supply',mode?ammo[mode]:'∞')
  $('supply').classList.toggle('unlimited',!mode)
  $('hp').classList.toggle('low',hp<=30)
- $('portrait').toggleAttribute('data-low',hp<=30)
  hudButtons.forEach((b,i)=>{
   b.lastChild.textContent=i?ammo[i]+'/'+guns[i].max:'∞'
   b.classList.toggle('dry',ammo[i]===0)
@@ -135,9 +140,9 @@ function beginWave(){
 }
 function start(){
  enableAudio();track.currentTime=0;change('play')
- puddles=[];mudTime=0;showMud(false);$('portrait').removeAttribute('data-hit')
+ puddles=[];mudTime=0;showMud(false)
  player={x:8.5,y:4.3,a:0}
- wave=score=mode=flowTime=cooldown=kick=hurt=bob=0
+ wave=score=mode=flowTime=cooldown=kick=hurt=bob=0;animatePortrait()
  mobs=[];sparks=[];hp=100;hintTime=6
  ammo=guns.map(g=>g.start)
  drops=pickups.map(([x,y,a])=>({x,y,ammo:a,respawn:0}))
@@ -285,6 +290,7 @@ function collect(dt){
   if(distance(o)>.7||ammo[a]>=guns[a].max)continue
   const n=Math.min(guns[a].max-ammo[a],(o.loot||a===2)?1:2)
   ammo[a]+=n
+  if(!reduce)hudButtons[a].animate([{filter:'brightness(2.4)'},{filter:'brightness(1)'}],{duration:380,easing:'steps(5)'})
   if(o.loot)drops.splice(i,1)
   else o.respawn=15
   notice('+'+n+' · '+guns[a].name,1);beep(590,1300,.16);updateHUD()
@@ -340,7 +346,7 @@ function step(dt){
  player.cos=Math.cos(player.a);player.sin=Math.sin(player.a)
  const y=down('KeyW')+down('ArrowUp')-down('KeyS')-down('ArrowDown')-stickY,x=down('KeyD')-down('KeyA')+stickX
  updateMud(dt)
- $('portrait').toggleAttribute('data-hit',hurt>0)
+ animatePortrait()
  const speed=dt*3.6*(mudTime>0 ? .45:1)/Math.max(1,Math.hypot(x,y))
  if(x||y){
   move(player,(x*player.cos+y*player.sin)*speed,(y*player.cos-x*player.sin)*speed)

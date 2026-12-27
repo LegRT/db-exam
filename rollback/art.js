@@ -81,7 +81,7 @@ function monster(kind,f){
  }
  if(kind===3){
   for(const side of [-1,1]){
-   g.save();g.translate(side<0?-1:85,10+(side<0?f:2-f));g.scale(side<0?1:-1,1)
+   g.save();g.translate(side<0?-1:85,9+(side<0?f:2-f)*2);g.scale(side<0?1:-1,1)
    horn(19,19)
    p(dark,3,26,17,9,37,11,45,21,44,55,34,65,21,55)
    p(c,6,26,18,11,36,13,43,23,41,53,33,60,21,49)
@@ -93,7 +93,14 @@ function monster(kind,f){
    fang(20,35,7,9);fang(28,37,6,7);fang(35,38,5,11)
    p(e,9,27,22,47,19,45);g.restore()
   }
-  r('#fff4ab',40,19,3,16);r(eye,43,33,3,12);r('#fff4ab',39,45,5,14)
+  // An electrical arc jumps between the two heads.
+  let x=42
+  for(let i=0;i<8;i++){
+   const next=37+((i*7+f*5)%11),y=18+i*6
+   p(eye,x-2,y,x+2,y,next+2,y+6,next-2,y+6)
+   p('#fffbd4',x-1,y,x+1,y,next+1,y+6,next-1,y+6)
+   x=next
+  }
   return g.canvas
  }
  if(kind===2){
@@ -126,7 +133,7 @@ function monster(kind,f){
  if(kind===0){
   r(a,25,26,34,15);r(dark,31,22,22,22);r(dark,27,25,30,16)
   r('#dcbd82',29,28,26,11);r(bone,31,26,22,13);r(eye,35,25,14,16);r('#861432',37,27,10,13)
-  r('#140e13',39,25,6,14);r('white',36,27,5,4);r('#ffc284',45,35,3,3)
+  r('#140e13',36+f*3,25,6,14);r('white',36,27,5,4);r('#ffc284',45,35,3,3)
   mirror(()=>p(b,20,23,30,24,37,30,26,28))
   mouth(46,16,13+f)
   r(e,21,47,2,8+f*2);r(d,57,53,2,11-f)
@@ -136,10 +143,10 @@ function monster(kind,f){
    p(dark,19,24,39,32,38,36,23,30)
    p(e,21,22,37,30,25,27)
   })
-  if(kind===1){mouth(41,17,10);mouth(54,13,10)}
+  if(kind===1){mouth(41,17,6+f*3);mouth(50+f*3,13,13-f*3)}
   else{
    p(dark,27,43,41,40,56,43,45,63,38,60)
-   p(eye,31,45,52,45,43,54,40,49)
+   p(eye,31,45,52,45,43,52+f*3,40,49)
    for(let i=0;i<6;i++)r(eye,(i*17+f*8)%66+6,12+i*10,8,1)
   }
  }

@@ -103,7 +103,7 @@ node test.cjs
 node test-cats.cjs
 ```
 
-Каталог практикума собирается из тех же заданий, что и расширение. При изменении заданий сначала пересоберите [SQL Lab](sqlwars-lab/README.md), затем запустите сборку сайта. Для проверки страницы в Chromium выполните `cd sqlwars-lab && node site-test.mjs` и `node rollback-test.mjs`. Обновите офлайн-архив из корня проекта командой `zip -X DB-Exam.zip README.md index.html rollback/*.js rollback/*.html rollback/*.css rollback/overrun.mp3 game/dealer.png sqlwars-lab/SQLWars.html sqlwars-lab/SQLWars-Lab.zip sqlwars-lab/media/*`.
+Каталог практикума собирается из тех же заданий, что и расширение. При изменении заданий сначала пересоберите [SQL Lab](sqlwars-lab/README.md), затем запустите сборку сайта. Для проверки страницы в Chromium выполните `cd sqlwars-lab && node site-test.mjs` и `node rollback-test.mjs`. Обновите офлайн-архив из корня проекта командой `zip -X DB-Exam.zip README.md index.html rollback/*.js rollback/*.html rollback/*.css rollback/overrun.mp3 game/dealer.png game/idle.png sqlwars-lab/SQLWars.html sqlwars-lab/SQLWars-Lab.zip sqlwars-lab/media/*`.
 
 При изменении материалов сохраняйте номера строк в `src/notes.txt` и `src/manuscript.txt`. От них зависят ссылки в карточках. Новые карточки добавляйте в конец `src/extra-cards.txt` и `src/titles.txt`. Ссылка `+N` ведёт к разделу номер N в разборе соответствующей темы. Порядок вопросов и заданий влияет на идентификаторы прогресса.
 
