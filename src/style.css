@@ -891,6 +891,30 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 .start-page .start-grid .start-tile h2,.catalog-grid h2{font-weight:750;letter-spacing:-.02em}
 .start-page .start-links .btn{background:var(--surface);border-color:var(--stroke);border-radius:10px;color:var(--text-2);text-decoration:none}
 .start-page .start-links .btn:hover{border-color:rgba(255,46,241,.38);background:rgba(255,46,241,.07);color:#FFFFFF;text-decoration:none}
+
+/* Masonry layout & obsidian polish for #algorithms (.catalog-grid) */
+#root .catalog-grid{display:block;columns:2;column-gap:16px}
+.catalog-grid .cat-card{
+ break-inside:avoid;margin:0 0 16px;padding:16px 18px;
+ border-radius:12px;border:1px solid var(--stroke);background:var(--surface);
+ transition:border-color .16s ease
+}
+.catalog-grid .cat-card:hover{border-color:rgba(255,46,241,.32)}
+.catalog-grid .cat-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.catalog-grid .cat-head .eyebrow{color:var(--accent-soft);font-family:var(--mono);font-size:11px;letter-spacing:.04em}
+.catalog-grid .cat-head h2{margin:3px 0 0;font-size:1.12rem;line-height:1.25;letter-spacing:-.02em;color:var(--ink)}
+.catalog-grid .cat-go{margin:2px 0 0;font-size:12.5px;white-space:nowrap;flex-shrink:0;color:var(--muted)}
+.catalog-grid .cat-go:hover{color:var(--accent-soft);text-decoration:none}
+.catalog-grid .cat-list{display:flex;flex-direction:column;gap:2px}
+.catalog-grid .catalog-item{
+ padding:7px 9px;margin:0 -9px;border:0;border-radius:8px;
+ font-size:13.5px;font-weight:550;color:var(--text-2);text-decoration:none;
+ transition:background-color .14s ease,color .14s ease
+}
+.catalog-grid .catalog-item>.i{transition:transform .14s ease,color .14s ease;color:var(--dim)}
+.catalog-grid .catalog-item:hover{background:rgba(255,46,241,.09);color:#FFFFFF;text-decoration:none}
+.catalog-grid .catalog-item:hover>.i{color:var(--accent-soft);transform:translateX(2px)}
+@media(max-width:760px){#root .catalog-grid{columns:1}}
 .tl-i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .tl-i.weak{background:#F87171}.tl-i.mid{background:#FBBF24}.tl-i.good{background:#34D399}
 .conf-chip.weak.sel{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.15);color:#FECACA}

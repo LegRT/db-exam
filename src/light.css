@@ -376,6 +376,17 @@ dialog{padding:22px;border:1px solid var(--stroke);border-radius:18px;background
 .conf-card[data-conf="weak"]:hover .icon{background:#fef2f2;color:#dc2626}
 .conf-card[data-conf="mid"]:hover .icon{background:#fffbeb;color:#d97706}
 .conf-card[data-conf="good"]:hover .icon{background:#ecfdf5;color:#059669}
+
+/* Masonry layout for #algorithms (.catalog-grid) in light theme */
+#root .catalog-grid{display:block;columns:2;column-gap:16px}
+.catalog-grid .cat-card{break-inside:avoid;margin:0 0 16px;padding:16px 18px}
+.catalog-grid .cat-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.catalog-grid .cat-head h2{margin:3px 0 0;font-size:1.12rem;line-height:1.25}
+.catalog-grid .cat-go{margin:2px 0 0;font-size:12.5px;white-space:nowrap;flex-shrink:0}
+.catalog-grid .cat-list{display:flex;flex-direction:column;gap:2px}
+.catalog-grid .catalog-item{padding:7px 9px;margin:0 -9px;border:0;border-radius:8px;font-size:13.5px}
+.catalog-grid .catalog-item:hover{background:#f2f0ff}
+@media(max-width:760px){#root .catalog-grid{columns:1}}
 .tl-i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .tl-i.weak{background:#dc2626}.tl-i.mid{background:#d97706}.tl-i.good{background:#059669}
 .conf-chip.weak.sel{border-color:#dc2626;background:#fef2f2;color:#991b1b}

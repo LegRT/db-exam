@@ -22,6 +22,6 @@ function algorithmCatalog(){
  return lead('Алгоритмы','Выбери разбор и переключай сценарии. Можно идти по шагам или включить автопоказ.',all.length+' разборов · '+all.reduce((n,s)=>n+s.cases.length,0)+' сценариев')+
  '<div class="catalog-grid">'+topic.map(t=>{
   const items=all.filter(s=>s.topics.includes(t.id))
-  return panel('<div class="eyebrow">Тема '+pad(t.id)+'</div><h2>'+esc(t.short)+'</h2>'+items.map(s=>link(simHref(s,t.id),'<span>'+esc(s.title)+'</span>'+icon('ChevronRight',16),'catalog-item')).join('')+link('topic/'+t.id,'К теме '+icon('ArrowRight',15),'textlink'))
+  return panel('<div class="cat-head"><div><div class="eyebrow">Тема '+pad(t.id)+' · '+items.length+'</div><h2>'+esc(t.short)+'</h2></div>'+link('topic/'+t.id,'К теме '+icon('ArrowRight',14),'textlink cat-go')+'</div><div class="cat-list">'+items.map(s=>link(simHref(s,t.id),'<span>'+esc(s.title)+'</span>'+icon('ChevronRight',15),'catalog-item')).join('')+'</div>','cat-card')
  }).join('')+'</div>'
 }
