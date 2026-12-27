@@ -203,7 +203,7 @@ document.addEventListener('click',e=>{
  case 'lab-zoom':zoomLabExample(param);break
  case 'catparty':startCatParty();break
  case 'theme':toggleTheme();break
- case 'export':downloadTopicMd(+param);break
+ case 'export':if(param)downloadTopicMd(+param);else backup();break
  case 'exportbook':downloadBookMd(+param);break
  case 'exportall':downloadAllMd();break
  case 'confset':{e.stopPropagation();const [,tid,val]=b.dataset.act.split(':');setConf(+tid,val);break}
@@ -212,6 +212,18 @@ document.addEventListener('click',e=>{
  case 'cheat':openCheat();break
  case 'sprint':if(param==='start')startSprint();else if(param==='next'){sprintState.i++;sprintState.answered=false;renderSprint()}else answerSprint(param==='true');break
  case 'match':openMatch();break
+ case 'obj':handleObjAction(b.dataset.act);break
+ case 'mill':{
+  const parts=b.dataset.act.split(':'),sub=parts[1]
+  if(sub==='start')openMillionaire()
+  else if(sub==='sel')millSelect(+parts[2])
+  else if(sub==='lock')millLock()
+  else if(sub==='next')millNext()
+  else if(sub==='take')millTake()
+  else if(sub==='life')millLife(parts[2])
+  else if(sub==='mute'){millMute=!millMute;renderMillionaire()}
+  break
+ }
  case 'detective':{
   const sub=b.dataset.act.split(':')[1]
   if(sub==='start')openDetective()
@@ -220,7 +232,7 @@ document.addEventListener('click',e=>{
   else if(sub==='pick'){
    const val=b.dataset.act.split(':').slice(2).join(':')
    detState.picked=val
-   if(val===detectiveCases[detState.i].answer){detState.solved++;if(typeof sparkBurst==='function')sparkBurst(b)}
+   if(val===detAnswer(detectiveCases[detState.i])){detState.solved++;if(typeof sparkBurst==='function')sparkBurst(b)}
    renderDetective()
   }
   break
@@ -265,12 +277,12 @@ document.addEventListener('click',e=>{
  case 'expand':{let open=$$('#terms > details').some(d=>!d.open);$$('#terms > details').forEach(d=>d.open=open);b.innerHTML=icon('ListChecks')+(open?'Свернуть все':'Раскрыть все');break}
  case 'simulate':visualChoice=+param;$('#simulation').innerHTML=simulateCourse(id,visualChoice);pulseSwap($('#simulation'));break
  case 'diagram':visualChoice=+param;$('#diagram').innerHTML=diagram(id,visualChoice);pulseSwap($('#diagram'));break
- case 'export':backup();break
+ case 'dataset':setDbTheme(param);break
  case 'import':$('#backup').value='';$('#backup').click();break
  case 'peek':case 'run':case 'verify':case 'rollback':query(action,param);break
  case 'resetdb':stopDb();sqlOutput='';startDb();break
  case 'clearcode':case 'putanswer':{
- const l=labs[id-1],s=action==='putanswer'||l.demo?l.answer:'';$('#editor').value=s;set('sql-'+id,s);$('#editor').focus();break}
+ const l=labs[id-1],s=action==='putanswer'||l.demo?labAnswer(l):'';$('#editor').value=s;set('sql-'+id,s);$('#editor').focus();break}
  case 'flip':drill.shown=true;$('#round').innerHTML=playCards();pulseSwap($('#round'));break
  case 'skip':drill.queue.push(drill.queue.shift());$('#round').innerHTML=playCards();pulseSwap($('#round'));break
  case 'againcards':newDrill(id);$('#round').innerHTML=playCards();pulseSwap($('#round'));break

@@ -42,6 +42,9 @@ if(process.argv[2]==='--worker'){
 const lectureCount=data.lectures.split('\n').length
 assets.refs=Object.fromEntries(Object.entries(assets.refs).filter(([id])=>+id<=lectureCount))
 assets.slides=assets.slides.slice(0,lectureCount)
+if(fs.existsSync('src/objection_sprites.json')){
+ assets.objSprites=JSON.parse(src('objection_sprites.json'))
+}
 if(fs.existsSync('chiks')){
  assets.chiks={}
  for(const file of fs.readdirSync('chiks').sort()){
@@ -59,7 +62,7 @@ const pack=JSON.stringify(assets)
 const safe=s=>s.replaceAll('<','\\u003c')
 const css=assets.font.map((f,i)=>"@font-face{font-family:Manrope;src:url(data:font/woff2;base64,"+f+") format('woff2');font-weight:200 800;font-display:swap;unicode-range:"+(i?"U+0400-052F,U+2116":"U+0000-03ff,U+2000-206F,U+20AC")+"}").join('')+(fs.existsSync('src/neon.woff2')?"@font-face{font-family:'Nothing You Could Do';src:url(data:font/woff2;base64,"+fs.readFileSync('src/neon.woff2').toString('base64')+") format('woff2');font-weight:400;font-display:swap}":"")
 const themeBoot="(function(){var t='dark';try{t=localStorage.getItem('db-prep-theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t;var d=document.getElementById('theme-dark'),l=document.getElementById('theme-light');if(t==='light'){if(d)d.media='not all';if(l)l.media='all'}})()"
-const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Базы данных · Подготовка к экзамену</title><style>'+css+'</style><style id="theme-dark">'+src('style.css')+src('cats.css')+'</style><style id="theme-light" media="not all">'+src('light.css')+src('cats.css')+'</style><style>'+src('atlas.css')+src('algorithms.css')+src('start.css')+src('practicum.css')+'</style><script>'+themeBoot+'</script></head><body><aside id="side"></aside><div id="shell"><header id="bar"></header><main id="root"></main></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script type="application/json" id="assets">'+safe(pack)+'</script><script>const RAW='+safe(JSON.stringify(data))+';\n'+['state','practice','visual','cleanslides','theory','reference','guides','jsonb','views','tickets','flappy','focus','sprint','cheat','match','detective','cats','atlas','algorithms','start','practicum','main'].map(x=>src(x+'.js')).join('\n')+'</script></body></html>'
+const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Базы данных · Подготовка к экзамену</title><style>'+css+'</style><style id="theme-dark">'+src('style.css')+src('cats.css')+'</style><style id="theme-light" media="not all">'+src('light.css')+src('cats.css')+'</style><style>'+src('atlas.css')+src('algorithms.css')+src('start.css')+src('practicum.css')+'</style><script>'+themeBoot+'</script></head><body><aside id="side"></aside><div id="shell"><header id="bar"></header><main id="root"></main></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script type="application/json" id="assets">'+safe(pack)+'</script><script>const RAW='+safe(JSON.stringify(data))+';\n'+['state','practice','visual','cleanslides','theory','reference','guides','jsonb','views','tickets','flappy','focus','sprint','cheat','match','detective','millionaire','objection','cats','atlas','algorithms','start','practicum','main'].map(x=>src(x+'.js')).join('\n')+'</script></body></html>'
 new Function(html.split('<script>').pop().split('</script>')[0])
 require('./pack-game.cjs')(assets,data)
 fs.writeFileSync('index.html',html)

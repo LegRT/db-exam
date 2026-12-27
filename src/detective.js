@@ -29,6 +29,8 @@ const detectiveCases=[
  }
 ]
 let detState=null
+const detTxt=s=>typeof applyDbText==='function'?applyDbText(s):s
+const detAnswer=c=>detTxt(c.answer)
 function openDetective(){
  detState={i:0,solved:0,picked:null}
  renderDetective()
@@ -46,14 +48,15 @@ function renderDetective(){
   if(!dlg.open)dlg.showModal()
   return
  }
- const c=detectiveCases[s.i],ok=s.picked===c.answer
- dlg.innerHTML=`<div class="split mb"><span class="eyebrow" style="color:#F5A6F0">SQL-детектив · ${c.tag}</span>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
+ const c=detectiveCases[s.i],ans=detAnswer(c),ok=s.picked===ans
+ const themeTag=typeof DB_THEMES!=='undefined'&&DB_THEMES[dbTheme]?' · '+DB_THEMES[dbTheme].label:''
+ dlg.innerHTML=`<div class="split mb"><span class="eyebrow" style="color:#F5A6F0">SQL-детектив · ${c.tag}${esc(themeTag)}</span>${btn('close',icon('X'),'close','','aria-label="Закрыть"')}</div>
  <div class="mb">${indicator(s.i+(s.picked?1:0),detectiveCases.length)}</div>
- <h3 style="margin:0 0 8px;font-size:19px">${esc(c.title)}</h3>
- <p style="margin:0 0 14px;color:var(--text-2);font-size:14px;line-height:1.6">${esc(c.story)}</p>
+ <h3 style="margin:0 0 8px;font-size:19px">${esc(detTxt(c.title))}</h3>
+ <p style="margin:0 0 14px;color:var(--text-2);font-size:14px;line-height:1.6">${esc(detTxt(c.story))}</p>
  ${fold('Показать SQL-запрос улики',code(c.sql)+`<div class="wrap">${btn('detective:try','Открыть в редакторе','btn','SquareTerminal')}</div>`,false,'det-sql')}
- <div class="det-opts mt">${c.options.map(([val,label])=>`<button class="btn${s.picked?(val===c.answer?' positive':val===s.picked?' det-wrong':''):''}" data-act="detective:pick:${esc(val)}" ${s.picked?'disabled':''}>${esc(label)}</button>`).join('')}</div>
- ${s.picked?`<div class="sprint-res ${ok?'ok':'bad'} mt"><b>${ok?'Точно в цель!':'Не та улика'}</b><p>${esc(c.explain)}</p></div><div class="actions">${btn('detective:next',s.i+1<detectiveCases.length?'Следующая улика':'Итог дела','btn primary','ArrowRight')}</div>`:''}`
+ <div class="det-opts mt">${c.options.map(([val,label])=>{const v=detTxt(val),lbl=detTxt(label);return `<button class="btn${s.picked?(v===ans?' positive':v===s.picked?' det-wrong':''):''}" data-act="detective:pick:${esc(v)}" ${s.picked?'disabled':''}>${esc(lbl)}</button>`}).join('')}</div>
+ ${s.picked?`<div class="sprint-res ${ok?'ok':'bad'} mt"><b>${ok?'Точно в цель!':'Не та улика'}</b><p>${esc(detTxt(c.explain))}</p></div><div class="actions">${btn('detective:next',s.i+1<detectiveCases.length?'Следующая улика':'Итог дела','btn primary','ArrowRight')}</div>`:''}`
  if(!dlg.open)dlg.showModal()
 }
 function loadDetectiveSql(){

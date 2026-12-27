@@ -114,6 +114,6 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   if(e.ctrlKey||e.metaKey||e.altKey)return
   const tag=e.target?.tagName
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return
-  if(e.key?.toLowerCase()==='f'){e.preventDefault();toggleFocusMode()}
+  if(e.key?.toLowerCase()==='f'){if($('#modal')?.open)return;e.preventDefault();toggleFocusMode()}
  })
 }

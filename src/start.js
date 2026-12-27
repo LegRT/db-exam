@@ -15,7 +15,7 @@ function startPage(){
   if(!portal&&i===5)return '<div class="start-tile arcades"><div class="start-top"><span>'+icon('Play',23)+'</span><small>Игры</small></div><a href="'+url+'">'+title+icon('ArrowUpRight',18)+'</a><a href="./rollback/index.html">ROLLBACK · Шутер'+icon('ArrowUpRight',18)+'</a></div>'
   const href=i===5?url:'#'+url
   return '<a class="start-tile" href="'+href+'"><div class="start-top"><span>'+icon(ic,23)+'</span><small>'+esc(meta)+'</small>'+icon('ArrowUpRight',18)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></a>'
- }).join('')+'</div>'+(portal?'<div class="start-links">'+shortcuts.map(([href,t,ic])=>link(href,t,'btn',ic)).join('')+'</div>':backupPanel())+'</div>'
+ }).join('')+'</div><div class="start-links">'+gavelBtn('btn')+(portal?' '+shortcuts.map(([href,t,ic])=>link(href,t,'btn',ic)).join(''):'')+'</div>'+(portal?'':backupPanel())+'</div>'
 }
 function algorithmCatalog(){
  const all=Object.values(studies)
@@ -23,6 +23,6 @@ function algorithmCatalog(){
  '<div class="catalog-grid">'+topic.map(t=>{
   const items=all.filter(s=>s.topics[0]===t.id)
   if(!items.length)return ''
-  return panel('<div class="eyebrow">Тема '+pad(t.id)+'</div><h2>'+esc(t.short)+'</h2>'+items.map(s=>link(simHref(s,t.id),'<span>'+esc(s.title)+'</span>'+icon('ChevronRight',16),'catalog-item')).join('')+link('topic/'+t.id,'К теме '+icon('ArrowRight',15),'textlink'))
+  return panel('<div class="cat-head"><div><div class="eyebrow">Тема '+pad(t.id)+' · '+items.length+'</div><h2>'+esc(t.short)+'</h2></div>'+link('topic/'+t.id,'К теме '+icon('ArrowRight',14),'textlink cat-go')+'</div><div class="cat-list">'+items.map(s=>link(simHref(s,t.id),'<span>'+esc(s.title)+'</span>'+icon('ChevronRight',15),'catalog-item')).join('')+'</div>','cat-card')
  }).join('')+'</div>'
 }
