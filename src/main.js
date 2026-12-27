@@ -211,7 +211,7 @@ document.addEventListener('click',e=>{
   else if(sub==='pick'){
    const val=b.dataset.act.split(':').slice(2).join(':')
    detState.picked=val
-   if(val===detectiveCases[detState.i].answer){detState.solved++;if(typeof sparkBurst==='function')sparkBurst(b)}
+   if(val===detAnswer(detectiveCases[detState.i])){detState.solved++;if(typeof sparkBurst==='function')sparkBurst(b)}
    renderDetective()
   }
   break
